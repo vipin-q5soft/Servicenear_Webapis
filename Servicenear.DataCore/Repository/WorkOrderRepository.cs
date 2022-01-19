@@ -1,0 +1,1091 @@
+﻿using Business.Shared.Security;
+using Business.Shared.Serialization;
+using Dapper;
+using Framework.Shared;
+using Newtonsoft.Json;
+using Servicenear.Data.Infrastructure;
+using Servicenear.DataCore.IRepository;
+using Servicenear.ModelCore.Models;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Servicenear.DataCore.Repository
+{
+    public class WorkOrderRepository : ConnectionBase, IWorkOrderRepository
+    {
+      //  private static TimeZoneInfo Indian_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        //private static TimeZoneInfo Indian_ZONE = System.TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+        public WorkOrderRepository(string connection) :
+         base(connection)
+        {
+
+        }
+
+        public WorkOrderRepository(IDbConnection Connection) : base(Connection)
+        {
+
+        }
+
+        #region Job Related Methods
+        public async Task<string> InsertWorkOrderWithBranchType(WorkOrderParms workOrderModel, string PassCode)
+        {
+            try
+            {
+                if (workOrderModel == null)
+                    throw new ArgumentNullException("Input is null or empty");
+
+                DynamicParameters param = new DynamicParameters();
+                param.Add("@Manufacture", workOrderModel.ManufactureName, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@ModelName", workOrderModel.ModelName, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@WorkCaption", workOrderModel.WorkDescription, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@WorkDescription", workOrderModel.WorkDescription, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@WorkStatus", workOrderModel.WorkStatus, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@CreatedOn", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
+                param.Add("@DeliverDate", Convert.ToDateTime(workOrderModel.DeliveryDate), DbType.DateTime, ParameterDirection.Input, -1);
+                param.Add("@UpdatedOn", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
+                param.Add("@CreatedBy", Convert.ToInt32(workOrderModel.CreatedBy), DbType.Int32, ParameterDirection.Input, -1);
+                param.Add("@BranchID", Convert.ToInt32(workOrderModel.BranchID), DbType.Int32, ParameterDirection.Input, -1);
+                param.Add("@IMEI", workOrderModel.IMEI, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@ContactPerson", workOrderModel.ContactPerson, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@contactNo", workOrderModel.ContactNo, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@EmailID", workOrderModel.EmailID, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@ISSMS", Convert.ToBoolean(workOrderModel.ISSMS), DbType.Boolean, ParameterDirection.Input, -1);
+                param.Add("@ContactAddress", workOrderModel.ContactAddress, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@Accessories", workOrderModel.Accessories, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@PassCode", PassCode, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@Pattern", workOrderModel.Pattern, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@ShopName", workOrderModel.ShopName, DbType.String, ParameterDirection.Input, -1);
+
+                double MinServiceCost = 0;
+                double.TryParse(workOrderModel.MinServiceCost, out MinServiceCost);
+                double MaxServiceCost = 0;
+                double.TryParse(workOrderModel.MaxServiceCost, out MaxServiceCost);
+                double AdvanceServiceCost = 0;
+                double.TryParse(workOrderModel.AdvanceServiceCost, out AdvanceServiceCost);
+
+                param.Add("@MinServiceCost", MinServiceCost);
+                param.Add("@MaxServiceCost", MaxServiceCost);
+                param.Add("@AdvanceServiceCost", AdvanceServiceCost);
+                workOrderModel.WorkStatus = "Created";
+
+                //param.Add("@CurrentFieldData", JsonConvert.SerializeObject(workOrderModel), DbType.String, ParameterDirection.Input, -1);
+                param.Add("@AssignedUserID", workOrderModel.AssignedUserID, DbType.Int32, ParameterDirection.Input, -1);
+                param.Add("@AssignedUser", workOrderModel.AssignedUser, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@DeviceType", workOrderModel.DeviceType, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@BranchType", workOrderModel.BranchType, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@IsBooking", workOrderModel.IsBooking, DbType.Boolean, ParameterDirection.Input, -1);
+                //param.Add("@ForCompany", Convert.ToInt32(workOrderModel.ForCompany), DbType.Int32, ParameterDirection.Input, -1);
+
+                param.Add("@DeviceImage", workOrderModel.DeviceImage, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@ApprovedAmount", workOrderModel.ApprovedAmount, DbType.Double, ParameterDirection.Input, -1);
+                param.Add("@Cost", workOrderModel.Cost, DbType.Double, ParameterDirection.Input, -1);
+                param.Add("@Payment", workOrderModel.Payment, DbType.Double, ParameterDirection.Input, -1);
+                param.Add("@Discount", workOrderModel.Discount, DbType.Double, ParameterDirection.Input, -1);
+                param.Add("@Balance", workOrderModel.Balance, DbType.Double, ParameterDirection.Input, -1);
+                param.Add("@EmitionBenchMark", workOrderModel.EmitionBenchMark, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@YearOfManufacture", workOrderModel.YearOfManufacture, DbType.String, ParameterDirection.Input, -1);
+
+
+
+                //param.Add("@BillDetailsInsert", DetailsDT);
+                string result = "";
+                using (var db = GetConnection())
+                {
+                    result = await db.ExecuteScalarAsync<string>("SaveWorkOrderByBranchType", param, null, null, CommandType.StoredProcedure);
+                }
+                //using (var db = GetConnection())
+                //{
+                //    if (workOrderModel.IsBooking)
+                //    {
+                //        string query = "Update WorkOrderBooking set WorkStaus='Booked',BookingJobNumber='" + result + "' where ID=" + workOrderModel.BookingID;
+                //        var result1 = await db.ExecuteScalarAsync<int>(query);
+                //    }
+
+                    
+                //}
+                return result.ToString();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                //   return ex.Message;
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<BranchWorkCountModel>> GetBranchWorkOrderCount(DateTime Today, int BranchID)
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+                //<<<<<<< HEAD
+                param.Add("@TodayDate", Today);
+                param.Add("@BranchID", BranchID);
+                var result = await db.QueryAsync<BranchWorkCountModel>("GetBranchOrderCount", param, null, null, CommandType.StoredProcedure);
+                //=======
+                //                param.Add("@FromDate", Parms.FromDate);
+                //                param.Add("@ToDate", Parms.ToDate);
+                //                var result = await db.QueryAsync<BranchWorkCountModel>("GetBranchOrderCount", param, null, null, CommandType.StoredProcedure);
+                //>>>>>>> da8a027e1a6dc7a7cbfd99e04b4fa7b779736ff8
+                return result;
+            }
+        }
+        public async Task<BranchWorkTotalCountModel> GetTotalCountAndTodaysTotal(string BranchNatureType)
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+
+                param.Add("@NatureType", BranchNatureType);
+                var result = await db.QueryFirstOrDefaultAsync<BranchWorkTotalCountModel>("GetTotalCountAndTodaysTotal", param, null, null, CommandType.StoredProcedure);
+
+                return result;
+            }
+        }
+
+        public async Task<IEnumerable<BranchWorkCountModel>> GetBranchWorkOrderCount(string BranchType)
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+
+                param.Add("@BranchType", BranchType);
+                var result = await db.QueryAsync<BranchWorkCountModel>("GetBranchWorkOrderCount", param, null, null, CommandType.StoredProcedure);
+
+                return result;
+            }
+        }
+        public async Task<IEnumerable<BranchWorkCountModel>> GetSCList()
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+                var result = await db.QueryAsync<BranchWorkCountModel>("GetSCList", null, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        public async Task<IEnumerable<ShopMaster>> GetShopNames()
+        {
+            string query = @"SELECT     Distinct ISNULL(ShopName,'') as ShopName from WorkOrderTable  Where IsActive=1";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<ShopMaster>(query);
+
+                return result;
+            }
+
+
+        }
+        public async Task<IEnumerable<ModelMaster>> GetPhoneModelNames(string BranchType)
+        {
+            string query = "";
+            if (BranchType == "")
+            {
+                query = @"SELECT     Distinct ISNULL(ModelName,'') as ModelName,BranchType  from ModelNameTable Where IsActive=1";
+            }
+            else
+            {
+                query = @"SELECT     Distinct ISNULL(ModelName,'') as ModelName,BranchType  from ModelNameTable Where IsActive=1 AND BranchType='" + BranchType + "'";
+            }
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<ModelMaster>(query);
+                return result;
+            }
+        }
+
+        public async Task<BranchValidationModel> GetBranchCredentials(BranchParms Params)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchID", Params.BranchID, DbType.Int32, ParameterDirection.Input, -1);
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.QueryFirstOrDefaultAsync<BranchValidationModel>("GetBranchCredentials", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        public async Task<WorkDetailModelForSMS> UpdateWorkOrderStatusByBranchType(WorkOrderStatusParm workOrderModel)
+        {
+
+            try
+            {
+                if (workOrderModel == null) return null;
+
+                string query = @"SELECT * from [WorkOrderTable] where ID=" + workOrderModel.ID;
+                using (var Connection = GetConnection())
+                {
+                    var CurrentFieldData = await Connection.QueryFirstOrDefaultAsync<object>(query);
+
+                    if (CurrentFieldData == null)
+                        throw new DomainException(workOrderModel.ID + " is not found.");
+                    float MaxServiceCost = 0;
+                    float.TryParse(workOrderModel.MaxServiceCost, out MaxServiceCost);
+                    float MinServiceCost = 0;
+                    float.TryParse(workOrderModel.MinServiceCost, out MinServiceCost);
+                    float ServiceCost = 0;
+                    float.TryParse(workOrderModel.ServiceCost, out ServiceCost);
+                    float FinalCost = 0;
+                    float.TryParse(workOrderModel.FinalCost, out FinalCost);
+                    float PartsCost = 0;
+                    float.TryParse(workOrderModel.PartsCost, out PartsCost);
+                    DynamicParameters param = new DynamicParameters();
+                    param.Add("@ID", Convert.ToInt32(workOrderModel.ID), DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@WorkStatus", workOrderModel.WorkStatus, DbType.String, ParameterDirection.Input, -1);
+
+                    param.Add("@UpdatedOn", DateTime.Now, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@UpdatedBy", Convert.ToInt32(workOrderModel.CreatedBy), DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@WorkDescription", workOrderModel.WorkDescription, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@CustomerDescription", workOrderModel.CustomerDescription != null ? workOrderModel.CustomerDescription : workOrderModel.WorkDescription, DbType.String, ParameterDirection.Input, -1);
+
+                    param.Add("@BranchID", Convert.ToInt32(workOrderModel.BranchID), DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@ServiceCost", ServiceCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@FinalCost", FinalCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@MinServiceCost", MinServiceCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@MaxServiceCost", MaxServiceCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@CollectedPerson", workOrderModel.CollectedPerson, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@CollectedPersonNo", workOrderModel.CollectedPersonNo, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@CurrentFieldData", JsonConvert.SerializeObject(CurrentFieldData), DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@TransferBranch", workOrderModel.TransferBranch, DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@TransferType", workOrderModel.TransferType, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@PartsCost", PartsCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@WarrantyData", workOrderModel.WarrantyData != null ? workOrderModel.WarrantyData : workOrderModel.WarrantyData, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@ApprovedAmount", workOrderModel.ApprovedAmount, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Cost", workOrderModel.Cost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Payment", workOrderModel.Payment, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Discount", workOrderModel.Discount, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Balance", workOrderModel.Balance, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@ChangeOnly", workOrderModel.ChangeOnly, DbType.String, ParameterDirection.Input, -1);
+                    WorkDetailModelForSMS result = Connection.QueryFirstOrDefaultAsync<WorkDetailModelForSMS>("UpdateWorkOrderStatusByBranchType", param, null, null, CommandType.StoredProcedure).Result;
+
+                    return result;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw;
+            }
+        }
+        public async Task<BranchCustomerCareForSMS> GetBranchCustomerCare(int parms)
+        {
+            try
+            {
+                string query = @"select ParentBranchContact as ContactNo,IsSMS,BranchName from BranchMaster where ID=" + parms;
+
+                using (var db = GetConnection())
+                {
+                    var result = await db.QueryFirstOrDefaultAsync<BranchCustomerCareForSMS>(query);
+
+                    return result;
+                }
+
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
+
+        }
+        public async Task<bool> GetUserStatus(int UserID)
+        {
+            string query = @"select top 1 IsActive from staffmaster where ID=" + UserID;
+
+            using (var db = GetConnection())
+            {
+                bool result = await db.QueryFirstOrDefaultAsync<bool>(query);
+
+                return result;
+            }
+
+
+        }
+        public async Task<string> GetServicePayment(WorkOrderEditParms parms)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@WorkID", parms.WorkID);
+            string query = @"select ServiceCost from ServicePayments where Comments !='Advance' and WorkOrderID=@WorkID";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<string>(query, param);
+
+
+                return result != null ? result.ToString() : "0";
+
+            }
+
+
+        }
+        public async Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderBYID(WorkOrderEditParms parms)
+        {
+            if (await GetUserStatus(parms.UserID))
+            {
+
+                string query = @"SELECT dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.IsTransfered,dbo.WorkOrderTable.BranchID,(Select Top 1 ISSMS from branchmaster where id=dbo.WorkOrderTable.BranchID) as ISSMS,dbo.WorkOrderTable.AmountOnReopen,dbo.WorkOrderTable.WarrantyData,dbo.WorkOrderTable.DeviceImage, dbo.WorkOrderTable.AdvanceServiceCost,
+                         dbo.WorkOrderTable.MinServiceCost, dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost, dbo.WorkOrderTable.PartsCost,
+                         dbo.WorkOrderTable.Accessories, dbo.WorkOrderTable.ShopName,(select top 1 ContactNo from branchmaster where id=dbo.WorkOrderTable.BranchID and dbo.WorkOrderTable.BranchID!=dbo.WorkOrderTable.ForCompany) as ShopContact,dbo.WorkOrderTable.ContactPerson, 
+                         dbo.WorkOrderTable.ContactAddress, dbo.WorkOrderTable.IMEI,
+                         dbo.WorkOrderTable.DeliveryDate, dbo.WorkOrderTable.ContactNo, 
+                         dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.Pattern,
+                         dbo.WorkOrderTable.EmailID, dbo.WorkOrderTable.ModelName,
+                         dbo.WorkOrderTable.CreatedOn,dbo.WorkOrderTable.PartialPayment,dbo.WorkOrderTable.PaymentStatus,
+                         dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID,dbo.WorkOrderTable.DeviceType,
+                         (SELECT REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTrack.ServiceDescription, 
+                         dbo.WorkOrderTrack.CustomerDescription, dbo.WorkOrderTrack.WorkStatus AS TrackStatus,
+                         dbo.WorkOrderTrack.CreatedOn AS TrackDate, dbo.StaffMaster.Name AS Username,dbo.WorkOrderTable.InternalWorkCode
+                         FROM dbo.StaffMaster RIGHT OUTER JOIN
+
+                         dbo.WorkOrderTrack ON dbo.StaffMaster.ID = dbo.WorkOrderTrack.CreatedBy LEFT OUTER JOIN
+                         dbo.WorkOrderTable ON dbo.WorkOrderTrack.WorkID = dbo.WorkOrderTable.ID 
+                         WHERE (dbo.WorkOrderTable.ID = " + parms.WorkID + ");SELECT top 1 [ApprovedAmount],[Cost],[Payment],[Discount],[Balance] FROM [dbo].[Payment_Flow_Sharjah_Cus] where workid=" + parms.WorkID + ";";
+
+
+
+
+                using (var db = GetConnection())
+                {
+                    using (var multi = await db.QueryMultipleAsync(query))
+                    {
+                        var result = await multi.ReadAsync<WorkOrderEditDTO>();
+                        var payment = await multi.ReadFirstOrDefaultAsync<PaymentFlowModel>();
+                        if (payment != null)
+                        {
+
+                            result.FirstOrDefault().ApprovedAmount = payment.ApprovedAmount;
+                            result.FirstOrDefault().Payment = payment.Payment;
+                            result.FirstOrDefault().Cost = payment.Cost;
+                            result.FirstOrDefault().Discount = payment.Discount;
+                            result.FirstOrDefault().Balance = payment.Balance;
+                        }
+
+                        return result;
+                    }
+                }
+            }
+            else
+            {
+                throw new ArgumentNullException("Anonymous User", "User has no access");
+            }
+        }
+
+        public async Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms)
+        {
+            parms.FixUp();
+            // ,dbo.WorkOrderTable.ApprovedAmount,dbo.WorkOrderTable.Cost,dbo.WorkOrderTable.Payment,dbo.WorkOrderTable.Discount,dbo.WorkOrderTable.Balance
+            string query = @"SELECT        ISNULL(dbo.WorkOrderTable.Manufacture ,'')+ ' ' + ISNULL(dbo.WorkOrderTable.ModelName,'') AS Manufacture, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ShopName, 
+                         dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost,dbo.WorkOrderTable.PartsCost,dbo.WorkOrderTable.EmitionBenchMark,dbo.WorkOrderTable.YearOfManufacture,dbo.WorkOrderTable.ReminderDate, dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.IMEI, dbo.WorkOrderTable.BranchID, dbo.WorkOrderTable.ModelName,
+                             (SELECT        REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTable.ExtraValues, 
+                         dbo.WorkOrderTable.CreatedOn, dbo.WorkOrderTable.DeliveryDate,ISNULL(dbo.WorkOrderTable.ContactPerson,'') + ' : ' +ISNULL(dbo.WorkOrderTable.ContactNo,'') AS ContactPerson, dbo.WorkOrderTable.StatusColour, 
+                         dbo.WorkOrderTable.UpdatedOn AS LastChangedDate,dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.PaymentStatus, dbo.WorkOrderTable.PartialPayment, dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID
+                        ,(select top 1  BranchName from BranchMaster where ID= dbo.workordertable.TransferBranch) as TransferBranch,dbo.workordertable.TransferBranch as TransferBranchID,dbo.workordertable.InternalWorkCode
+                       
+
+                            FROM            dbo.WorkOrderTable WHERE  dbo.WorkOrderTable.IsActive=1  AND (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.InternalWorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+            if (parms.ShopID > 0)
+            {
+                //query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
+                query += "AND (dbo.WorkOrderTable.BranchID=" + parms.ShopID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            else
+            {
+                query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            if (parms.CreatedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+
+            }
+            if (parms.AssignedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+            }
+            if (parms.StatusType != "All")
+            {
+                query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
+            }
+            if (Convert.ToBoolean(parms.IsDateChecked))
+            {
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).AddDays(1).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+            }
+            if (Convert.ToBoolean(parms.FilterByReminderDate))
+            {
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.ReminderDate) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).AddDays(1).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+                if (Convert.ToBoolean(parms.IsSentReminder))
+                {
+                    query += " AND dbo.WorkOrderTable.SentReminder=1";
+                }
+                else
+                {
+                    query += " AND dbo.WorkOrderTable.SentReminder=0";
+                }
+            }
+            query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
+            query += " OFFSET " + parms.Skip + "ROWS";
+            query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<WorkOrderModel>(query);
+              
+                return result;
+            }
+        }
+        public async Task<IEnumerable<WorkOrderModel>> GetWorkOrders(CheckDateParam parms)
+        {
+            parms.FixUp();
+            string query = @"SELECT        ISNULL(dbo.WorkOrderTable.Manufacture,'') + ' ' + ISNULL(dbo.WorkOrderTable.ModelName,'') + ' - ' + dbo.WorkOrderTable.WorkCode AS Manufacture, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ShopName, 
+                         dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost,dbo.WorkOrderTable.PartsCost, dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.IMEI, dbo.WorkOrderTable.BranchID, dbo.WorkOrderTable.ModelName,
+                             (SELECT        REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTable.ExtraValues, 
+                         dbo.WorkOrderTable.CreatedOn, dbo.WorkOrderTable.DeliveryDate, ISNULL(dbo.WorkOrderTable.ContactPerson,'') + ' : ' + ISNULL(dbo.WorkOrderTable.ContactNo,'') AS ContactPerson, dbo.WorkOrderTable.StatusColour, 
+                         dbo.WorkOrderTable.UpdatedOn AS LastChangedDate,dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.PaymentStatus, dbo.WorkOrderTable.PartialPayment, dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID
+                    ,(select top 1  BranchName from BranchMaster where ID= dbo.workordertable.TransferBranch) as TransferBranch,dbo.workordertable.TransferBranch as TransferBranchID,dbo.workordertable.InternalWorkCode
+                    
+                    FROM            dbo.WorkOrderTable WHERE  dbo.WorkOrderTable.IsActive=1";
+
+            query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+
+
+
+
+            query += " AND (CONVERT(DATE, dbo.WorkOrderTable.UpdatedOn) > CONVERT(DATE, '" + Convert.ToDateTime(parms.CheckDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+
+
+            query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
+            query += " OFFSET " + parms.Skip + "ROWS";
+            query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<WorkOrderModel>(query);
+                return result;
+            }
+        }
+        public async Task<IEnumerable<WorkOrderPaymentModel>> GetWorkOrdersWithPayment(SearchParms parms)
+        {
+            parms.FixUp();
+            // ,dbo.WorkOrderTable.ApprovedAmount,dbo.WorkOrderTable.Cost,dbo.WorkOrderTable.Payment,dbo.WorkOrderTable.Discount,dbo.WorkOrderTable.Balance
+            string query = @"SELECT        ISNULL(dbo.WorkOrderTable.Manufacture, '') + ' ' + ISNULL(dbo.WorkOrderTable.ModelName, '') AS Manufacture, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ShopName,(select top 1 ContactNo from branchmaster where id=dbo.workordertable.BranchID) as ShopContact, dbo.WorkOrderTable.ModelName,
+                             (SELECT        REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTable.ExtraValues,dbo.WorkOrderTable.ContactPerson,dbo.WorkOrderTable.ContactNo,
+                         dbo.WorkOrderTable.DeliveredDate as DeliveryDate,dbo.WorkOrderTable.CreatedOn,dbo.WorkOrderTable.ID,dbo.WorkOrderTable.PartsCost,dbo.WorkOrderTable.StatusColour, dbo.WorkOrderTable.InternalWorkCode, dbo.Payment_Flow_Sharjah_Cus.ApprovedAmount, dbo.Payment_Flow_Sharjah_Cus.Cost, dbo.Payment_Flow_Sharjah_Cus.Payment, 
+                         dbo.Payment_Flow_Sharjah_Cus.Discount, dbo.Payment_Flow_Sharjah_Cus.Balance
+                         FROM            dbo.WorkOrderTable LEFT OUTER JOIN
+                         dbo.Payment_Flow_Sharjah_Cus ON dbo.WorkOrderTable.ID = dbo.Payment_Flow_Sharjah_Cus.WorkID WHERE  dbo.WorkOrderTable.IsActive=1  AND (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+            if (parms.ShopID > 0)
+            {
+                //query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
+                query += "AND (dbo.WorkOrderTable.BranchID=" + parms.ShopID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            else
+            {
+                query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            if (parms.CreatedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+            }
+            if (parms.AssignedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+            }
+            if (parms.StatusType != "All")
+            {
+                query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
+            }
+            if (Convert.ToBoolean(parms.IsDateChecked))
+            {
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+            }
+            if (parms.PaymentType.ToLower() == "paid")
+            {
+                query += " AND (dbo.Payment_Flow_Sharjah_Cus.Balance <= 0)";
+
+            }
+            else if (parms.PaymentType.ToLower() == "not paid")
+            {
+                query += " AND (dbo.Payment_Flow_Sharjah_Cus.Balance > 0)";
+            }
+
+            query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
+            query += " OFFSET " + parms.Skip + "ROWS";
+            query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<WorkOrderPaymentModel>(query);
+                return result;
+            }
+        }
+
+        public async Task<DeviceTypeModel> GetUserWiseAppVersion(int UserID)
+        {
+            string query = @"select top 1  ISnull(IOSVersion,AndroidVersion) as AppVersion,DeviceType from RegisteredDevices where UserID=" + UserID + " Order by id desc";
+
+            using (var db = GetConnection())
+            {
+                DeviceTypeModel result = await db.QueryFirstOrDefaultAsync<DeviceTypeModel>(query);
+
+                return result;
+            }
+
+
+        }
+        public async Task<int> GetWorkOrdersTotalCountWithPayment(SearchParms parms)
+        {
+            parms.FixUp();
+            string query = @"SELECT      Count(dbo.WorkOrderTable.ID)
+FROM            dbo.WorkOrderTable LEFT OUTER JOIN
+                         dbo.Payment_Flow_Sharjah_Cus ON dbo.WorkOrderTable.ID = dbo.Payment_Flow_Sharjah_Cus.WorkID WHERE  dbo.WorkOrderTable.IsActive=1  AND (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' " +
+                         "OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR" +
+                         " dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR " +
+                         "dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+            //if (parms.ShopID > 0)
+            //{
+            //    query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
+            //}
+            if (parms.ShopID > 0)
+            {
+                //query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
+                query += " AND (dbo.WorkOrderTable.BranchID=" + parms.ShopID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            else
+            {
+                query += " AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            if (parms.CreatedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+            }
+            if (parms.AssignedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+            }
+            if (parms.StatusType != "All")
+            {
+                query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
+            }
+            if (Convert.ToBoolean(parms.IsDateChecked))
+            {
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+            }
+            if (parms.PaymentType != null || parms.PaymentType != "")
+            {
+                if (parms.PaymentType.ToLower() == "paid")
+                {
+                    query += " AND (dbo.Payment_Flow_Sharjah_Cus.Balance <= 0)";
+
+                }
+                else if (parms.PaymentType.ToLower() == "not paid")
+                {
+                    query += " AND (dbo.Payment_Flow_Sharjah_Cus.Balance > 0)";
+                }
+            }
+            // query += " ORDER BY CreatedOn Desc";
+            //  query += " OFFSET " + parms.Skip + "ROWS";
+            //  query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<int>(query);
+                return result;
+            }
+        }
+
+        public async Task<int> GetWorkOrdersTotalCount(CheckDateParam parms)
+        {
+            parms.FixUp();
+            string query = @"SELECT  Count(ID)  FROM  dbo.WorkOrderTable WHERE dbo.WorkOrderTable.IsActive=1 AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch = " + parms.BranchID + ")";
+
+
+            query += " AND (CONVERT(DATE, UpdatedOn) > CONVERT(DATE, '" + Convert.ToDateTime(parms.CheckDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+
+
+            // query += " ORDER BY CreatedOn Desc";
+            //  query += " OFFSET " + parms.Skip + "ROWS";
+            //  query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<int>(query);
+                return result;
+            }
+        }
+        public async Task<int> GetWorkOrdersTotalCount(SearchParms parms)
+        {
+            parms.FixUp();
+            string query = @"SELECT  Count(ID)  FROM  dbo.WorkOrderTable WHERE dbo.WorkOrderTable.IsActive=1 AND 
+             (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.InternalWorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR" +
+             " dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR " +
+             "dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+            //if (parms.ShopID > 0)
+            //{
+            //    query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
+            //}
+            if (parms.ShopID > 0)
+            {
+                //query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
+                query += " AND (dbo.WorkOrderTable.BranchID=" + parms.ShopID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            else
+            {
+                query += " AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+            }
+            if (parms.CreatedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+            }
+            if (parms.AssignedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+            }
+            if (parms.StatusType != "All")
+            {
+                query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
+            }
+            if (Convert.ToBoolean(parms.IsDateChecked))
+            {
+                query += " AND (CONVERT(DATE, CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+            }
+            if (Convert.ToBoolean(parms.FilterByReminderDate))
+            {
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.ReminderDate) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+                if (Convert.ToBoolean(parms.IsSentReminder))
+                {
+                    query += " AND dbo.WorkOrderTable.SentReminder=1";
+                }
+                else
+                {
+                    query += " AND dbo.WorkOrderTable.SentReminder=0";
+                }
+            }
+            // query += " ORDER BY CreatedOn Desc";
+            //  query += " OFFSET " + parms.Skip + "ROWS";
+            //  query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<int>(query);
+                return result;
+            }
+        }
+
+        public async Task<bool> GetOfflineStatus(int UserID)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@UserID", UserID);
+            string query = @"select ISNULL(IsOffline,'false') as IsOffline from staffmaster where ID=@UserID";
+
+            using (var db = GetConnection())
+            {
+                return await db.QueryFirstOrDefaultAsync<bool>(query, param);
+            }
+        }
+
+        public async Task<PrintEnabledSettings> GetPrinterSettings(BranchParms parms)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchID", parms.BranchID);
+            string query = @"select ISNULL(PrintSettings,'') as PrintSettings,ISNULL(PrintEnabled,0) as PrintEnabled from BranchMaster where id=@BranchID";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<PrintEnabledSettings>(query, param);
+
+
+                return result;
+
+            }
+
+
+        }
+        public async Task<IEnumerable<StatusCountModel>> GetWorkOrderCount(SearchParms parms)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@FromDate", parms.FromDate, DbType.DateTime, ParameterDirection.Input, -1);
+            param.Add("@ToDate", parms.ToDate, DbType.DateTime, ParameterDirection.Input, -1);
+            if (parms.ShopID > 0)
+                param.Add("@BranchID", parms.ShopID, DbType.Int32, ParameterDirection.Input, -1);
+            else
+                param.Add("@BranchID", parms.BranchID, DbType.Int32, ParameterDirection.Input, -1);
+            // param.Add("@User", parms.CreatedUser, DbType.Int32, ParameterDirection.Input, -1);
+            //param.Add("@ShopID", parms.ShopID, DbType.Int32, ParameterDirection.Input, -1);
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<StatusCountModel>("GetWorkOrderCount", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        public async Task<IEnumerable<TodayUpdatesModel>> GetTodayUpdates(TodayUpdatesParam parms)
+        {
+
+            string query = @"SELECT        dbo.WorkOrderTrack.ID, dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.StatusColour, dbo.WorkOrderTable.ModelName, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.UpdatedOn, dbo.WorkOrderTrack.ServiceDescription, dbo.WorkOrderTrack.WorkStatus
+              FROM            dbo.WorkOrderTable LEFT OUTER JOIN
+              dbo.WorkOrderTrack ON dbo.WorkOrderTable.ID = dbo.WorkOrderTrack.WorkID WHERE  dbo.WorkOrderTable.IsActive=1 AND dbo.WorkOrderTable.BranchID=" + parms.BranchID;
+            query += " AND (CONVERT(DATE, dbo.WorkOrderTrack.CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+
+
+            query += " ORDER BY dbo.WorkOrderTrack.ID Desc";
+
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<TodayUpdatesModel>(query);
+                return result;
+            }
+        }
+        public async Task<string> GetPreviousStatus(string workCode)
+        {
+
+            string query = @"SELECT     dbo.WorkOrderTrack.WorkStatus
+              FROM            dbo.WorkOrderTable LEFT OUTER JOIN
+              dbo.WorkOrderTrack ON dbo.WorkOrderTable.ID = dbo.WorkOrderTrack.WorkID WHERE  dbo.WorkOrderTable.WorkCode='" + workCode + "' Order by dbo.WorkOrderTrack.ID Desc OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<string>(query);
+                return result;
+            }
+        }
+
+        public async Task<IEnumerable<ManufactureMaster>> GetPhoneNames(string BranchType)
+        {
+            string query = "";
+            if (BranchType == "")
+            {
+                query = @"SELECT     Distinct ISNULL(ManufactureName,'') as ManufactureName,BranchType from ManufactureMaster  Where IsActive=1";
+            }
+            else
+            {
+                query = @"SELECT     Distinct ISNULL(ManufactureName,'') as ManufactureName,BranchType from ManufactureMaster  Where IsActive=1 AND BranchType='" + BranchType + "'";
+            }
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<ManufactureMaster>(query);
+
+                return result;
+            }
+
+
+        }
+
+        public async Task<IEnumerable<WorkOrderModel>> GetWorkOrdersForSuperAdmin(SearchParms parms)
+        {
+            parms.FixUp();
+            string query = @"SELECT        ISNULL(dbo.WorkOrderTable.Manufacture ,'')+ ' ' + ISNULL(dbo.WorkOrderTable.ModelName,'') + ' - ' + ISNULL(dbo.WorkOrderTable.WorkCode,'') AS Manufacture, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ShopName, 
+                         dbo.WorkOrderTable.MaxServiceCost, dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.IMEI, dbo.WorkOrderTable.BranchID, dbo.WorkOrderTable.ModelName,
+                             (SELECT        REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTable.ExtraValues, 
+                         dbo.WorkOrderTable.CreatedOn, dbo.WorkOrderTable.DeliveryDate,ISNULL(dbo.WorkOrderTable.ContactPerson,'') + ' : ' +ISNULL(dbo.WorkOrderTable.ContactNo,'') AS ContactPerson, dbo.WorkOrderTable.StatusColour, 
+                         dbo.WorkOrderTable.UpdatedOn AS LastChangedDate,dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.PaymentStatus, dbo.WorkOrderTable.PartialPayment, dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID
+                        ,(select top 1  BranchName from BranchMaster where ID= dbo.workordertable.TransferBranch) as TransferBranch,dbo.workordertable.TransferBranch as TransferBranchID
+                        
+                            FROM            dbo.WorkOrderTable WHERE  dbo.WorkOrderTable.IsActive=1  AND (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+
+            query += "AND (dbo.WorkOrderTable.BranchID in (select ID from BranchMaster where shopID =(select top 1 ShopID from BranchMaster where id=" + parms.BranchID + ")) " +
+                     "OR dbo.WorkOrderTable.ForCompany in (select ID from BranchMaster where shopID =(select top 1 ShopID from BranchMaster where id=" + parms.BranchID + ")))";
+
+
+            if (parms.StatusType != "All")
+            {
+                query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
+            }
+            if (Convert.ToBoolean(parms.IsDateChecked))
+            {
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+            }
+
+            query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
+            query += " OFFSET " + parms.Skip + "ROWS";
+            query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<WorkOrderModel>(query);
+                return result;
+            }
+        }
+        public async Task<int> GetWorkOrdersTotalCountForSuperAdmin(SearchParms parms)
+        {
+            parms.FixUp();
+            string query = @"SELECT  Count(ID)  FROM  dbo.WorkOrderTable WHERE dbo.WorkOrderTable.IsActive=1 AND 
+             (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR" +
+             " dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR " +
+             "dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+
+
+            query += "AND (dbo.WorkOrderTable.BranchID in (select ID from BranchMaster where shopID =(select top 1 ShopID from BranchMaster where id=" + parms.BranchID + ")) " +
+                "OR dbo.WorkOrderTable.ForCompany in (select ID from BranchMaster where shopID =(select top 1 ShopID from BranchMaster where id=" + parms.BranchID + ")))";
+
+
+            if (parms.StatusType != "All")
+            {
+                query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
+            }
+            if (Convert.ToBoolean(parms.IsDateChecked))
+            {
+                query += " AND (CONVERT(DATE, CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+            }
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<int>(query);
+                return result;
+            }
+        }
+
+        public async Task<int> CheckAPI()
+        {
+            string query = @"select count(ID) from branchmaster";
+
+            using (var db = GetConnection())
+            {
+                int result = await db.QueryFirstOrDefaultAsync<int>(query);
+
+                return result;
+            }
+
+
+        }
+
+        public async Task<IEnumerable<ChangesOnlyModel>> GetChangesOfWorkOrder(WorkOrderEditParms workorderModel)
+        {
+            if (await GetUserStatus(workorderModel.UserID))
+            {
+                string query = "";
+                if (workorderModel != null)
+                {
+                    query = @"SELECT ParentID,ChangeOnly from WorkOrderUpdateHistory Where IsActive=1 and ChangeOnly is not null and ParentID=" + workorderModel.WorkID;
+                }
+
+                using (var db = GetConnection())
+                {
+                    var result = await db.QueryAsync<ChangesOnlyModel>(query);
+
+                    return result;
+                }
+
+            }
+            else
+            {
+                throw new ArgumentNullException("Anonymous User", "User has no access");
+            }
+        }
+
+        public async Task<IEnumerable<StatusModel>> GetStatusList(BranchParms parms)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@branchID", Convert.ToInt32(parms.BranchID));
+
+            string query = @"select ID,Status,CanMove,SortOrder,CustomerShow from WorkStatusData Where BranchID=@branchID and IsActive=1";
+
+            if (parms.UserType != "" && parms.UserType != null)
+            {
+                query += " AND AllowedUserType like '%" + parms.UserType + "%'";
+            }
+            query += " Order by SortOrder asc";
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<StatusModel>(query, param);
+                return result;
+            }
+        }
+        public async Task<IEnumerable<BranchDTO>> GetBranchesUnderCompany(BranchParms parm)
+        {
+            string query = @"select ID,BranchName,Place from branchmaster where IsActive=1 and ID!=" + parm.BranchID + " and id in(select id from branchmaster where shopID=(select Top 1 shopID from branchmaster where id=" + parm.BranchID + "))";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<BranchDTO>(query);
+
+                return result;
+            }
+
+
+        }
+
+        public async Task<string> UpdateWorkOrderByBranchType(WorkEditDTO workOrderModel)
+        {
+            try
+            {
+                if (workOrderModel == null) return "Failed";
+                string query = @"SELECT * from [WorkOrderTable] where ID=" + workOrderModel.ID;
+                using (var Connection = GetConnection())
+                {
+                    var CurrentFieldData = await Connection.QueryFirstOrDefaultAsync<object>(query);
+
+                    if (CurrentFieldData == null)
+                        throw new DomainException(workOrderModel.ID + " is not found.");
+                    float MaxServiceCost = 0;
+                    float.TryParse(workOrderModel.MaxServiceCost, out MaxServiceCost);
+                    float MinServiceCost = 0;
+                    float.TryParse(workOrderModel.MinServiceCost, out MinServiceCost);
+                    float ServiceCost = 0;
+                    float.TryParse(workOrderModel.ServiceCost, out ServiceCost);
+                    float AdvanceServiceCost = 0;
+                    float.TryParse(workOrderModel.AdvanceServiceCost, out AdvanceServiceCost);
+                    DynamicParameters param = new DynamicParameters();
+                    param.Add("@ID", Convert.ToInt32(workOrderModel.ID), DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@Manufacture", workOrderModel.Manufacture, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@ModelName", workOrderModel.ModelName, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@WorkDescription", workOrderModel.WorkDescription, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@UpdatedOn", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
+                    param.Add("@DeliveryDate", Convert.ToDateTime(workOrderModel.DeliveryDate), DbType.DateTime, ParameterDirection.Input, -1);
+                    param.Add("@UpdatedBy", Convert.ToInt32(workOrderModel.UpdatedBy), DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@BranchID", Convert.ToInt32(workOrderModel.BranchID), DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@IMEI", workOrderModel.IMEI, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@ContactPerson", workOrderModel.ContactPerson, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@ContactNo", workOrderModel.ContactNo, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@EmailID", workOrderModel.EmailID, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@ContactAddress", workOrderModel.ContactAddress, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@Pattern", workOrderModel.Pattern == null ? "" : workOrderModel.Pattern, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@ShopName", workOrderModel.ShopName == null ? "" : workOrderModel.ShopName, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@Accessories", workOrderModel.Accessories == null ? "" : workOrderModel.Accessories, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@CurrentFieldData", JsonConvert.SerializeObject(CurrentFieldData), DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@MinServiceCost", MinServiceCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@MaxServiceCost", MaxServiceCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@AdvanceSeviceCost", AdvanceServiceCost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@ServiceCost", ServiceCost, DbType.Double, ParameterDirection.Input, -1);
+
+                    param.Add("@AssignedUserID", (workOrderModel.AssignedUserID), DbType.Int32, ParameterDirection.Input, -1);
+                    param.Add("@AssignedUser", (workOrderModel.AssignedUser), DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@DeviceType", workOrderModel.DeviceType, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@BranchType", workOrderModel.BranchType, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@DeviceImage", workOrderModel.DeviceImage, DbType.String, ParameterDirection.Input, -1);
+                    param.Add("@ApprovedAmount", workOrderModel.ApprovedAmount, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Cost", workOrderModel.Cost, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Payment", workOrderModel.Payment, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Discount", workOrderModel.Discount, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@Balance", workOrderModel.Balance, DbType.Double, ParameterDirection.Input, -1);
+                    param.Add("@ChangeOnly", workOrderModel.ChangeOnly, DbType.String, ParameterDirection.Input, -1);
+                    var result = Connection.ExecuteAsync("UpdateWorkOrderByBranchType", param, null, null, CommandType.StoredProcedure).Result;
+                    if (result > 0)
+                        return GeneralDTO.SuccessMessage;
+                    else
+                        return GeneralDTO.FailedMessage;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<IEnumerable<InsertShop>> GetAllUserShops(int userId)
+        {
+
+            if (userId < 1)
+                throw new ArgumentNullException(nameof(userId));
+           
+
+            string query = @"Select ShopMaster.ID, ShopName,BranchMaster.Id as BranchID,BranchMaster.ThirdPartyID as SchoolCode,BranchMaster.BranchName,BranchCode,BranchMaster.Place, StaffMaster.Name,StaffMaster.Username, StaffMaster.CreatedBy, StaffMaster.PhoneNumber from ShopMaster
+join BranchMaster on BranchMaster.ShopID = ShopMaster.ID
+join StaffMaster on StaffMaster.BranchID = BranchMaster.ID
+ where BranchMaster.Createdby in (select ID from staffmaster where IsAdmin=1 and BranchID in (select BranchID from staffmaster where ID=@UserID))";
+            //(Select ShopID from BranchMaster where Id = @BranchId)
+
+            using (var connection = GetConnection())
+            {
+                var shopinfos = await connection.QueryAsync<InsertShop>(query, new { UserID = userId });
+                return shopinfos;
+            }
+
+        }
+        public async Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch)
+        {
+            if (string.IsNullOrEmpty(branch.BranchID))
+                throw new ArgumentNullException("Branch Id is required");
+
+            string Query = @"SELECT        dbo.StaffMaster.Name,dbo.StaffMaster.Designation, dbo.UserTypeMaster.UserType, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.PrivilegeJson,dbo.StaffMaster.StatusPrivilegeJson, dbo.StaffMaster.PhoneNumber, dbo.StaffMaster.Username, dbo.StaffMaster.ID  as UserID, 
+                         dbo.BranchMaster.BranchName, dbo.StaffMaster.BranchID
+FROM            dbo.BranchMaster LEFT OUTER JOIN
+                         dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID LEFT OUTER JOIN
+                         dbo.UserTypeMaster ON dbo.StaffMaster.UserType = dbo.UserTypeMaster.ID
+WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID from branchMaster where ShopID=(select ShopID from branchmaster where id=" + branch.BranchID + ")))";
+
+            using (var Connection = GetConnection())
+            {
+                var branchUsers = await Connection.QueryAsync<BranchUserModel>(Query);
+
+                foreach (var item in branchUsers)
+                {
+                    item.Features = JsonSeralization.DeSeralize<Dictionary<UserFunctionality, bool>>(item.PrivilegeJson);
+                    item.JobStatusPrivileges = JsonSeralization.DeSeralize<Dictionary<StatusFunctionality, bool>>(item.StatusPrivilegeJson);
+                }
+
+                return branchUsers;
+            }
+        }
+        public async Task<MessageParams> GetPasscodeByWorkId(long WorkId)
+        {
+            string query = @"select WorkCode,(select ContactNo from BranchMaster where BranchMaster.id=WorkOrderTable.BranchID) as ContactNo,(select BranchName from BranchMaster where BranchMaster.id=WorkOrderTable.BranchID) as BranchName,
+(select PassCode from LedgerLogin where LedgerLogin.BillID=WorkOrderTable.ID) as PassCode from WorkOrderTable where WorkOrderTable.ID=" + WorkId;
+
+
+            using (var db = GetConnection())
+            {
+                return await db.QueryFirstAsync<MessageParams>(query);
+            }
+        }
+
+        public async Task<IEnumerable<DeviceTypeMaster>> GetDeviceTypes(string BranchType)
+        {
+            string query = "";
+            if (BranchType == "")
+            {
+                query = @"SELECT     Distinct ISNULL(DeviceType,'') as DeviceType from DeviceTypeMaster  Where IsActive=1";
+            }
+            else
+            {
+                query = @"SELECT     Distinct ISNULL(DeviceType,'') as DeviceType from DeviceTypeMaster  Where IsActive=1 AND BranchType='" + BranchType + "'";
+            }
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<DeviceTypeMaster>(query);
+
+                return result;
+            }
+
+
+        }
+        public async Task<IEnumerable<StatusModel>> GetShopVisibleStatusesAPI(BranchParms parms)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@branchID", Convert.ToInt32(parms.BranchID));
+            string query = @"select ID,Status,CanMove,SortOrder from WorkStatusData Where BranchID=@branchID Order by SortOrder asc";
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<StatusModel>(query, param);
+                return result;
+            }
+        }
+        #endregion
+    }
+}

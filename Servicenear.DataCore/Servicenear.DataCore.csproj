@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="IRepository\IPurchaseRepository.cs" />
+	  <Compile Remove="IRepository\IStaffRepository.cs" />
+	  <Compile Remove="Repository\PurchaseRepository.cs" />
+	  <Compile Remove="Repository\StaffRepository.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Dapper" Version="2.0.35" />
+		<PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+		<PackageReference Include="System.Data.SqlClient" Version="4.8.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Business.SharedCore\Business.SharedCore.csproj" />
+		<ProjectReference Include="..\Framework.SharedCore\Framework.SharedCore.csproj" />
+		<ProjectReference Include="..\Servicenear.ModelCore\Servicenear.ModelCore.csproj" />
+	</ItemGroup>
+
+</Project>

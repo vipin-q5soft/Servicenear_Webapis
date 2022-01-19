@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+		<TrimUnusedDependencies>true</TrimUnusedDependencies>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="Implementations\Password.cs" />
+	  <Compile Remove="Implementations\PurchaseB.cs" />
+	  <Compile Remove="Implementations\StaffB.cs" />
+	  <Compile Remove="Interfaces\IPassword.cs" />
+	  <Compile Remove="Interfaces\IPurchaseB.cs" />
+	  <Compile Remove="Interfaces\IStaffB.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="3.1.6" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Servicenear.DataCore\Servicenear.DataCore.csproj" />
+		<ProjectReference Include="..\Servicenear.ModelCore\Servicenear.ModelCore.csproj" />
+	</ItemGroup>
+
+</Project>

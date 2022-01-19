@@ -1,0 +1,121 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netcoreapp3.1</TargetFramework>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="Models\AnonymousOrderDetails.cs" />
+	  <Compile Remove="Models\BannerImageModel.cs" />
+	  <Compile Remove="Models\CartParam.cs" />
+	  <Compile Remove="Models\CategoryInsertParam.cs" />
+	  <Compile Remove="Models\CategoryModel.cs" />
+	  <Compile Remove="Models\CategoryUpdateParam.cs" />
+	  <Compile Remove="Models\ChangeOrderStatus.cs" />
+	  <Compile Remove="Models\ChangePasswordParam.cs" />
+	  <Compile Remove="Models\ChangeSalesOrderStatus.cs" />
+	  <Compile Remove="Models\CompareOtpModel.cs" />
+	  <Compile Remove="Models\DateFilter.cs" />
+	  <Compile Remove="Models\DeleteOfferParm.cs" />
+	  <Compile Remove="Models\DeleteParam.cs" />
+	  <Compile Remove="Models\DeleteProductParam.cs" />
+	  <Compile Remove="Models\DeleteSellerParam.cs" />
+	  <Compile Remove="Models\DeleteUserParam.cs" />
+	  <Compile Remove="Models\DeliveryAddressModel.cs" />
+	  <Compile Remove="Models\DeliveryAddressParam.cs" />
+	  <Compile Remove="Models\DeliveryAddressUpdateParam.cs" />
+	  <Compile Remove="Models\DeliveryPincode.cs" />
+	  <Compile Remove="Models\DetailParam.cs" />
+	  <Compile Remove="Models\ExcelProductsModel.cs" />
+	  <Compile Remove="Models\ExcelUploadParam.cs" />
+	  <Compile Remove="Models\GalleryModel.cs" />
+	  <Compile Remove="Models\IDForUpdateParam.cs" />
+	  <Compile Remove="Models\InsertBannerImageParam.cs" />
+	  <Compile Remove="Models\LoginModel.cs" />
+	  <Compile Remove="Models\LoginParam.cs" />
+	  <Compile Remove="Models\MyStoreParam.cs" />
+	  <Compile Remove="Models\OrderByStatusParam.cs" />
+	  <Compile Remove="Models\OrderDetailModel.cs" />
+	  <Compile Remove="Models\OrderDetails.cs" />
+	  <Compile Remove="Models\OrderEditModel.cs" />
+	  <Compile Remove="Models\OrderHeaderModel.cs" />
+	  <Compile Remove="Models\OrderModel.cs" />
+	  <Compile Remove="Models\OrderParam.cs" />
+	  <Compile Remove="Models\OrderSearchParam.cs" />
+	  <Compile Remove="Models\OrganisationDashbordModel.cs" />
+	  <Compile Remove="Models\OrganisationIDParam.cs" />
+	  <Compile Remove="Models\OrganisationModel .cs" />
+	  <Compile Remove="Models\OrganisationParam.cs" />
+	  <Compile Remove="Models\OrganisatioSellerConnectionParam.cs" />
+	  <Compile Remove="Models\ParentuserLoginnedModel.cs" />
+	  <Compile Remove="Models\PincodeAvailabilityCheckParam.cs" />
+	  <Compile Remove="Models\ProductIDParam.cs" />
+	  <Compile Remove="Models\ProductModel.cs" />
+	  <Compile Remove="Models\ProductNameParm.cs" />
+	  <Compile Remove="Models\ProductParam.cs" />
+	  <Compile Remove="Models\ProductPriceUpdateParam.cs" />
+	  <Compile Remove="Models\ProductReportBySellerModel.cs" />
+	  <Compile Remove="Models\ProductSearchParam.cs" />
+	  <Compile Remove="Models\PromotionalCodeIDParam.cs" />
+	  <Compile Remove="Models\PromotionalCodeModel.cs" />
+	  <Compile Remove="Models\PromotionalCodeParam.cs" />
+	  <Compile Remove="Models\PromotionalCodeReport.cs" />
+	  <Compile Remove="Models\PromotionalCodeReportHeader.cs" />
+	  <Compile Remove="Models\PromotionalCodeSearch.cs" />
+	  <Compile Remove="Models\ResetPasswordParam.cs" />
+	  <Compile Remove="Models\ResetPasswordWithOTPParam.cs" />
+	  <Compile Remove="Models\SalesByReportModel.cs" />
+	  <Compile Remove="Models\SalesDetailsReports.cs" />
+	  <Compile Remove="Models\SalesPromotionalCodeParam.cs" />
+	  <Compile Remove="Models\SalesReportHeader.cs" />
+	  <Compile Remove="Models\SalesReportModel.cs" />
+	  <Compile Remove="Models\SalesReportParam.cs" />
+	  <Compile Remove="Models\SalesRequestDetailParam.cs" />
+	  <Compile Remove="Models\SalesRequestDetailsModel.cs" />
+	  <Compile Remove="Models\SalesRequestDetailsUpdateParam.cs" />
+	  <Compile Remove="Models\SalesRequestHeaderModel.cs" />
+	  <Compile Remove="Models\SalesRequestModel.cs" />
+	  <Compile Remove="Models\SalesRequestParam.cs" />
+	  <Compile Remove="Models\SalesRequestUpdateParam.cs" />
+	  <Compile Remove="Models\SellerContactModel.cs" />
+	  <Compile Remove="Models\SellerDashboardModel.cs" />
+	  <Compile Remove="Models\SellerIDParam.cs" />
+	  <Compile Remove="Models\SellerIDWithPaging.cs" />
+	  <Compile Remove="Models\SellerModel.cs" />
+	  <Compile Remove="Models\SellerParam.cs" />
+	  <Compile Remove="Models\ThirdPartyRegModel.cs" />
+	  <Compile Remove="Models\UpdateCartParam.cs" />
+	  <Compile Remove="Models\UpdateProductParam.cs" />
+	  <Compile Remove="Models\UpdatePromotionalCodeParam.cs" />
+	  <Compile Remove="Models\UpdateSellerParam.cs" />
+	  <Compile Remove="Models\UpdateTotalAmount.cs" />
+	  <Compile Remove="Models\UpdateUserParam.cs" />
+	  <Compile Remove="Models\UploadImageParam.cs" />
+	  <Compile Remove="Models\UserAddressIDParam.cs" />
+	  <Compile Remove="Models\UserExcistParam.cs" />
+	  <Compile Remove="Models\UserIDParam.cs" />
+	  <Compile Remove="Models\UserModel.cs" />
+	  <Compile Remove="Models\UserParam.cs" />
+	  <Compile Remove="Models\UserSearchParam.cs" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <ProjectReference Include="..\Business.SharedCore\Business.SharedCore.csproj" />
+	  <ProjectReference Include="..\Framework.SharedCore\Framework.SharedCore.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+			<_Parameter1>Servicenear.DataCore</_Parameter1>
+			<_Parameter1>Servicenear.DataCore</_Parameter1>
+		</AssemblyAttribute>
+	</ItemGroup>
+
+
+</Project>

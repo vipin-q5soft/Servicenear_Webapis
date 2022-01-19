@@ -1,6 +1,6 @@
-# Servicenear_Core_Utilities_2022
+# Ecom2022
 
-
+This Project Having All Modules of Ecommerse Backend
 
 ## Getting started
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.com/vipinq5soft/servicenear_core_utilities_2022.git
+git remote add origin https://gitlab.com/vipinq5soft/ecom2022.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.com/-/experiment/new_project_readme_content:98c399dc0163affdd3d21cf7009344d6?https://gitlab.com/vipinq5soft/servicenear_core_utilities_2022/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.com/-/experiment/new_project_readme_content:98c399dc0163affdd3d21cf7009344d6?https://gitlab.com/vipinq5soft/ecom2022/-/settings/integrations)
 
 ## Collaborate with your team
 

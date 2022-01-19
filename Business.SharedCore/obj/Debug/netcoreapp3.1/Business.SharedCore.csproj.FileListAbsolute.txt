@@ -1,0 +1,26 @@
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.deps.json
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.dll
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.pdb
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.AssemblyInfoInputs.cache
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.AssemblyInfo.cs
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.csproj.CoreCompileInputs.cache
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.dll
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.pdb
+E:\Q5works\Q5 Ecomm\EcomApisCore\ecomcoreapis\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.csprojAssemblyReference.cache
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.deps.json
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.dll
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.pdb
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.AssemblyInfoInputs.cache
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.AssemblyInfo.cs
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.csproj.CoreCompileInputs.cache
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.dll
+E:\Q5works\Q5 Ecomm\Ecom 2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.pdb
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.deps.json
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.dll
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\bin\Debug\netcoreapp3.1\Business.SharedCore.pdb
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.csprojAssemblyReference.cache
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.AssemblyInfoInputs.cache
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.AssemblyInfo.cs
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.csproj.CoreCompileInputs.cache
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.dll
+E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Business.SharedCore\obj\Debug\netcoreapp3.1\Business.SharedCore.pdb

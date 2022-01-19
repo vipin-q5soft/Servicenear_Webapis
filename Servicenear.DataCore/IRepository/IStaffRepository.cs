@@ -1,0 +1,41 @@
+﻿using Ecommerse.Model.Models;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Ecommerse.Data.Repository
+{
+    public interface IStaffRepository
+    {
+        Task<CurrentUser> LoginAsync(LoginSearchParams parms);
+        Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms);
+        Task<string> GetUserSettingsForLoginAsync(int UserID);
+        Task<IEnumerable<StaffModel>> GetStaffAsync(SearchParms parms);
+        Task<IEnumerable<string>> InsertStaff(StaffMaster Staff);
+        Task<IEnumerable<UserTypes>> GetUserTypes(BranchModel branch);
+        Task<IEnumerable<UserTypes>> GetUserTypesForUserManagement();
+        Task<IEnumerable<ShopMaster>> GetShops();
+        Task<IEnumerable<BranchMaster>> GetBranches(int ShopID);
+        Task<string> CreateBranchUser(StaffMaster StaffMasterModel);
+        Task<string> UpdateBranchUser(StaffMasterUpdateModel StaffMasterModel);
+        Task<string> DeleteUserByID(StaffDeleteModel StaffMasterModel);
+        Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch);
+        Task<string> UpdateBranchUserStatus(UserStatusUpdateParams UpdateModel);
+        Task<string> UpdateBranchUserPassword(UserPasswordParams UpdateModel);
+        Task<string> ChangeUserPasscode(PasscodeParams UpdateModel);
+        Task<IEnumerable<SettingsModel>> GetMasterSettingsAsync(BranchModel Branch);
+        Task<IEnumerable<DefaultPermissionsModel>> GetDefaultSettingsAsync(BranchModel Branch);
+        Task<StaffSettingsModel> GetUserSettingsAsync(UserParams User);
+        Task<string> InsertSettingsData(StaffMaster parm);
+        Task<string> InsertShop(InsertShop parm);
+        Task<IEnumerable<InsertShop>> GetAllUserShops(int userId);
+        Task<string> NewCompanyRegistration(NewCompanyModel parm);
+        Task<int> UserExistsCheck(string PhoneNumber);
+
+        Task<string> SetFeatureConfiguration(FeatureConfigRequest request);
+        Task<string> GetFeatureConfiguration(int userId);
+        Task<string> InsertBranch(BranchParams parm);
+        Task<IEnumerable<BranchMasterModel>> GetAllCompanyBranches(int BranchID);
+        Task<BranchProfileModel> GetBranchProfile(int BranchID);
+        Task<string> UpdateBranchProfile(BranchProfileEdit parm);
+    }
+}
