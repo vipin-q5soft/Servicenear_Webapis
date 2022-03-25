@@ -1,13 +1,14 @@
-﻿using Ecommerse.Model.Models;
+﻿
+using Servicenear.ModelCore.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Ecommerse.Data.Repository
+namespace Servicenear.DataCore.IRepository
 {
     public interface IStaffRepository
     {
-        Task<CurrentUser> LoginAsync(LoginSearchParams parms);
-        Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms);
+        Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate);
+        Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms, string LastUpdateDate);
         Task<string> GetUserSettingsForLoginAsync(int UserID);
         Task<IEnumerable<StaffModel>> GetStaffAsync(SearchParms parms);
         Task<IEnumerable<string>> InsertStaff(StaffMaster Staff);
@@ -17,6 +18,7 @@ namespace Ecommerse.Data.Repository
         Task<IEnumerable<BranchMaster>> GetBranches(int ShopID);
         Task<string> CreateBranchUser(StaffMaster StaffMasterModel);
         Task<string> UpdateBranchUser(StaffMasterUpdateModel StaffMasterModel);
+
         Task<string> DeleteUserByID(StaffDeleteModel StaffMasterModel);
         Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch);
         Task<string> UpdateBranchUserStatus(UserStatusUpdateParams UpdateModel);
@@ -27,7 +29,9 @@ namespace Ecommerse.Data.Repository
         Task<StaffSettingsModel> GetUserSettingsAsync(UserParams User);
         Task<string> InsertSettingsData(StaffMaster parm);
         Task<string> InsertShop(InsertShop parm);
+        Task<string> InsertVendor(InsertShop parm);
         Task<IEnumerable<InsertShop>> GetAllUserShops(int userId);
+        Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int BranchID);
         Task<string> NewCompanyRegistration(NewCompanyModel parm);
         Task<int> UserExistsCheck(string PhoneNumber);
 
@@ -37,5 +41,8 @@ namespace Ecommerse.Data.Repository
         Task<IEnumerable<BranchMasterModel>> GetAllCompanyBranches(int BranchID);
         Task<BranchProfileModel> GetBranchProfile(int BranchID);
         Task<string> UpdateBranchProfile(BranchProfileEdit parm);
+        Task<string> SaveGeneratedOTP(OTPParam parm);
+        Task<string> CompareOTP(OTPParam parm);
+
     }
 }

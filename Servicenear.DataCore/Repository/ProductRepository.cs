@@ -12,8 +12,7 @@ namespace Servicenear.DataCore.Repository
 {
     public class ProductRepository : ConnectionBase, IProductRepository
     {
-        //private static TimeZoneInfo Indian_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
-        private static TimeZoneInfo Indian_ZONE = System.TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+       
         public ProductRepository(string connection) :
            base(connection)
         {

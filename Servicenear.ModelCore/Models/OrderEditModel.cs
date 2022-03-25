@@ -9,6 +9,6 @@ namespace Servicenear.ModelCore.Models
    public class OrderEditModel
     {
         public OrderHeaderModel header { get; set; }
-        public List<OrderDetailModel> details { get; set; }
+        public IEnumerable<OrderDetailModel> details { get; set; }
     }
 }

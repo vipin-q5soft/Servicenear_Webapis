@@ -1,48 +1,87 @@
 ﻿using Business.Shared.Security;
-using Ecommerse.API.Controllers;
 using Framework.Shared;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using Ecommerse.Buissiness.Interfaces;
-using Ecommerse.Bussiness.Implementations;
-using Ecommerse.Model.Models;
+
 using System;
 using System.Collections.Generic;
-using System.Configuration;
+
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Servicenear.BussinessCore.Interfaces;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.AspNetCore.Hosting;
+using Servicenear.ModelCore.Models;
+using System.ComponentModel.DataAnnotations;
+using Servicenear.BussinessCore.Implementations;
 
-namespace Ecommerse.API.Controllers
+namespace Servicenear.UtilitesApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]/[action]")]
     public class StaffController : DomainBaseController
     {
-      //  readonly IStaffB _staffBusiness;
+        readonly IStaffB _staffBusiness;
+
+
+
+
+        readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
-        public StaffController(IStaffB staff)
+        readonly IWebHostEnvironment env;
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher, IConfiguration config) : base(config)
         {
             _staffBusiness = staff;
+            configuration = config;
+            this.MemoryCacher = memoryCacher;
         }
 
+
+
         [HttpPost]
-        public async Task<IActionResult> GetStaffAsync([FromBody]SearchParms parms)
+        public async Task<ActionResult> GetStaffAsync([FromBody] SearchParms parms)
         {
             try
             {
                 //if (parms.BranchID == "") return InternalServerError();
-                var ledgers = await _staffBusiness.GetStaffAsync(parms);
-                return Ok(ledgers);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.SuccessMessage;
+                response.ResponseData = await _staffBusiness.GetStaffAsync(parms); ;
+
+                return Ok(response);
+
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> InsertUser([FromBody]StaffMaster parms)
+
+        public async Task<ActionResult> InsertUser([FromBody] StaffMaster parms)
         {
             try
             {
@@ -53,14 +92,36 @@ namespace Ecommerse.API.Controllers
                 }
                 return Ok(result);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateBranchUser([FromBody]StaffMaster parms)
+
+        public async Task<ActionResult> CreateBranchUser([FromBody] StaffMaster parms)
         {
             try
             {
@@ -70,13 +131,35 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = result;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
         [HttpPost]
-        public async Task<IActionResult> UpdateBranchUser([FromBody]StaffMasterUpdateModel parms)
+
+        public async Task<ActionResult> UpdateBranchUser([FromBody] StaffMasterUpdateModel parms)
         {
             try
             {
@@ -86,13 +169,35 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = result;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
         [HttpPost]
-        public async Task<IActionResult> DeleteUserByID([FromBody]StaffDeleteModel parms)
+
+        public async Task<ActionResult> DeleteUserByID([FromBody] StaffDeleteModel parms)
         {
             try
             {
@@ -102,15 +207,37 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = result;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
 
         [HttpPost]
-        public async Task<IActionResult> UpdateBranchUserStatus([FromBody]UserStatusUpdateParams parms)
+
+        public async Task<ActionResult> UpdateBranchUserStatus([FromBody] UserStatusUpdateParams parms)
         {
             try
             {
@@ -120,14 +247,36 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = result;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateBranchUserPassword([FromBody]UserPasswordParams parms)
+
+        public async Task<ActionResult> UpdateBranchUserPassword([FromBody] UserPasswordParams parms)
         {
             try
             {
@@ -137,14 +286,36 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = result;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> ChangeUserPasscode([FromBody]PasscodeParams parms)
+
+        public async Task<ActionResult> ChangeUserPasscode([FromBody] PasscodeParams parms)
         {
             try
             {
@@ -154,19 +325,41 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = result;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
         [HttpPost]
-        public async Task<IActionResult> Login([FromBody] LoginSearchParams searchParms)
+
+        public async Task<ActionResult> Login([FromBody] LoginSearchParams searchParms)
         {
             try
             {
                 ResponseObj response = new ResponseObj();
-
-                var loginStatus = await _staffBusiness.LoginAsync(searchParms);
+                string LastUpdateDate = configuration.GetSection("AppSettings").GetValue<string>("LastUpdateDate");
+                var loginStatus = await _staffBusiness.LoginAsync(searchParms, LastUpdateDate);
                 if (loginStatus != null)
                 {
                     response.Result = "Success";
@@ -180,51 +373,88 @@ namespace Ecommerse.API.Controllers
                 }
 
             }
-            catch (DomainException)
+
+            catch (ValidationException ex)
             {
-                return Unauthorized();
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
             }
-            catch (Exception exception)
+            catch (DomainException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> LoginProcessWithKey([FromBody] LoginSearchParams searchParms)
+
+        public async Task<ActionResult> LoginProcessWithKey([FromBody] LoginSearchParams searchParms)
         {
             try
             {
                 ResponseObj response = new ResponseObj();
-
-                var loginStatus = await _staffBusiness.LoginProcessWithKey(searchParms);
-                if (loginStatus !=null)
+                string LastUpdateDate = configuration.GetSection("AppSettings").GetValue<string>("LastUpdateDate");
+                var loginStatus = await _staffBusiness.LoginProcessWithKey(searchParms, LastUpdateDate);
+                if (loginStatus != null)
                 {
                     response.Result = "Success";
                     response.ResponseData = loginStatus;
-                    
+
                 }
                 else
                 {
                     response.Result = "Login Failed";
                     response.ResponseData = "UnAuthorized";
-                    
+
                 }
                 return Ok(response);
             }
-            catch (DomainException)
+
+            catch (ValidationException ex)
             {
-                return Unauthorized();
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
             }
-            catch (Exception exception)
+            catch (DomainException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
 
         [HttpGet]
-        public IActionResult GetPermissions()
+        public ActionResult GetPermissions()
         {
             var permission = new Dictionary<UserFunctionality, bool>();
             var status = new Dictionary<StatusFunctionality, bool>();
@@ -252,7 +482,8 @@ namespace Ecommerse.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetUserTypesForUserManagement()
+
+        public async Task<ActionResult> GetUserTypesForUserManagement()
         {
             try
             {
@@ -262,48 +493,155 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = accounGroups;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
         [HttpPost]
-        public async Task<IActionResult> GetUserTypes([FromBody]BranchModel parms)
+
+        public async Task<ActionResult> GetUserTypes([FromBody] BranchModel parms)
         {
             try
             {
-                if (parms.BranchID == "") return BadRequest();
-                var accounGroups = await _staffBusiness.GetUserTypes(parms);
 
-                return Ok(accounGroups);
+                var userTypes = await _staffBusiness.GetUserTypes(parms);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = userTypes;
+                return Ok(responseobj);
+
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> GetBranchUsers([FromBody]BranchModel parms)
+
+        public async Task<ActionResult> GetBranchUsers([FromBody] BranchModel parms)
         {
-            return await WrapSingleResult(() => _staffBusiness.GetBranchUsers(parms));
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.GetBranchUsers(parms);
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
 
         }
         [HttpGet]
-        public async Task<IActionResult> GetAllCompanyBranches(int BranchID)
-        {
-            return await WrapSingleResult(() => _staffBusiness.GetAllCompanyBranches(BranchID));
 
-        }
-        [HttpPost]
-        public async Task<IActionResult> GetUserSettingsAsync([FromBody]UserParams parms)
+        public async Task<ActionResult> GetAllCompanyBranches(int BranchID)
         {
             try
             {
-                if (string.IsNullOrEmpty(parms.UserID))
-                {
-                    return BadRequest(parms.UserID);
-                }
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.GetAllCompanyBranches(BranchID);
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+        }
+        [HttpPost]
+
+        public async Task<ActionResult> GetUserSettingsAsync([FromBody] UserParams parms)
+        {
+            try
+            {
 
                 var bracnhUsers = await _staffBusiness.GetUserSettingsAsync(parms);
                 ResponseObj responseobj = new ResponseObj();
@@ -311,56 +649,119 @@ namespace Ecommerse.API.Controllers
                 responseobj.ResponseData = bracnhUsers;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
         [HttpPost]
-        public async Task<IActionResult> GetMasterSettingsAsync([FromBody]BranchModel parms)
+
+        public async Task<ActionResult> GetMasterSettingsAsync([FromBody] BranchModel parms)
         {
             try
             {
-                if (parms.BranchID == "") return BadRequest();
-                var bracnhUsers = await _staffBusiness.GetMasterSettingsAsync(parms);
+
+                var masterSettings = await _staffBusiness.GetMasterSettingsAsync(parms);
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = bracnhUsers;
+                responseobj.ResponseData = masterSettings;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveUserAndPermissions([FromBody]StaffMaster parms)
+
+        public async Task<ActionResult> SaveUserAndPermissions([FromBody] StaffMaster parms)
         {
             try
             {
-                if (parms == null) return BadRequest();
-                var bracnhUsers = await _staffBusiness.InsertSettingsData(parms);
+
+                var result = await _staffBusiness.InsertSettingsData(parms);
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = bracnhUsers;
+                responseobj.ResponseData = result;
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> InsertShop([FromBody]InsertShop parms)
+
+        public async Task<ActionResult> InsertShop([FromBody] InsertShop parms)
         {
             try
             {
-                if (parms == null)
-                {
-                    return BadRequest();
-                }
+
 
                 parms.Validate();
 
@@ -376,20 +777,86 @@ namespace Ecommerse.API.Controllers
                 return Ok(responseobj);
             }
 
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
         [HttpPost]
-        public async Task<IActionResult> InsertBranch([FromBody]BranchParams parms)
+
+        public async Task<ActionResult> InsertVendor([FromBody] InsertShop parms)
         {
             try
             {
-                if (parms == null)
-                {
-                    return BadRequest();
-                }
+                parms.Validate();
+
+
+                var result = await _staffBusiness.InsertVendor(parms);
+                ResponseObj responseobj = new ResponseObj();
+                if (result.Equals(GeneralDTO.SuccessMessage, StringComparison.OrdinalIgnoreCase))
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                else
+                    responseobj.Result = GeneralDTO.FailedMessage;
+
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+
+        public async Task<ActionResult> InsertBranch([FromBody] BranchParams parms)
+        {
+            try
+            {
 
                 parms.Validate();
 
@@ -405,58 +872,195 @@ namespace Ecommerse.API.Controllers
                 return Ok(responseobj);
             }
 
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetShops(int userId)
+        public async Task<ActionResult> GetShops(int userId)
         {
-            return await WrapSingleResult(() => _staffBusiness.GetAllShops(userId));
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.GetAllShops(userId);
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+        }
+
+        [HttpGet]
+        public async Task<ActionResult> GetAllVendorsForDistribution(int branchID)
+        {
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.GetAllVendorsForDistribution(branchID);
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
 
         }
 
 
         [HttpPost]
-        public async Task<IActionResult> GetBranches(ShopModel parms)
+
+        public async Task<ActionResult> GetBranches(ShopModel parms)
         {
             try
             {
-                if (parms.ShopID == "") return BadRequest();
-                var accounGroups = await _staffBusiness.GetBranches(Convert.ToInt32(parms.ShopID));
-                return Ok(accounGroups);
+
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.GetBranches(Convert.ToInt32(parms.ShopID));
+                return Ok(responseobj);
+
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
-        
         [HttpPost]
-        public async Task<IActionResult> GetShops()
+
+        public async Task<ActionResult> GetShops()
         {
             try
             {
-                var accounGroups = await _staffBusiness.GetShops();
-                return Ok(accounGroups);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.GetShops();
+                return Ok(responseobj);
+
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> NewCompanyRegistration([FromBody]NewCompanyModel parms)
+
+        public async Task<ActionResult> NewCompanyRegistration([FromBody] NewCompanyModel parms)
         {
             try
             {
-                if (parms == null)
-                {
-                    return BadRequest();
-                }
+
 
                 parms.Validate();
 
@@ -468,7 +1072,8 @@ namespace Ecommerse.API.Controllers
                     LoginSearchParams loginParms = new LoginSearchParams();
                     loginParms.Password = parms.Password;
                     loginParms.UserName = parms.Username;
-                    var loginStatus = await _staffBusiness.LoginAsync(loginParms);
+                    string LastUpdateDate = configuration.GetSection("AppSettings").GetValue<string>("LastUpdateDate");
+                    var loginStatus = await _staffBusiness.LoginAsync(loginParms, LastUpdateDate);
                     responseobj.Result = GeneralDTO.SuccessMessage;
                     responseobj.ResponseData = loginStatus;
 
@@ -482,24 +1087,109 @@ namespace Ecommerse.API.Controllers
                 return Ok(responseobj);
             }
 
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
 
         #region Company Configuration
         [HttpPost]
-        public async Task<IActionResult> SetFeatureConfiguration([FromBody]FeatureConfigRequest parms)
+
+        public async Task<ActionResult> SetFeatureConfiguration([FromBody] FeatureConfigRequest parms)
         {
-            return await WrapSingleResult(() => _staffBusiness.SetFeatureConfiguration(parms));
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.SetFeatureConfiguration(parms);
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetFeatureConfiguration(int userId)
+
+        public async Task<ActionResult> GetFeatureConfiguration(int userId)
         {
-            return await WrapSingleResult(() => _staffBusiness.GetFeatureConfiguration(userId));
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = await _staffBusiness.GetFeatureConfiguration(userId);
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
 
         }
         #endregion
@@ -507,7 +1197,8 @@ namespace Ecommerse.API.Controllers
         #region OTP
 
         [HttpGet]
-        public async Task<IActionResult> GenerateOTP(string PhoneNumber)
+
+        public async Task<ActionResult> GenerateOTP(string PhoneNumber)
         {
             try
             {
@@ -517,27 +1208,9 @@ namespace Ecommerse.API.Controllers
                 if (result <= 0)
                 {
                     responseobj.Result = GeneralDTO.SuccessMessage;
-                    if (PhoneNumber.Substring(0, 3) == "100")
-                    {
-                        if (PhoneNumber.Substring(PhoneNumber.Length - 3, 3) == "107")
-                            responseobj.ResponseData = "OTP Sent";
-                        else
-                        {
-                            GenerateANDSendOTP(PhoneNumber);
-                            responseobj.ResponseData = "OTP Sent";
-                        }
-                    }
-                    else
-                    {
-                        responseobj.Result = GeneralDTO.SuccessMessage;
-                        GenerateANDSendOTP(PhoneNumber);
-                        responseobj.ResponseData = "OTP Sent";
-                    }
-
-
-
-
-
+                    string OTP = GenerateANDSendOTP(PhoneNumber, true, false, "Servicenear");
+                    SaveOTP(PhoneNumber, OTP);
+                    responseobj.ResponseData = "OTP Sent";
                 }
                 else
                 {
@@ -549,27 +1222,149 @@ namespace Ecommerse.API.Controllers
 
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
             }
-        }
-        public void GenerateANDSendOTP(string PhoneNumber)
-        {
-            var otpGenerator = new OnlineTransactionProcessing();
-            string OTP = otpGenerator.GenerateOTP(PhoneNumber);
-            string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage"); 
-            string OTPSMS = string.Format(OTPMessage, OTP);
-            NotifySMS(PhoneNumber, OTPSMS);
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
         }
 
         [HttpGet]
-        public IActionResult CompareOTP(string PhoneNumber, string OTP)
+
+        public async Task<ActionResult> GenerateOTPForView(string PhoneNumber)
+        {
+            try
+            {
+                if (PhoneNumber == "") return BadRequest();
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                string OTP = GenerateANDSendOTP(PhoneNumber, false, false, "Servicenear");
+                responseobj.ResponseData = OTP;
+                SaveOTP(PhoneNumber, OTP);
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+
+        public async Task<ActionResult> GenerateANDSendOTPForPickUp(OTPParam parm)
+        {
+            try
+            {
+                string OTP = GenerateANDSendOTP(parm.PhoneNumber, true, true, parm.BranchName);
+                SaveOTP(parm.PhoneNumber, OTP);
+                ResponseObj returnObj = new ResponseObj();
+                returnObj.ResponseData = GeneralDTO.SuccessMessage;
+                returnObj.Result = GeneralDTO.SuccessMessage;
+                return Ok(returnObj);
+
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+        //private void GenerateANDSendOTP(string PhoneNumber)
+        //{
+        //    var otpGenerator = new OnlineTransactionProcessing();
+        //    string OTP = otpGenerator.GenerateOTP(PhoneNumber);
+        //    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+
+        //    string OTPSMS = string.Format(OTPMessage, OTP);
+
+        //    NotifySMS(PhoneNumber, OTPSMS, "OTP");
+        //}
+
+        private async Task<string> CompareOTPData(string PhoneNumber, string OTP)
+        {
+            OTPParam parm = new OTPParam();
+            parm.PhoneNumber = PhoneNumber;
+            parm.OTP = OTP;
+            return await _staffBusiness.CompareOTP(parm);
+
+        }
+        private void SaveOTP(string PhoneNumber, string OTP)
+        {
+            OTPParam parm = new OTPParam();
+            parm.PhoneNumber = PhoneNumber;
+            parm.OTP = OTP.ToString();
+            _staffBusiness.SaveGeneratedOTP(parm);
+        }
+
+        [HttpGet]
+
+        public async Task<ActionResult> CompareOTP(string PhoneNumber, string OTP)
         {
 
             try
             {
-                if (PhoneNumber == "") return BadRequest();
+
                 ResponseObj responseobj = new ResponseObj();
 
                 responseobj.Result = GeneralDTO.SuccessMessage;
@@ -583,25 +1378,13 @@ namespace Ecommerse.API.Controllers
                     }
                     else
                     {
-                        var otpVerifier = new OnlineTransactionProcessing();
-
-                        if (otpVerifier.CompareOTP(PhoneNumber, OTP))
-                            responseobj.ResponseData = GeneralDTO.SuccessMessage;
-                        else
-                            responseobj.ResponseData = GeneralDTO.FailedMessage;
+                        responseobj.ResponseData =await CompareOTPData(PhoneNumber, OTP);
                     }
 
                 }
                 else
                 {
-
-
-                    var otpVerifier = new OnlineTransactionProcessing();
-
-                    if (otpVerifier.CompareOTP(PhoneNumber, OTP))
-                        responseobj.ResponseData = GeneralDTO.SuccessMessage;
-                    else
-                        responseobj.ResponseData = GeneralDTO.FailedMessage;
+                    responseobj.ResponseData =await CompareOTPData(PhoneNumber, OTP);
                 }
 
 
@@ -609,48 +1392,194 @@ namespace Ecommerse.API.Controllers
 
                 return Ok(responseobj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
 
         }
 
+        [HttpPost]
 
+        public async Task<ActionResult> CompareDynamicOTP(string PhoneNumber, string OTP)
+        {
+
+            try
+            {
+                //  if (PhoneNumber == "") return InternalServerError();
+
+                ResponseObj responseobj = new ResponseObj();
+
+                responseobj.Result = GeneralDTO.SuccessMessage;
+
+                // int[] ConvertedNumbers = Array.ConvertAll<char, int>(numbers, int.Parse);
+                if (PhoneNumber.Substring(0, 3) == "100" || PhoneNumber.Substring(PhoneNumber.Length - 3, 3) == "107")
+                {
+                    if (OTP == "100001")
+                    {
+                        responseobj.ResponseData = GeneralDTO.SuccessMessage;
+                    }
+                    else
+                    {
+                        //var otpVerifier = new OnlineTransactionProcessing();
+
+                        //if (otpVerifier.CompareOTP(PhoneNumber, OTP))
+                        //    responseobj.ResponseData = GeneralDTO.SuccessMessage;
+                        //else
+                        //    responseobj.ResponseData = GeneralDTO.FailedMessage;
+                        OTPParam parm = new OTPParam();
+                        parm.PhoneNumber = PhoneNumber;
+                        parm.OTP = OTP;
+                        responseobj.ResponseData = await _staffBusiness.CompareOTP(parm);
+                    }
+
+                }
+                else
+                {
+
+                    OTPParam parm = new OTPParam();
+                    parm.PhoneNumber = PhoneNumber;
+                    parm.OTP = OTP;
+                    responseobj.ResponseData = await _staffBusiness.CompareOTP(parm);
+                    //var otpVerifier = new OnlineTransactionProcessing();
+
+                    //if (otpVerifier.CompareOTP(PhoneNumber, OTP))
+                    //    responseobj.ResponseData = GeneralDTO.SuccessMessage;
+                    //else
+                    //    responseobj.ResponseData = GeneralDTO.FailedMessage;
+                }
+
+
+
+
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+        }
         #endregion
         [HttpPost]
-        public async Task<IActionResult> GetBranchProfile(BranchMaster Param)
+
+        public async Task<ActionResult> GetBranchProfile(BranchMaster Param)
         {
             try
             {
-                if (Param.BranchID == "") return BadRequest();
+
                 var BranchProfile = await _staffBusiness.GetBranchProfile(Convert.ToInt32(Param.BranchID));
                 ResponseObj returnObj = new ResponseObj();
                 returnObj.ResponseData = BranchProfile;
                 returnObj.Result = GeneralDTO.SuccessMessage;
                 return Ok(returnObj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateBranchProfile(BranchProfileEdit Param)
+
+        public async Task<ActionResult> UpdateBranchProfile(BranchProfileEdit Param)
         {
             try
             {
-                if (Param == null) return BadRequest();
+
                 var BranchProfile = await _staffBusiness.UpdateBranchProfile(Param);
                 ResponseObj returnObj = new ResponseObj();
                 returnObj.ResponseData = BranchProfile;
                 returnObj.Result = GeneralDTO.SuccessMessage;
                 return Ok(returnObj);
             }
-            catch (Exception exception)
+            catch (ValidationException ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, exception);
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
     }

@@ -9,7 +9,7 @@ namespace Servicenear.ModelCore.Models
   public  class DateFilter: Paging
     {
         public bool IsDateChecked { get; set; }
-        public DateTime FromDate { get; set; }
-        public DateTime ToDate { get; set; }
+        public string FromDate { get; set; }
+        public string ToDate { get; set; }
     }
 }

@@ -20,3 +20,21 @@ namespace Servicenear.UtilitesApi
                 });
     }
 }
+/*FileUpload Controller
+POST /api/FileUpload/UploadDeviceImage
+GET   /api/FileUpload/GetRandomNumbers
+MessageQController
+GET  /api/MessageQ/GetRegisterClients
+UserManagement Controller
+POST /api/UserManagement/InsertUserWiseJobCost
+POST /api/UserManagement/UpdateUserWiseJobCost
+POST /api/UserManagement/GetUserWiseJobList
+POST /api/UserManagement/GetUserWiseJobCost
+POST /api/UserManagement/UpdateUserJobCost
+
+WorkBooking Controller
+POST /api/WorkBooking/SaveWorkOrderBooking
+POST /api/WorkBooking/GetWorkBookings
+POST /api/WorkBooking/GetWorkBookingsByID
+
+*/

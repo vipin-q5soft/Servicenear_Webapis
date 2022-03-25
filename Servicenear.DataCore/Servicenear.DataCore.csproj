@@ -5,10 +5,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="IRepository\IInventoryOrderRepository.cs" />
+	  <Compile Remove="IRepository\IInventoryProductRepository.cs" />
 	  <Compile Remove="IRepository\IPurchaseRepository.cs" />
-	  <Compile Remove="IRepository\IStaffRepository.cs" />
+	  <Compile Remove="Repository\InventoryOrderRepository.cs" />
+	  <Compile Remove="Repository\InventoryProductRepository.cs" />
 	  <Compile Remove="Repository\PurchaseRepository.cs" />
-	  <Compile Remove="Repository\StaffRepository.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

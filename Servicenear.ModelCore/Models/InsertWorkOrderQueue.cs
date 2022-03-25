@@ -22,7 +22,7 @@ namespace Servicenear.ModelCore.Models
 
         public string BranchType { get; set; }
 
-
+        private string CustomMessage { get; set; }
         public bool IsValid()
         {
             if (string.IsNullOrEmpty(Mobile) || string.IsNullOrEmpty(PassCode) || string.IsNullOrEmpty(BranchType)

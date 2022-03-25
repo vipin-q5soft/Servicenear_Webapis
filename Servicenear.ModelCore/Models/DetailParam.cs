@@ -9,6 +9,5 @@ namespace Servicenear.ModelCore.Models
    public class DetailParam
     {
         public int ID { get; set; }
-        public int SellerID { get; set; }
     }
 }

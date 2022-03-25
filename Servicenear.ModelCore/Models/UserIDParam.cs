@@ -10,7 +10,5 @@ namespace Servicenear.ModelCore.Models
     {
         public int UserID { get; set; }
         public int DirectBuyNo { get; set; }
-        public int SellerID { get; set; }
-        public int OrganisationID { get; set; }
     }
 }

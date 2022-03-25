@@ -1,14 +1,15 @@
-﻿using System.Collections.Generic;
+﻿using Servicenear.ModelCore.Models;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Ecommerse.Model.Models;
 
 
-namespace Ecommerse.Buissiness.Interfaces
+
+namespace Servicenear.BussinessCore.Interfaces
 {
     public interface IStaffB
     {
-        Task<CurrentUser> LoginAsync(LoginSearchParams parms);
-        Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms);
+        Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate);
+        Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms, string LastUpdateDate);
         Task<IEnumerable<StaffModel>> GetStaffAsync(SearchParms parms);
         Task<IEnumerable<UserTypes>> GetUserTypes(BranchModel branch);
         Task<IEnumerable<UserTypes>> GetUserTypesForUserManagement();
@@ -17,6 +18,7 @@ namespace Ecommerse.Buissiness.Interfaces
         Task<IEnumerable<ShopMaster>> GetShops();
         Task<string> CreateBranchUser(StaffMaster staff);
         Task<string> UpdateBranchUser(StaffMasterUpdateModel staff);
+
         Task<string> DeleteUserByID(StaffDeleteModel staff);
         Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch);
         Task<string> UpdateBranchUserStatus(UserStatusUpdateParams staff);
@@ -25,9 +27,12 @@ namespace Ecommerse.Buissiness.Interfaces
         Task<IEnumerable<SettingsModel>> GetMasterSettingsAsync(BranchModel Shop);
         Task<string> InsertSettingsData(StaffMaster parm);
         Task<string> InsertShop(InsertShop parm);
+        Task<string> InsertVendor(InsertShop parm);
         Task<StaffSettingsModel> GetUserSettingsAsync(UserParams user);
         Task<string> NewCompanyRegistration(NewCompanyModel parm);
         Task<IEnumerable<InsertShop>> GetAllShops(int userId);
+        Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int branchID);
+
         Task<int> UserExistsCheck(string PhoneNumber);
 
         Task<string> SetFeatureConfiguration(FeatureConfigRequest request);
@@ -36,5 +41,7 @@ namespace Ecommerse.Buissiness.Interfaces
         Task<IEnumerable<BranchMasterModel>> GetAllCompanyBranches(int BranchID);
         Task<BranchProfileModel> GetBranchProfile(int BranchID);
         Task<string> UpdateBranchProfile(BranchProfileEdit BranchID);
+        Task<string> SaveGeneratedOTP(OTPParam parm);
+        Task<string> CompareOTP(OTPParam parm);
     }
 }

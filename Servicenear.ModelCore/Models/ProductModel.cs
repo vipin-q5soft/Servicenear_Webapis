@@ -13,7 +13,7 @@ namespace Servicenear.ModelCore.Models
         public int Discount { get; set; }
         public string Description { get; set; }
         public string Image { get; set; }
-        public IEnumerable<GalleryModel> Images { get; set; }
+        //public IEnumerable<GalleryModel> Images { get; set; }
         public string CustomDetails { get; set; }
         public int CreatedBy { get; set; }
         public int UpdatedBy { get; set; }
@@ -27,8 +27,6 @@ namespace Servicenear.ModelCore.Models
         public bool OutOfStock { get; set; }
         public bool Disabled { get; set; }
         public int TotalOrdered { get; set; }
-        public int DrugIndex { get; set; }
-        public string ItemVariants { get; set; }
-        public int VariantGroup { get; set; }
+   
     }
 }

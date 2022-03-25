@@ -19,10 +19,13 @@
 
         public string FilterByReminderDate { get; set; }
         public string IsSentReminder { get; set; }
-
+        public string BranchName { get; set; }
+        public string ShopName { get; set; }
+        public string StaffName { get; set; }
         public new void FixUp()
         {
             base.FixUp();
         }
+        public bool IsShop { get; set; }
     }
 }

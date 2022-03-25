@@ -12,6 +12,5 @@ namespace Servicenear.ModelCore.Models
         public int OrderID { get; set; }
         public int UpdatedBy { get; set; }
         public string PhoneNumber { get; set; }
-        public int SellerID { get; set; }
     }
 }

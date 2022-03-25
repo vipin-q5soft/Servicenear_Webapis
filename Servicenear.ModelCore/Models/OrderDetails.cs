@@ -14,11 +14,10 @@ namespace Servicenear.ModelCore.Models
         public string ProductName { get; set; }
         public string Image { get; set; }
         public float Price { get; set; }
-        public float MRP { get; set; }
         public float Quantity { get; set; }
         public float TotalPrice { get; set; }
         public int CreatedBy { get; set; }
-        
+
 
     }
 }

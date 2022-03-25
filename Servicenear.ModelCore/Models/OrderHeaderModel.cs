@@ -21,8 +21,5 @@ namespace Servicenear.ModelCore.Models
         public string DeliveryPincode { get; set; }
         public string OrderStatus { get; set; }
         public DateTime CreatedOn { get; set; }
-        public string StudentName { get; set; }
-        public string CustomerPhone { get; set; }
-        public string Udf { get; set; }
     }
 }

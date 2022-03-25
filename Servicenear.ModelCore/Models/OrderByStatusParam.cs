@@ -14,8 +14,6 @@ namespace Servicenear.ModelCore.Models
         /// eg 2 : "Delivered,Created"
         /// </summary>
         public string Status { get; set; }
-        public int SellerID { get; set; }
-        public int OrganisationID { get; set; }
 
     }
 }

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Servicenear.ModelCore.Models
 {
-    public class BranchModel
+    public class BranchModel:SecurityKeyParam
     {
         public string BranchID { get; set; }
     }

@@ -21,10 +21,12 @@ namespace Servicenear.ModelCore.Models
         public int CategoryID { get; set; }
 
         public int SellerID { get; set; }
+        public int MinAlertNo { get; set; }
+        public string Manufacture { get; set; }
         public int OrganisationID { get; set; }
         public bool IsMandatory { get; set; }
         public string UnitName { get; set; }
-        public int DrugIndex { get; set; }
+
 
     }
 }

@@ -9,7 +9,5 @@ namespace Servicenear.ModelCore.Models
     public class UserExcistParam
     {
         public string UserName { get; set; }
-        public int SellerID { get; set; }
-        public string OTP { get; set; }
     }
 }

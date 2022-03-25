@@ -8,7 +8,9 @@ namespace Servicenear.ModelCore.Models
 {
   public  class UserWiseVersionModel
     {
-        public string UpdateStatus { get; set; }
         public bool UserActvieStatus { get; set; }
+        public string PaymentStatus { get; set; }
+        public string AdvertisementStatus { get; set; }
+        public long LastPaidDate { get; set; }
     }
 }

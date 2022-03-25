@@ -12,7 +12,13 @@ namespace Servicenear.BussinessCore
             //Always use Transient for multi threading purpose
             services.AddTransient(typeof(IMbillRepository), typeof(MbillRepository));
             services.AddTransient(typeof(IWorkOrderRepository), typeof(WorkOrderRepository));
-            
+            services.AddTransient(typeof(IStaffRepository), typeof(StaffRepository));
+            services.AddTransient(typeof(ISuperAdminRepository), typeof(SuperAdminRepository));
+            services.AddTransient(typeof(IUserRepository), typeof(UserRepository));
+            services.AddTransient(typeof(IBookingRepository), typeof(BookingRepository));
+            services.AddTransient(typeof(IAccountRepositroy), typeof(AccountsRepository));
+            services.AddTransient(typeof(ISMSCampaignRepository), typeof(SMSCampaignRepository));
+         
             return services;
         }
     }

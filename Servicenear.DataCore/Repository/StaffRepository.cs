@@ -2,43 +2,42 @@
 using Business.Shared.Serialization;
 using Dapper;
 using Framework.Shared;
-using Ecommerse.Data.Infrastructure;
-using Ecommerse.Model.Models;
+using Servicenear.Data.Infrastructure;
+using Servicenear.DataCore.IRepository;
+using Servicenear.ModelCore.Models;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Threading.Tasks;
 
-namespace Ecommerse.Data.Repository
+namespace Servicenear.DataCore.Repository
 {
     public class StaffRepository : ConnectionBase, IStaffRepository
     {
-        private static TimeZoneInfo Indian_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+     
         #region Ctor
         public StaffRepository(string connectionstring) : base(connectionstring)
         {
 
         }
-
-        public StaffRepository(IDbConnection dbConnection) : base(dbConnection)
+        public StaffRepository(IDbConnection Connection) : base(Connection)
         {
 
         }
-
         #endregion
 
-        public async Task<CurrentUser> LoginAsync(LoginSearchParams parms)
+        public async Task<CurrentUser> LoginAsync(LoginSearchParams parms,string LastUpdateDate)
         {
             DynamicParameters LoginParms = new DynamicParameters();
             LoginParms.Add("@UserName", parms.UserName, DbType.String, ParameterDirection.Input, -1);
             LoginParms.Add("@Password", parms.Password, DbType.String, ParameterDirection.Input, -1);
-            string query = @"SELECT     dbo.StaffMaster.Name as Username, dbo.StaffMaster.Password,dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
-                      dbo.ShopMaster.Address, dbo.ShopMaster.Id AS ShopId, dbo.BranchMaster.BranchName,dbo.BranchMaster.Place, dbo.StaffMaster.PrivilegeJson AS UserPermissionsJson, dbo.StaffMaster.StatusPrivilegeJson,dbo.BranchMaster.CreatedOn as RegisteredDate
-FROM         dbo.BranchMaster LEFT OUTER JOIN
+            string query = @"SELECT     dbo.StaffMaster.Name as Username,dbo.StaffMaster.UserType, dbo.StaffMaster.Password,dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID,(select dbo.BranchMaster.EcomSellerID from dbo.BranchMaster where dbo.BranchMaster.ID=dbo.ShopMaster.ParentBranchID) as ParentEcomSellerID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
+                      dbo.ShopMaster.Address, dbo.ShopMaster.Id AS ShopId,dbo.BranchMaster.EcomSellerID,dbo.BranchMaster.BranchName,dbo.BranchMaster.Place, dbo.StaffMaster.PrivilegeJson AS UserPermissionsJson, dbo.StaffMaster.StatusPrivilegeJson,dbo.BranchMaster.CreatedOn as RegisteredDate,dbo.BranchMaster.BranchType
+            FROM         dbo.BranchMaster LEFT OUTER JOIN
                       dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID RIGHT OUTER JOIN
                       dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID
-WHERE        (dbo.StaffMaster.IsActive=1) AND (dbo.StaffMaster.Username =@UserName) AND (dbo.StaffMaster.Password = @Password) ";
+            WHERE        (dbo.StaffMaster.IsActive=1) AND (dbo.StaffMaster.Username =@UserName) AND (dbo.StaffMaster.Password = @Password) ";
 
 
             using (var Connection = GetConnection())
@@ -48,7 +47,7 @@ WHERE        (dbo.StaffMaster.IsActive=1) AND (dbo.StaffMaster.Username =@UserNa
                 if (loginUser == null)
                     throw new DomainException("Username/password is incorrect");
                 bool IsnewCustomer = false;
-                string LastUpdateDate = DateTime.Now.ToString();// ConfigurationManager.AppSettings["LastUpdateDate"];
+              //  string LastUpdateDate = ConfigurationManager.AppSettings["LastUpdateDate"];
                 if (Convert.ToDateTime(LastUpdateDate) < loginUser.RegisteredDate)
                 {
                     IsnewCustomer = true;
@@ -62,6 +61,7 @@ WHERE        (dbo.StaffMaster.IsActive=1) AND (dbo.StaffMaster.Username =@UserNa
                     UserID = loginUser.UserID,
                     ShopId = loginUser.ShopId,
                     BranchID = loginUser.BranchID,
+                    ParentBranchID = loginUser.ParentBranchID,
                     Username = loginUser.Username,
                     UserType = loginUser.UserType,
                     Name = loginUser.Name,
@@ -74,18 +74,22 @@ WHERE        (dbo.StaffMaster.IsActive=1) AND (dbo.StaffMaster.Username =@UserNa
                     Address = loginUser.Address,
                     IsPin = loginUser.IsPin,
                     Result = loginUser.Result,
+                    EcomSellerID = loginUser.EcomSellerID,
+                    ParentEcomSellerID = loginUser.ParentEcomSellerID,
                     NewUser = IsnewCustomer,
+                    BranchType = loginUser.BranchType,
                     RegisterdDate = loginUser.RegisteredDate,
                     Configuration = loginUser.ConfigurationJson,
                     Functionalities = JsonSeralization.DeSeralize<Dictionary<UserFunctionality, bool>>(loginUser.UserPermissionsJson),
                     JobStatusPrivileges = JsonSeralization.DeSeralize<Dictionary<StatusFunctionality, bool>>(loginUser.StatusPrivilegeJson),
+
                 };
                 return currentUser;
             }
         }
 
 
-        public async Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms)
+        public async Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms, string LastUpdateDate)
         {
             DynamicParameters LoginParms = new DynamicParameters();
             LoginParms.Add("@UserName", parms.UserName, DbType.String, ParameterDirection.Input, -1);
@@ -101,14 +105,68 @@ WHERE        (dbo.StaffMaster.IsActive=1) AND (dbo.StaffMaster.Username =@UserNa
             using (var Connection = GetConnection())
             {
                 var result = await Connection.ExecuteScalarAsync("LoginProcess", LoginParms, null, null, CommandType.StoredProcedure);
-                if (result.ToString() == GeneralDTO.SuccessStatus)
+                if (result.ToString() == GeneralDTO.SuccessMessage)
                 {
-                    CurrentUser user = await LoginAsync(parms);
+                    CurrentUser user = await LoginAsync(parms,LastUpdateDate);
                     user.AuthKey = GuidString;
                     return user;
                 }
                 else
                     return null;
+            }
+        }
+
+        public async Task<string> SaveGeneratedOTP(OTPParam parm)
+        {
+
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(parm.PhoneNumber) || parm == null)
+                    throw new ArgumentNullException(nameof(parm.PhoneNumber));
+                DynamicParameters param = new DynamicParameters();
+
+                param.Add("@PhoneNumber", parm.PhoneNumber, DbType.String, ParameterDirection.Input, -1);
+                param.Add("@OTP", (parm.OTP), DbType.String, ParameterDirection.Input, -1);
+                using (var Connection = GetConnection())
+                {
+                    var result = await Connection.ExecuteScalarAsync("SaveGeneratedOTP", param, null, null, CommandType.StoredProcedure);
+
+                    return result.ToString();
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+                //   return ex.Message;
+                throw;
+            }
+
+
+        }
+
+        public async Task<string> CompareOTP(OTPParam parm)
+        {
+            if (string.IsNullOrWhiteSpace(parm.PhoneNumber))
+                throw new ArgumentNullException(nameof(parm.PhoneNumber));
+
+
+            string query = @"SELECT  Count(ID) from [GeneratedOTPs] Where [PhoneNumber]='" + parm.PhoneNumber + "' and [OTP]='" + parm.OTP + "' and [IsActive]=1";
+            using (var Connection = GetConnection())
+            {
+                var OTPCount = await Connection.ExecuteScalarAsync<int>(query);
+                if (OTPCount < 0)
+                {
+                    return GeneralDTO.FailedMessage;
+                }
+                else
+                {
+                    query = @"Update [GeneratedOTPs] set [IsActive]=0 Where [PhoneNumber]='" + parm.PhoneNumber + "' and [OTP]='" + parm.OTP + "'";
+                    int UpdateResult = await Connection.ExecuteScalarAsync<int>(query);
+                    return GeneralDTO.SuccessMessage;
+                }
             }
         }
         public async Task<int> UserExistsCheck(string PhoneNumber)
@@ -240,6 +298,8 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
                 throw;
             }
         }
+
+
         //Update Branch User
         public async Task<string> UpdateBranchUser(StaffMasterUpdateModel StaffMasterModel)
         {
@@ -336,6 +396,8 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
                 throw;
             }
         }
+
+
 
         //Update Branch User Status
         public async Task<string> UpdateBranchUserPassword(UserPasswordParams UpdateModel)
@@ -481,7 +543,7 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
         public async Task<string> InsertSettingsData(StaffMaster parm)
         {
             DynamicParameters param = new DynamicParameters();
-            param.Add("@UserIDValue", Convert.ToInt32(parm.ID), DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@UserIDValue", Convert.ToInt32(parm.UserID), DbType.Int32, ParameterDirection.Input, -1);
             param.Add("@Name", parm.Name, DbType.String, ParameterDirection.Input, -1);
             param.Add("@Designation", parm.Designation, DbType.String, ParameterDirection.Input, -1);
             param.Add("@PhoneNumber", parm.PhoneNumber, DbType.String, ParameterDirection.Input, -1);
@@ -555,7 +617,7 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             param.Add("@ShopName", parm.ShopName);
             param.Add("@Place", parm.Place);
             param.Add("@BranchCode", parm.BranchCode);
-            param.Add("@ThirdPartyID", parm.SchoolCode);
+
 
 
             using (var Connection = GetConnection())
@@ -590,7 +652,35 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             return status;
         }
         #endregion
+        #region Insert Vendor
+        public async Task<string> InsertVendor(InsertShop parm)
+        {
+            DynamicParameters param = new DynamicParameters();
 
+            param.Add("@Id", parm.ID);
+            param.Add("@Name", parm.Name);
+            param.Add("@PhoneNumber", parm.PhoneNumber);
+            param.Add("@UserName", parm.Username);
+            param.Add("@Password", parm.Password);
+            param.Add("@PrivilegeJson", GetShopFunctionality().ToJson());
+            param.Add("@StatusPrivilegeJson", GetShopDefaultStatus().ToJson());
+            param.Add("@CreatedBy", parm.CreatedBy);
+            param.Add("@CreatedOn", DateTime.Now);
+            //param.Add("@BranchId", parm.BranchID);
+            param.Add("@ShopName", parm.ShopName);
+            param.Add("@Place", parm.Place);
+            param.Add("@BranchCode", parm.BranchCode);
+
+
+
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("InsertVendor", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
+        #endregion
         #region Insert Branch
         //Insert Shop 
         public async Task<string> InsertBranch(BranchParams parm)
@@ -663,15 +753,38 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             //if (string.IsNullOrEmpty(user.BranchID))
             //    throw new DomainException("Branch is not defined for the user");
 
-            string query = @"Select ShopMaster.ID, ShopName,BranchMaster.Id as BranchID,BranchMaster.ThirdPartyID as SchoolCode,BranchMaster.BranchName,BranchCode,BranchMaster.Place, StaffMaster.Name,StaffMaster.Username, StaffMaster.CreatedBy, StaffMaster.PhoneNumber from ShopMaster
-join BranchMaster on BranchMaster.ShopID = ShopMaster.ID
-join StaffMaster on StaffMaster.BranchID = BranchMaster.ID
- where BranchMaster.Createdby in (select ID from staffmaster where IsAdmin=1 and BranchID in (select BranchID from staffmaster where ID=@UserID))";
+            string query = @"SELECT        dbo.ShopMaster.ID, dbo.ShopMaster.ShopName, dbo.BranchMaster.ID AS BranchID, dbo.BranchMaster.BranchName,dbo.BranchMaster.NatureType, dbo.BranchMaster.BranchCode, dbo.BranchMaster.Place, dbo.StaffMaster.Name, 
+                         dbo.StaffMaster.Username, dbo.StaffMaster.CreatedBy, dbo.StaffMaster.PhoneNumber
+FROM            dbo.StaffMaster INNER JOIN
+                         dbo.BranchMaster ON dbo.StaffMaster.BranchID = dbo.BranchMaster.ID RIGHT OUTER JOIN
+                         dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID
+WHERE        (dbo.ShopMaster.ParentBranchID = (select top 1 BranchID from StaffMaster where id=" + userId + ")) AND dbo.BranchMaster.IsActive=1 AND dbo.StaffMaster.IsActive=1 AND dbo.BranchMaster.NatureType='Shop'";
             //(Select ShopID from BranchMaster where Id = @BranchId)
 
             using (var connection = GetConnection())
             {
                 var shopinfos = await connection.QueryAsync<InsertShop>(query, new { UserID = userId });
+                return shopinfos;
+            }
+
+        }
+
+        public async Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int BranchID)
+        {
+
+
+
+            string query = @"SELECT        dbo.ShopMaster.ID, dbo.ShopMaster.ShopName, dbo.BranchMaster.ID AS BranchID, dbo.BranchMaster.BranchName,dbo.BranchMaster.NatureType, dbo.BranchMaster.BranchCode, dbo.BranchMaster.Place, dbo.StaffMaster.Name, 
+                         dbo.StaffMaster.Username, dbo.StaffMaster.CreatedBy, dbo.StaffMaster.PhoneNumber
+FROM            dbo.StaffMaster INNER JOIN
+                         dbo.BranchMaster ON dbo.StaffMaster.BranchID = dbo.BranchMaster.ID RIGHT OUTER JOIN
+                         dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID
+WHERE        (dbo.ShopMaster.ParentBranchID = " + BranchID + ") AND dbo.BranchMaster.IsActive=1 AND dbo.StaffMaster.IsActive=1 AND dbo.BranchMaster.NatureType='Vendor'";
+            //(Select ShopID from BranchMaster where Id = @BranchId)
+
+            using (var connection = GetConnection())
+            {
+                var shopinfos = await connection.QueryAsync<InsertShop>(query);
                 return shopinfos;
             }
 
@@ -689,7 +802,8 @@ join StaffMaster on StaffMaster.BranchID = BranchMaster.ID
 FROM            dbo.BranchMaster LEFT OUTER JOIN
                          dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID LEFT OUTER JOIN
                          dbo.UserTypeMaster ON dbo.StaffMaster.UserType = dbo.UserTypeMaster.ID
-WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID from branchMaster where ShopID=(select ShopID from branchmaster where id=" + branch.BranchID + ")))";
+WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.BranchID;
+            //in((select ID from branchMaster where ShopID=(select ShopID from branchmaster where id=" + branch.BranchID + ")))";
 
             using (var Connection = GetConnection())
             {
@@ -704,6 +818,9 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
                 return branchUsers;
             }
         }
+
+
+
         //Get All shopmasters
         public async Task<IEnumerable<ShopMaster>> GetShops()
         {
@@ -728,7 +845,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
         {
             using (var Connection = GetConnection())
             {
-                string Query = @"SELECT       ID,BranchName,ThirdPartyID as SchoolCode, BranchCode, BranchAddress, ContactNo as SMSNumber, Place, District, CustomerCare,
+                string Query = @"SELECT       ID,BranchName, BranchCode, BranchAddress, ContactNo as SMSNumber, Place, District, CustomerCare,
                 (select Top 1 Name from  StaffMaster where BranchID=BranchMaster.ID and IsAdmin=1) as AdminName,(select Top 1 Username from  StaffMaster where BranchID=BranchMaster.ID and IsAdmin=1) as Username
                 FROM            BranchMaster  Where ID=" + BranchID;
                 var branchProfile = await Connection.QueryFirstOrDefaultAsync<BranchProfileModel>(Query);
@@ -754,7 +871,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
                         ConfigureJson = request.ConfigureJson
                     });
 
-                    return GeneralDTO.SuccessStatus;
+                    return GeneralDTO.SuccessMessage;
                 }
                 catch (Exception)
                 {
@@ -795,8 +912,8 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
 
             param.Add("@AdminName", (parm.AdminName), DbType.String, ParameterDirection.Input, -1);
             param.Add("@UpdatedBy", parm.UpdatedBy, DbType.Int32, ParameterDirection.Input, -1);
-            param.Add("@UpdatedOn", TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Indian_ZONE), DbType.DateTime, ParameterDirection.Input, -1);
-            param.Add("@ThirdPartyID", parm.SchoolCode, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@UpdatedOn",DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
+
 
             using (var Connection = GetConnection())
             {
@@ -806,5 +923,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
 
         }
         #endregion
+
+
     }
 }

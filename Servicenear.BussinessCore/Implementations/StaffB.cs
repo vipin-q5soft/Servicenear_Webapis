@@ -1,11 +1,12 @@
-﻿using Ecommerse.Buissiness.Interfaces;
-using Ecommerse.Data.Repository;
-using Ecommerse.Model.Models;
+﻿
+using Servicenear.BussinessCore.Interfaces;
+using Servicenear.DataCore.IRepository;
+using Servicenear.ModelCore.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Ecommerse.Buissiness.Implementations
+namespace Servicenear.BussinessCore.Implementations
 {
     public class StaffB : IStaffB
     {
@@ -15,14 +16,14 @@ namespace Ecommerse.Buissiness.Implementations
         {
             _staffRepo = staffRepository;
         }
-        public Task<CurrentUser> LoginAsync(LoginSearchParams parms)
+        public Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)
         {
-            return _staffRepo.LoginAsync(parms);
-           
+            return _staffRepo.LoginAsync(parms,LastUpdateDate);
+
         }
-        public Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms)
+        public Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms, string LastUpdateDate)
         {
-            return _staffRepo.LoginProcessWithKey(parms);
+            return _staffRepo.LoginProcessWithKey(parms,LastUpdateDate);
 
         }
         public Task<IEnumerable<StaffModel>> GetStaffAsync(SearchParms parms)
@@ -56,6 +57,7 @@ namespace Ecommerse.Buissiness.Implementations
         {
             return _staffRepo.UpdateBranchUser(staff);
         }
+
         public Task<string> DeleteUserByID(StaffDeleteModel staff)
         {
             return _staffRepo.DeleteUserByID(staff);
@@ -89,6 +91,10 @@ namespace Ecommerse.Buissiness.Implementations
         {
             return _staffRepo.InsertShop(parm);
         }
+        public Task<string> InsertVendor(InsertShop parm)
+        {
+            return _staffRepo.InsertVendor(parm);
+        }
         public Task<string> InsertBranch(BranchParams parm)
         {
             return _staffRepo.InsertBranch(parm);
@@ -114,6 +120,10 @@ namespace Ecommerse.Buissiness.Implementations
         {
             return _staffRepo.GetAllUserShops(userId);
         }
+        public Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int userId)
+        {
+            return _staffRepo.GetAllVendorsForDistribution(userId);
+        }
         public Task<int> UserExistsCheck(string PhoneNumber)
         {
             return _staffRepo.UserExistsCheck(PhoneNumber);
@@ -136,6 +146,14 @@ namespace Ecommerse.Buissiness.Implementations
         public Task<string> UpdateBranchProfile(BranchProfileEdit BranchID)
         {
             return _staffRepo.UpdateBranchProfile(BranchID);
+        }
+        public Task<string> SaveGeneratedOTP(OTPParam parm)
+        {
+            return _staffRepo.SaveGeneratedOTP(parm);
+        }
+        public Task<string> CompareOTP(OTPParam parm)
+        {
+            return _staffRepo.CompareOTP(parm);
         }
     }
 }

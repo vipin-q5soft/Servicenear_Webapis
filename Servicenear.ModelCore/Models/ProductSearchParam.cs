@@ -13,6 +13,6 @@ namespace Servicenear.ModelCore.Models
         public int SellerID { get; set; }
         public string ProductsFor { get; set; }
         public int OrganisationID { get; set; }
-        public string DrugIndex { get; set; }
+     
     }
 }

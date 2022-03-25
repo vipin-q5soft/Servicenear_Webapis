@@ -7,8 +7,9 @@ namespace Servicenear.ModelCore.Models
     public class DeleteParam
     {
         public int ID { get; set; }
-        public int SellerID { get; set; }
         public int UpdatedBy { get; set; }
         public DateTime UpdatedOn { get; set; }
+        public int ProductID { get; set; }
+        public string HistoryData { get; set; }
     }
 }

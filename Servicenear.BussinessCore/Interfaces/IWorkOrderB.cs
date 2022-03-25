@@ -23,7 +23,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderBYID(WorkOrderEditParms parms);
         Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms);
         Task<WorkOrderPaymentWithTotal> GetWorkOrdersWithPayment(SearchParms parms);
-        Task<UserWiseVersionModel> GetUserStatus(int UserID, double CurrentAndroidAppVersion, double CurrentIOSAppVersion);
+        Task<UserWiseVersionModel> GetUserStatus(int UserID);
         Task<WorkOrderModelWithTotal> GetWorkOrdersForUpdate(CheckDateParam parms);
         Task<PrintEnabledModel> GetPrinterSettings(BranchParms parms);
         Task<IEnumerable<StatusCountModel>> GetWorkOrderCount(SearchParms parms);
@@ -41,7 +41,35 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<MessageParams> GetPasscodeByWorkId(long WorkId);
         Task<IEnumerable<DeviceTypeMaster>> GetDeviceTypes(string BranchType);
         Task<IEnumerable<StatusModel>> GetShopVisibleStatusesAPI(BranchParms parms);
-        #endregion
+        Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoices(string FromDate, string ToDate);
+        Task<ExpressJobReturnModel> SaveExpressWorkOrder(ExpressJobDTO workOrderModel, string Passcode);
+        Task<ExpressJobReturnModel> SaveExpressWorkOrderByBranchType(ExpressJobDTO workOrderModel, string Passcode);
+        Task<int> GetBranchIdOfUser(UserIDParam parms);
 
+        Task<int> GetAuthResult(AnalyserParams Params);
+        Task<WorkOrderHistory> GetWorkOrderHistory(int workOrderId);
+        Task<IEnumerable<PollutionSMSModel>> GetWorkOrdersForPollutionSMS(PollutionParam parms);
+        Task<int> UpdateReminderStatus(int PollutionID);
+        Task<string> DeleteAllWorksByBranch(DeleteOrderModel parm);
+        Task<IEnumerable<ServicePaymentModel>> GetPaymentData(SearchParms parms);
+        Task<IEnumerable<WorkOrderModelPDF>> GetWorkOrdersForPdfExport(PDFExportModel parms);
+        Task<UserModel> GetUserDetails(int BranchID);
+        Task<IEnumerable<CustomerMobileDetails>> GetBranchWiseCustomerDetails(BranchParms BranchParms);
+        Task<IEnumerable<AnalysticsModel>> AnalyticsForInvoice(AnalysticsParam parm);
+        Task<IEnumerable<ShopOutstandingAmountModel>> GetShopOutstandingAmount(int BranchId);
+        Task<int> CorrectDataOfShopForAccounts(CorrectShopLedgerAccountsModel parm);
+        Task<string> CopyBranchStatus(int FromBranch, int ToBranch);
+        Task<BranchDTO> GetBranchIDByUsername(string userName);
+        Task<string> UpdateUsageInvoicePaymentStatus(UsageInvoicePaymentParam parms);
+        #endregion
+        #region Usermanagement 
+        Task<string> InsertUserWiseJobCost(JobCostParams parms);
+        Task<string> UpdateUserWiseJobCost(List<UserJobParamsForUpdate> parms);
+        Task<string> UpdateUserJobCost(List<UserJobParamsForUpdate> parms);
+        Task<IEnumerable<UserWiseTotalJobCostModel>> GetUserWiseJobCost(BranchDateParam Parm);
+        Task<IEnumerable<UserWiseJobModel>> GetUserWiseJobList(UserIDParam parms);
+        Task<IEnumerable<BannerImagesModel>> GetBannerImages(BannerParams Params);
+
+        #endregion
     }
 }

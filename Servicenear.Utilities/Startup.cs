@@ -41,7 +41,13 @@ namespace Servicenear.UtilitesApi
 
             services.AddScoped<IMbillB, MbillB>(); 
             services.AddScoped<IWorkOrderB, WorkOrderB>();
-            
+ 
+            services.AddScoped<IStaffB, StaffB>();
+            services.AddScoped<IBookingB, BookingB>();
+            services.AddScoped<IPasswordB, PasswordB>();
+            services.AddScoped<IAccountsB, AccountsB>();
+            services.AddScoped<ISuperAdminB, SuperAdminB>();
+            services.AddScoped<ISMSCampaignB, SMSCampaignB>();
 
             //services.AddSwaggerGen(c =>
             //{
@@ -51,6 +57,7 @@ namespace Servicenear.UtilitesApi
             //    c.IncludeXmlComments(xmlPath);
 
             //});
+
             services.AddSwaggerGen(options =>
             {
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
@@ -62,8 +69,10 @@ namespace Servicenear.UtilitesApi
             });
             // Read the connection string from appsettings.
             string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
+            string MessageDbConnectionString = this.Configuration.GetConnectionString("MessageDb");
+            string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
 
-            services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
+            services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString)).AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString)).AddTransient<IDbConnection>(sql => new SqlConnection(MessageDbConnectionString));
             services.AddRepositoryDependencies();
 
         }
@@ -77,8 +86,8 @@ namespace Servicenear.UtilitesApi
               
             }
             app.UseSwagger();
-            app.UseSwaggerUI(options => options.SwaggerEndpoint("/utilities/swagger/v1/swagger.json", "Servicenear Apis"));
-           // app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+            //app.UseSwaggerUI(options => options.SwaggerEndpoint("/utilities/swagger/v1/swagger.json", "Servicenear Apis"));
+           app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 
             app.UseRouting();
 

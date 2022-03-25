@@ -10,5 +10,8 @@ namespace Servicenear.ModelCore.Models
     {
         public string BranchID { get; set; }
         public string UserType { get; set; }
+        public DateTime FromDate { get; set; }
+        public DateTime ToDate { get; set; }
+        public bool IsDateChecked { get; set; }
     }
 }

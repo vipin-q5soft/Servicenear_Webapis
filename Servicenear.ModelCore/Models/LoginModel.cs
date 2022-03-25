@@ -8,14 +8,35 @@ namespace Servicenear.ModelCore.Models
 {
     public class LoginModel
     {
-        public int ID { get; set; }
+
+        /// <summary>
+        /// Shop ID alias Company Id
+        /// </summary>
+        public int ShopId { get; set; }
+        public string BranchID { get; set; }
+        public int ParentBranchID { get; set; }
+        public string BranchName { get; set; }
+        public string BranchCode { get; set; }
+        public bool IsPin { get; set; }
         public string UserID { get; set; }
-        public string UserName { get; set; }
-        //public string yes_no { get; set; }
-        public string Password { get; set; }
+        public string ShopName { get; set; }
+        public string Place { get; set; }
+        public string Address { get; set; }
+        public string Username { get; set; }
+        public string Name { get; set; }
+        public string Result { get; set; }
         public string UserType { get; set; }
-        public string SellerID { get; set; }
-        public string Logo { get; set; }
-        public int OrganisationID { get; set; }
+        public bool IsAdmin { get; set; }
+        public bool IsShop { get; set; }
+        public string DefaultPermissions { get; set; }
+        public string UserPermissionsJson { get; set; }
+        public string StatusPrivilegeJson { get; set; }
+        public string ConfigurationJson { get; set; }
+        public string BranchType { get; set; }
+        public DateTime RegisteredDate { get; set; }
+        public int EcomSellerID { get; set; }
+        public int ParentEcomSellerID { get; set; }
     }
+
+
 }

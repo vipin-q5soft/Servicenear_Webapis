@@ -4,5 +4,12 @@
         <name>Servicenear.UtilitesApi</name>
     </assembly>
     <members>
+        <member name="M:Servicenear.UtilitesApi.DomainModels.IShortUrlService.ShortenUrl(System.String)">
+            <summary>
+            Create ShortenUrl
+            </summary>
+            <param name="longUrl">The longUrl</param>
+            <returns>shortnUrl</returns>
+        </member>
     </members>
 </doc>

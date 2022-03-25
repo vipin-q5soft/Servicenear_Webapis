@@ -16,8 +16,6 @@ namespace Servicenear.ModelCore.Models
         public float TotalAmount { get; set; }
         public string OrderStatus { get; set; }
         public int CreatedBy { get; set; }
-        public int SellerID { get; set; }
-
-
+        
     }
 }

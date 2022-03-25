@@ -13,13 +13,5 @@ namespace Servicenear.ModelCore.Models
         public string OrderStatus { get; set; }
         public int UpdatedBy { get; set; }
         public DateTime UpdatedOn { get; set; }
-        public int SellerID { get; set; }
-        public int OrganisationID { get; set; }
-        public DateTime ExpectedDeliveryDate { get; set; }
-        public float ReturnedAmount { get; set; }
-        public int ReturnedProductsCount { get; set; }
-        public string CustomerName { get; set; }
-        public string Udf { get; set; }
-
     }
 }

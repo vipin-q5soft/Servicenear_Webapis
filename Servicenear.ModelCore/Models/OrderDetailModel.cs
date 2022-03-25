@@ -11,11 +11,9 @@ namespace Servicenear.ModelCore.Models
         public int orderdetailID { get; set; }
         public int ProductID { get; set; }
         public string ProductName { get; set; }
-        public string SellerName { get; set; }
         public string Image { get; set; }
         public float Quantity { get; set; }
         public float Price { get; set; }
-        public float MRP { get; set; }
         public float TotalPrice { get; set; }
     }
 }

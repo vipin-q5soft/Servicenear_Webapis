@@ -4,6 +4,7 @@ using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -96,45 +97,10 @@ namespace Servicenear.BussinessCore.Implementations
             return workOrder;
         }
 
-        public async Task<UserWiseVersionModel> GetUserStatus(int UserID, double CurrentAndroidAppVersion, double CurrentIOSAppVersion)
+        public async Task<UserWiseVersionModel> GetUserStatus(int UserID)
         {
             UserWiseVersionModel versionModel = new UserWiseVersionModel();
-            versionModel.UserActvieStatus = await _workOrderRepo.GetUserStatus(UserID);
-            if (versionModel.UserActvieStatus)
-            {
-                DeviceTypeModel UserAppVersion = await _workOrderRepo.GetUserWiseAppVersion(UserID);
-                double CurrentAppVersion = 0;
-                if (UserAppVersion != null)
-                {
-                    if (UserAppVersion.DeviceType == "Android")
-                    {
-                        CurrentAppVersion = CurrentAndroidAppVersion;
-                    }
-                    else
-                    {
-                        CurrentAppVersion = CurrentIOSAppVersion;
-                    }
-                    if (Convert.ToDouble(UserAppVersion.AppVersion) < CurrentAppVersion)
-                    {
-                        versionModel.UpdateStatus = "Update";
-                    }
-                    else
-                    {
-                        versionModel.UpdateStatus = "No Update";
-                    }
-                }
-                else
-                {
-                    versionModel.UpdateStatus = "Update";
-                }
-
-            }
-            else
-            {
-                versionModel.UpdateStatus = "No Update";
-            }
-
-
+            versionModel = await _workOrderRepo.GetUserStatus(UserID);
             return versionModel;
 
             //Task<string> GetUserWiseAppVersion(int UserID)
@@ -281,9 +247,328 @@ namespace Servicenear.BussinessCore.Implementations
             return _workOrderRepo.GetShopVisibleStatusesAPI(parms);
         }
 
-      
+        public Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoices(string FromDate, string ToDate)
+        {
+            return _workOrderRepo.GetUsageInvoices(FromDate, ToDate);
+        }
+
+        public Task<ExpressJobReturnModel> SaveExpressWorkOrder(ExpressJobDTO workOrderModel, string Passcode)
+        {
+            return _workOrderRepo.SaveExpressWorkOrder(workOrderModel, Passcode);
+
+        }
+
+        public Task<ExpressJobReturnModel> SaveExpressWorkOrderByBranchType(ExpressJobDTO workOrderModel, string Passcode)
+        {
+            return _workOrderRepo.SaveExpressWorkOrderByBranchType(workOrderModel, Passcode);
+
+        }
+
+        public Task<int> GetBranchIdOfUser(UserIDParam parms)
+        {
+            return _workOrderRepo.GetBranchIdOfUser(parms);
+        }
+
+        public Task<int> GetAuthResult(AnalyserParams param)
+        {
+            return _workOrderRepo.GetAuthResult(param);
+        }
+        public Task<WorkOrderHistory> GetWorkOrderHistory(int workOrderId)
+        {
+            if (workOrderId < 1)
+                throw new ArgumentException(nameof(workOrderId));
+
+            return _workOrderRepo.GetWorkOrderHistory(workOrderId);
+        }
+        public Task<IEnumerable<PollutionSMSModel>> GetWorkOrdersForPollutionSMS(PollutionParam parm)
+        {
+            return _workOrderRepo.GetWorkOrdersForPollutionSMS(parm);
+        }
+        public Task<int> UpdateReminderStatus(int PollutionID)
+        {
+            return _workOrderRepo.UpdateReminderStatus(PollutionID);
+        }
+        public Task<string> DeleteAllWorksByBranch(DeleteOrderModel branchParam)
+        {
+            return _workOrderRepo.DeleteAllWorksByBranch(branchParam);
+        }
+        public Task<IEnumerable<ServicePaymentModel>> GetPaymentData(SearchParms parms)
+        {
+            return _workOrderRepo.GetPaymentData(parms);
+        }
+
+        public Task<IEnumerable<WorkOrderModelPDF>> GetWorkOrdersForPdfExport(PDFExportModel parms)
+        {
+
+            DateTime IndianZoneDate = DateTime.Now;
+            DateTime FromDate = new DateTime();
+            DateTime ToDate = new DateTime();
+            if (Convert.ToBoolean(parms.ReportType == "Today"))
+            {
+                FromDate = IndianZoneDate;
+
+
+            }
+
+            else if (Convert.ToBoolean(parms.ReportType == "This Week"))
+            {
+                //this week start date
+                DayOfWeek startOfWeek = DayOfWeek.Monday;
+                int diff = (7 + (IndianZoneDate.DayOfWeek - startOfWeek)) % 7;
+                FromDate = IndianZoneDate.AddDays(-1 * diff).Date;
+
+                ToDate = IndianZoneDate;
+            }
+            else if (Convert.ToBoolean(parms.ReportType == "This Month"))
+            {
+                FromDate = new DateTime(IndianZoneDate.Year, IndianZoneDate.Month, 1);
+                ToDate = IndianZoneDate;
+            }
+            else if (Convert.ToBoolean(parms.ReportType == "This Year"))
+            {
+                FromDate = new DateTime(IndianZoneDate.Year, 1, 1);
+                ToDate = IndianZoneDate;
+            }
+            else if (Convert.ToBoolean(parms.ReportType == "Custom"))
+            {
+                FromDate = parms.FromDate;
+                ToDate = parms.ToDate;
+            }
+
+            return _workOrderRepo.GetWorkOrdersForPdfExport(parms, FromDate, ToDate);
+        }
+
+        public Task<UserModel> GetUserDetails(int BranchID)
+        {
+            return _workOrderRepo.GetUserDetails(BranchID);
+        }
+
+        public async Task<IEnumerable<CustomerMobileDetails>> GetBranchWiseCustomerDetails(BranchParms parms)
+        {
+            IEnumerable<CustomerMobileDetails> customerDetails = await _workOrderRepo.GetBranchWiseCustomerDetails(parms);
+            List<CustomerMobileDetails> FilteredCustomers = new List<CustomerMobileDetails>();
+
+            foreach (CustomerMobileDetails cus in customerDetails)
+            {
+                if (cus.MobileNumber != null)
+                {
+                    if (cus.MobileNumber.Length == 13)
+                    {
+                        cus.MobileNumber = cus.MobileNumber.Substring(3, 10);
+                    }
+                    if (cus.MobileNumber.Length == 12)
+                    {
+                        cus.MobileNumber = cus.MobileNumber.Substring(2, 10);
+                    }
+                    if (cus.MobileNumber.Length == 11)
+                    {
+                        cus.MobileNumber = cus.MobileNumber.Substring(1, 10);
+                    }
+                    if (FilteredCustomers.Where(e => e.MobileNumber == cus.MobileNumber).Count() == 0)
+                    {
+                        FilteredCustomers.Add(cus);
+                    }
+                }
+            }
+            //            List<CustomerMobileDetails> branchWiseCustomers = customerDetails.GroupBy(p => new { p.MobileNumber })
+            //.Select(g => g.FirstOrDefault())
+            //.ToList();
+            //            return branchWiseCustomers;
+            return FilteredCustomers;
+        }
+        public Task<IEnumerable<AnalysticsModel>> AnalyticsForInvoice(AnalysticsParam parm)
+        {
+
+            return _workOrderRepo.AnalyticsForInvoice(parm);
+        }
+
+        public Task<IEnumerable<ShopOutstandingAmountModel>> GetShopOutstandingAmount(int BranchId)
+        {
+            return _workOrderRepo.GetShopOutstandingAmount(BranchId);
+        }
+        public Task<int> CorrectDataOfShopForAccounts(CorrectShopLedgerAccountsModel parm)
+        {
+            return _workOrderRepo.CorrectDataOfShopForAccounts(parm);
+        }
+
+        public Task<string> CopyBranchStatus(int FromBranch, int ToBranch)
+        {
+            return _workOrderRepo.CopyBranchStatus(FromBranch, ToBranch);
+        }
+        public Task<BranchDTO> GetBranchIDByUsername(string userName)
+        {
+            return _workOrderRepo.GetBranchIDByUsername(userName);
+        }
+        public Task<string> UpdateUsageInvoicePaymentStatus(UsageInvoicePaymentParam parms)
+        {
+
+            return _workOrderRepo.UpdateUsageInvoicePaymentStatus(parms);
+
+        }
         #endregion
 
+        #region Usermanagement
+        public Task<string> InsertUserWiseJobCost(JobCostParams parms)
+        {
+            UserJobCostParams costParam = GetUserWiseJobCost(parms);
+            return _workOrderRepo.InsertUserWiseJobCost(costParam);
+        }
+        public Task<string> UpdateUserWiseJobCost(List<UserJobParamsForUpdate> parms)
+        {
+            UserJobCostParams costParam = GetUserWiseJobCostForUpdate(parms);
+            return _workOrderRepo.UpdateUserWiseJobCost(costParam);
+        }
+
+        public Task<string> UpdateUserJobCost(List<UserJobParamsForUpdate> parms)
+        {
+            UserJobCostParams costParam = GetUserJobCost(parms);
+            return _workOrderRepo.UpdateUserJobCost(costParam);
+        }
+        public async Task<IEnumerable<UserWiseTotalJobCostModel>> GetUserWiseJobCost(BranchDateParam parms)
+        {
+            IEnumerable<UserWiseTotalJobCostModel> jobModelList = await _workOrderRepo.GetUserWiseJobCost(parms);
+            return jobModelList;
+
+        }
+        private UserJobCostParams GetUserWiseJobCost(JobCostParams parms)
+        {
+            UserJobCostParams returnObj = new UserJobCostParams();
+            List<JobCostModel> costList = new List<JobCostModel>();
+            DataTable JobCostDt = new DataTable();
+            DateTime indianTime = DateTime.Now;
+            JobCostDt.TableName = "jobCost";
+            JobCostDt.Columns.Add("ID");
+            JobCostDt.Columns.Add("UserID");
+            JobCostDt.Columns.Add("JobID");
+            JobCostDt.Columns.Add("JobCost");
+            JobCostDt.Columns.Add("CreatedBy");
+            JobCostDt.Columns.Add("CreatedOn");
+            JobCostDt.Columns.Add("BranchID");
+            int i = 1;
+            foreach (UserWiseJobParams job in parms.userJobCost)
+            {
+                JobCostModel cost = new JobCostModel();
+                cost.JobCost = job.JobCost;
+                cost.JobID = parms.JobID;
+                cost.UserID = job.UserID;
+                DataRow JobCostDr = JobCostDt.NewRow();
+                JobCostDr["ID"] = i;
+                JobCostDr["UserID"] = job.UserID;
+                JobCostDr["JobID"] = parms.JobID;
+                JobCostDr["JobCost"] = job.JobCost;
+                JobCostDr["CreatedBy"] = parms.BranchID;
+
+                JobCostDr["CreatedOn"] = indianTime;
+                JobCostDr["BranchID"] = parms.BranchID;
+                i++;
+                JobCostDt.Rows.Add(JobCostDr);
+                costList.Add(cost);
+            }
+            returnObj.jobsList = JobCostDt;
+            returnObj.JobsListJson = JsonConvert.SerializeObject(costList);
+            returnObj.WorkDescription = parms.WorkDescription;
+            returnObj.CustomerDescription = parms.CustomerDescription;
+            returnObj.ServiceCost = parms.ServiceCost;
+            returnObj.UpdatedBy = parms.UpdatedBy;
+            returnObj.UpdatedOn = indianTime;
+            return returnObj;
+        }
+
+        private UserJobCostParams GetUserJobCost(List<UserJobParamsForUpdate> parms)
+        {
+            UserJobCostParams returnObj = new UserJobCostParams();
+            List<JobCostModel> costList = new List<JobCostModel>();
+            DataTable JobCostDt = new DataTable();
+            JobCostDt.TableName = "jobCost";
+            JobCostDt.Columns.Add("ID");
+            JobCostDt.Columns.Add("UserID");
+            JobCostDt.Columns.Add("JobID");
+            JobCostDt.Columns.Add("JobCost");
+            JobCostDt.Columns.Add("UpdatedBy");
+            JobCostDt.Columns.Add("UpdatedOn");
+
+            int i = 1;
+            foreach (UserJobParamsForUpdate job in parms)
+            {
+                JobCostModel cost = new JobCostModel();
+                cost.JobCost = job.JobCost;
+                cost.JobID = job.JobID;
+                cost.UserID = job.UserID;
+                DataRow JobCostDr = JobCostDt.NewRow();
+                JobCostDr["ID"] = i;
+                JobCostDr["UserID"] = job.UserID;
+                JobCostDr["JobID"] = job.JobID;
+                JobCostDr["JobCost"] = job.JobCost;
+                JobCostDr["UpdatedBy"] = job.UpdatedBy;
+                DateTime indianTime = DateTime.Now;
+                JobCostDr["UpdatedOn"] = indianTime;
+
+                i++;
+                JobCostDt.Rows.Add(JobCostDr);
+                costList.Add(cost);
+            }
+            returnObj.jobsList = JobCostDt;
+            returnObj.JobsListJson = JsonConvert.SerializeObject(costList);
+            return returnObj;
+        }
+        private UserJobCostParams GetUserWiseJobCostForUpdate(List<UserJobParamsForUpdate> parms)
+        {
+            UserJobCostParams returnObj = new UserJobCostParams();
+            List<JobCostModel> costList = new List<JobCostModel>();
+            DataTable JobCostDt = new DataTable();
+            JobCostDt.TableName = "jobCost";
+            JobCostDt.Columns.Add("ID");
+            JobCostDt.Columns.Add("UserID");
+            JobCostDt.Columns.Add("JobID");
+            JobCostDt.Columns.Add("JobCost");
+            JobCostDt.Columns.Add("UpdatedBy");
+            JobCostDt.Columns.Add("JobType");
+
+            JobCostDt.Columns.Add("UpdatedOn");
+            JobCostDt.Columns.Add("BranchID");
+            int i = 1;
+            foreach (UserJobParamsForUpdate job in parms)
+            {
+                JobCostModel cost = new JobCostModel();
+                cost.JobCost = job.JobCost;
+                cost.JobID = job.JobID;
+                cost.UserID = job.UserID;
+                DataRow JobCostDr = JobCostDt.NewRow();
+                JobCostDr["ID"] = i;
+                JobCostDr["UserID"] = job.UserID;
+                JobCostDr["JobID"] = job.JobID;
+                JobCostDr["JobCost"] = job.JobCost;
+                JobCostDr["UpdatedBy"] = job.UpdatedBy;
+                JobCostDr["JobType"] = job.JobType;
+                DateTime indianTime = DateTime.Now;
+                JobCostDr["UpdatedOn"] = indianTime;
+                JobCostDr["BranchID"] = job.BranchID;
+                i++;
+                JobCostDt.Rows.Add(JobCostDr);
+                if (job.JobType != "Deleted")
+                {
+                    costList.Add(cost);
+                }
+            }
+            returnObj.jobsList = JobCostDt;
+            returnObj.JobsListJson = JsonConvert.SerializeObject(costList);
+            return returnObj;
+        }
+        public async Task<IEnumerable<UserWiseJobModel>> GetUserWiseJobList(UserIDParam parms)
+        {
+            IEnumerable<UserWiseJobModel> jobModelList = await _workOrderRepo.GetUserWiseJobList(parms);
+            return jobModelList;
+
+        }
+        public Task<IEnumerable<BannerImagesModel>> GetBannerImages(BannerParams parms)
+        {
+
+            return _workOrderRepo.GetBannerImages(parms);
+
+        }
+
+    
+        #endregion
 
     }
 }
