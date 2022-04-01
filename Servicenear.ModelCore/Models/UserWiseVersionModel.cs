@@ -12,5 +12,9 @@ namespace Servicenear.ModelCore.Models
         public string PaymentStatus { get; set; }
         public string AdvertisementStatus { get; set; }
         public long LastPaidDate { get; set; }
+        public int MonthlyUsage { get; set; }
+        public int MonthlyCredit { get; set; }
+        public bool IsPaidUser { get; set; }
+        public string SMSSettings { get; set; }
     }
 }

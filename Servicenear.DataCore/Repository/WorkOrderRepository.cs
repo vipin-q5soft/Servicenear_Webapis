@@ -1004,7 +1004,7 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
                 throw new ArgumentNullException(nameof(userId));
 
 
-            string query = @"Select ShopMaster.ID, ShopName,BranchMaster.Id as BranchID,BranchMaster.ThirdPartyID as SchoolCode,BranchMaster.BranchName,BranchCode,BranchMaster.Place, StaffMaster.Name,StaffMaster.Username, StaffMaster.CreatedBy, StaffMaster.PhoneNumber from ShopMaster
+            string query = @"Select ShopMaster.ID, ShopName,BranchMaster.Id as BranchID,BranchMaster.BranchName,BranchCode,BranchMaster.Place, StaffMaster.Name,StaffMaster.Username, StaffMaster.CreatedBy, StaffMaster.PhoneNumber from ShopMaster
 join BranchMaster on BranchMaster.ShopID = ShopMaster.ID
 join StaffMaster on StaffMaster.BranchID = BranchMaster.ID
  where BranchMaster.Createdby in (select ID from staffmaster where IsAdmin=1 and BranchID in (select BranchID from staffmaster where ID=@UserID))";

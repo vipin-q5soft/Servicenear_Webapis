@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Servicenear.SMSQueue</name>
+    </assembly>
+    <members>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetAllOrdersByUser(Servicenear.Model.Models.UserIDParam)">
+            <summary>
+            Get All Orders  By User
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetBillNumber(Servicenear.Model.Models.SellerIDParam)">
+            <summary>
+            Generate New Bill Number
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetAllOrdersByDateWise(Servicenear.Model.Models.OrderSearchParam)">
+            <summary>
+            Get All Orders  By Date For Admin
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetAllOrdersByStatus(Servicenear.Model.Models.OrderByStatusParam)">
+            <summary>
+            Get All Orders  By Date For Admin
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetNonDeliveredOrders(Servicenear.Model.Models.SellerIDWithPaging)">
+            <summary>
+            Get Non Delivered Orders
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetDeliveryAddressByUser(Servicenear.Model.Models.UserIDParam)">
+            <summary>
+            Get Delivery Address By User
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetDeliveryAddressByID(Servicenear.Model.Models.UserAddressIDParam)">
+            <summary>
+            Get Delivery Address By ID
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetOrderDetails(Servicenear.Model.Models.DetailParam)">
+            <summary>
+            Get Order Details 
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetSalesBySeller(Servicenear.Model.Models.SellerIDParam)">
+            <summary>
+            Get Sales By Seller ID
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetSalesByProduct(Servicenear.Model.Models.ProductIDParam)">
+            <summary>
+            Get sales by Product
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetUserCart(Servicenear.Model.Models.UserIDParam)">
+            <summary>
+            Get Users Cart Details
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.GetUserCartCount(Servicenear.Model.Models.UserIDParam)">
+            <summary>
+            Get Users Cart Count
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.CheckOutOrder(Servicenear.Model.Models.OrderParam)">
+            <summary>
+            Check out the order 
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.CreateUserAddress(Servicenear.Model.Models.DeliveryAddressParam)">
+            <summary>
+            Create new user Address
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.UpdateUserAddress(Servicenear.Model.Models.DeliveryAddressUpdateParam)">
+            <summary>
+            Update user Address
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.AddCartItemsOnCheckout(System.Collections.Generic.List{Servicenear.Model.Models.CartParam})">
+            <summary>
+            Add Items To Cart from checkout sreen
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Servicenear.SMSQueue.Controllers.OrderController.AddCart(Servicenear.Model.Models.CartParam)">
+            <summary>
+            Add Items To Cart
+            </summary>
+            <param name="param"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Servicenear.SMSQueue.NotificationService.INotificationService">
+            <summary>
+            Notification Service
+            </summary>
+        </member>
+        <member name="M:Servicenear.SMSQueue.NotificationService.INotificationService.Notify(System.String)">
+            <summary>
+            Notify
+            </summary>
+            <param name="message">The message to be notified</param>
+            <returns>return true if it success</returns>
+        </member>
+    </members>
+</doc>

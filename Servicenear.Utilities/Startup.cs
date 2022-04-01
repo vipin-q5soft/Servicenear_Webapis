@@ -7,6 +7,7 @@ using Microsoft.Extensions.Hosting;
 using Servicenear.BussinessCore;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.Implementations;
+using Servicenear.UtilitesApi.App_Start;
 using MySqlConnector;
 using System.Data.SqlClient;
 
@@ -17,7 +18,8 @@ namespace Servicenear.UtilitesApi
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
-            
+            MessageQueueConfig msgConfig = new MessageQueueConfig(configuration);
+            msgConfig.Register();
         }
         public string ContentRoot { get; }
         public IConfiguration Configuration { get; }
@@ -41,13 +43,13 @@ namespace Servicenear.UtilitesApi
 
             services.AddScoped<IMbillB, MbillB>(); 
             services.AddScoped<IWorkOrderB, WorkOrderB>();
- 
             services.AddScoped<IStaffB, StaffB>();
             services.AddScoped<IBookingB, BookingB>();
             services.AddScoped<IPasswordB, PasswordB>();
             services.AddScoped<IAccountsB, AccountsB>();
             services.AddScoped<ISuperAdminB, SuperAdminB>();
             services.AddScoped<ISMSCampaignB, SMSCampaignB>();
+            
 
             //services.AddSwaggerGen(c =>
             //{
@@ -87,12 +89,16 @@ namespace Servicenear.UtilitesApi
               
             }
             app.UseSwagger();
-            //app.UseSwaggerUI(options => options.SwaggerEndpoint("/utilities/swagger/v1/swagger.json", "Servicenear Apis"));
-           app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+#if DEBUG
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+#else
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/utilities/swagger/v1/swagger.json", "Servicenear Apis"));
+#endif
+
 
             app.UseRouting();
 
-       
+            
              app.UseCors("All");
       
             app.UseAuthorization();

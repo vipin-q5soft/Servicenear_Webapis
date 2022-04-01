@@ -9,6 +9,7 @@ using System.IO;
 using System.Net.Http;
 using Servicenear.ModelCore.Models;
 using Microsoft.Extensions.Configuration;
+
 //using UtilitiesAPI.NotificationService;
 
 namespace Servicenear.UtilitesApi.DomainModels
@@ -17,10 +18,10 @@ namespace Servicenear.UtilitesApi.DomainModels
     {
 
         const int maxMessageLength = 160;
-        private static IConfiguration configuration;
-        public Sms(IConfiguration _config)
+        public static IConfiguration configuration { get; set; }
+        public Sms(IConfiguration config)
         {
-            configuration = _config;
+            configuration = config;
         }
 
         public bool SendSms(string ContactNo, string message, string StatusType)
