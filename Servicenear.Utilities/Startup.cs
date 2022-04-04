@@ -49,7 +49,8 @@ namespace Servicenear.UtilitesApi
             services.AddScoped<IAccountsB, AccountsB>();
             services.AddScoped<ISuperAdminB, SuperAdminB>();
             services.AddScoped<ISMSCampaignB, SMSCampaignB>();
-            
+            services.AddScoped<IReportB, ReportsB>();
+
 
             //services.AddSwaggerGen(c =>
             //{
