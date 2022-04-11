@@ -107,127 +107,127 @@ namespace Servicenear.CampaignApi.Controllers
             }
         }
 
-        [HttpPost]
-        public ActionResult WorkOrderCreated(InsertWorkOrderQueue workOrderQueue)
-        {
-            //if (workOrderQueue == null)
-            //    throw new HttpResponseException(HttpStatusCode.BadRequest);
-            try
-            {
+        //[HttpPost]
+        //public ActionResult WorkOrderCreated(InsertWorkOrderQueue workOrderQueue)
+        //{
+        //    //if (workOrderQueue == null)
+        //    //    throw new HttpResponseException(HttpStatusCode.BadRequest);
+        //    try
+        //    {
 
-                workOrderQueue.IsValid();
+        //        workOrderQueue.IsValid();
 
-                MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderCreated_Queue, workOrderQueue);
-                return Ok();
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
-
-
+        //        MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderCreated_Queue, workOrderQueue);
+        //        return Ok();
+        //    }
+        //    catch (ValidationException ex)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ex.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (DomainException ex)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ex.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (ArgumentException ar)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ar.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+        //    }
+        //}
 
 
-        [HttpPost]
-        public ActionResult WorkOrderUpdated(WorkOrderUpdatedQueue updateWorkOrder)
-        {
-            //if (updateWorkOrder == null)
-            //    throw new HttpResponseException(HttpStatusCode.BadRequest);
-            try
-            {
-
-                updateWorkOrder.Validate();
-
-                MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderUpdated_Queue, updateWorkOrder);
-                return Ok();
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
 
 
-        [HttpPost]
-        public async Task<ActionResult> SendCampaign(CampaignModel campaignModel)
-        {
+        //[HttpPost]
+        //public ActionResult WorkOrderUpdated(WorkOrderUpdatedQueue updateWorkOrder)
+        //{
+        //    //if (updateWorkOrder == null)
+        //    //    throw new HttpResponseException(HttpStatusCode.BadRequest);
+        //    try
+        //    {
+
+        //        updateWorkOrder.Validate();
+
+        //        MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderUpdated_Queue, updateWorkOrder);
+        //        return Ok();
+        //    }
+        //    catch (ValidationException ex)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ex.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (DomainException ex)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ex.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (ArgumentException ar)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ar.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+        //    }
+        //}
+
+
+        //[HttpPost]
+        //public async Task<ActionResult> SendCampaign(CampaignModel campaignModel)
+        //{
            
-            try
-            {
+        //    try
+        //    {
 
-                campaignModel.Validate();
-                MessageQueueConfig.Publish(MessageQueueConfig.SMSCampaign_Queue, (campaignModel));
-                return Ok();
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
+        //        campaignModel.Validate();
+        //        MessageQueueConfig.Publish(MessageQueueConfig.SMSCampaign_Queue, (campaignModel));
+        //        return Ok();
+        //    }
+        //    catch (ValidationException ex)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ex.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (DomainException ex)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ex.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (ArgumentException ar)
+        //    {
+        //        var response = new ResponseObj();
+        //        response.Result = GeneralDTO.FailedMessage;
+        //        response.ResponseData = ar.Message;
+        //        return Ok(response);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(StatusCodes.Status500InternalServerError, ex);
+        //    }
+        //}
 
 
 

@@ -39,7 +39,6 @@
 	  <Compile Remove="Models\PromotionalCodeReport.cs" />
 	  <Compile Remove="Models\PromotionalCodeReportHeader.cs" />
 	  <Compile Remove="Models\PromotionalCodeSearch.cs" />
-	  <Compile Remove="Models\ResetPasswordParam.cs" />
 	  <Compile Remove="Models\ResetPasswordWithOTPParam.cs" />
 	  <Compile Remove="Models\SalesByReportModel.cs" />
 	  <Compile Remove="Models\SalesDetailsReports.cs" />

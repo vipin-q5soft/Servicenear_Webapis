@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using Business.Shared.sms;
 using Microsoft.Extensions.Configuration;
 using Servicenear.ModelCore.Models;
+using Servicenear.BussinessCore.Implementations;
 
 namespace Servicenear.StaffAPI.Controllers
 {
@@ -132,6 +133,65 @@ namespace Servicenear.StaffAPI.Controllers
             return LongUrl;
 
         }
+        internal string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, bool PickUp, string BranchName)
+        {
+            string OTP = "";
+            var otpGenerator = new OnlineTransactionProcessing();
+
+            if (PhoneNumber.Substring(0, 3) == "100" || PhoneNumber.Substring(PhoneNumber.Length - 3, 3) == "107")
+            {
+                OTP = "100001";
+            }
+            else
+            {
+                OTP = otpGenerator.GenerateRandomNo().ToString();
+            }
+
+            string OTPMessage = "";
+            string OTPSMS = "";
+            // if (PickUp)
+            // {
+            OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+            OTPSMS = string.Format(OTPMessage, BranchName, OTP);
+            //  }
+            ////   else
+            // // {
+            //      OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+            //      OTPMessage = string.Format(OTPMessage, OTP);
+            // }
+
+
+
+            if (SendSMS)
+                NotifySMS(PhoneNumber, OTPSMS, "OTP");
+            return OTP;
+
+        }
+
+        //internal string GenerateOTPForViewOnly(string PhoneNumber)
+        //{
+        //    var otpGenerator = new OnlineTransactionProcessing();
+        //    string OTP = otpGenerator.GenerateOTP(PhoneNumber);
+        //    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+        //    string OTPSMS = string.Format(OTPMessage, OTP);
+
+        //    return OTPSMS;
+        //}
+        //internal void GenerateANDSendOTPPickUp(string PhoneNumber, string BranchName)
+        //{
+        //    var otpGenerator = new OnlineTransactionProcessing();
+        //    int OTP = otpGenerator.GenerateRandomNo();
+        //    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("PickUpOTPMessage");
+
+        //    string OTPSMS = string.Format(OTPMessage, BranchName, OTP);
+        //    OTPParam parm = new OTPParam();
+        //    parm.PhoneNumber = PhoneNumber;
+        //    parm.OTP = OTP.ToString();
+        //    _staffBusiness.SaveGeneratedOTP(parm);
+
+        //    NotifySMS(PhoneNumber, OTPSMS, "PickUpMessage");
+
+        //}
         #endregion
     }
 

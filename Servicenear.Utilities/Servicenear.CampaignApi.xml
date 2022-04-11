@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Servicenear.CampaignApi</name>
+    </assembly>
+    <members>
+        <member name="M:Servicenear.CampaignApi.DomainModels.IShortUrlService.ShortenUrl(System.String)">
+            <summary>
+            Create ShortenUrl
+            </summary>
+            <param name="longUrl">The longUrl</param>
+            <returns>shortnUrl</returns>
+        </member>
+    </members>
+</doc>

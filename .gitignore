@@ -18,3 +18,9 @@ Servicenear.DataCore/obj
 Servicenear.ModelCore/obj
 Servicenear.BussinessCore/obj
 Business.SharedCore/obj
+Servicenear.Accounts/bin
+Servicenear.Accounts/obj
+Servicenear.MBill/bin
+Servicenear.MBill/obj
+Servicenear.SuperAdmin/bin
+Servicenear.SuperAdmin/obj

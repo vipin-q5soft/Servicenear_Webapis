@@ -39,9 +39,8 @@ namespace Servicenear.StaffAPI
 
             //Inject services here
 
-            services.AddScoped<IMbillB, MbillB>(); 
-            services.AddScoped<IWorkOrderB, WorkOrderB>();
-            
+            services.AddScoped<IStaffB, StaffB>();
+
 
             //services.AddSwaggerGen(c =>
             //{
@@ -55,9 +54,9 @@ namespace Servicenear.StaffAPI
             {
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
-                    Title = "Servicenear Apis",
+                    Title = "Servicenear Staff Apis",
                     Version = "v1",
-                    Description = "API Services For Servicenear Job Related Functions",
+                    Description = "API Services For Servicenear User Related Functions",
                 });
             });
             // Read the connection string from appsettings.
@@ -77,8 +76,13 @@ namespace Servicenear.StaffAPI
               
             }
             app.UseSwagger();
-            app.UseSwaggerUI(options => options.SwaggerEndpoint("/utilities/swagger/v1/swagger.json", "Servicenear Apis"));
-           // app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+#if DEBUG
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+#else
+                 app.UseSwaggerUI(options => options.SwaggerEndpoint("/staffapi/swagger/v1/swagger.json", "Servicenear Staff Apis"));
+#endif
+
+            // app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 
             app.UseRouting();
 

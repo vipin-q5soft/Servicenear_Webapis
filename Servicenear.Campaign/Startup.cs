@@ -39,15 +39,9 @@ namespace Servicenear.CampaignApi
 
             //Inject services here
 
-            services.AddScoped<IMbillB, MbillB>(); 
-            services.AddScoped<IWorkOrderB, WorkOrderB>();
- 
-            services.AddScoped<IStaffB, StaffB>();
-            services.AddScoped<IBookingB, BookingB>();
-            services.AddScoped<IPasswordB, PasswordB>();
-            services.AddScoped<IAccountsB, AccountsB>();
-            services.AddScoped<ISuperAdminB, SuperAdminB>();
+            
             services.AddScoped<ISMSCampaignB, SMSCampaignB>();
+            //services.AddScoped<ISMSB, SMSB>();
 
             //services.AddSwaggerGen(c =>
             //{
@@ -62,9 +56,9 @@ namespace Servicenear.CampaignApi
             {
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
-                    Title = "Servicenear Apis",
+                    Title = "Servicenear Campaign Apis",
                     Version = "v1",
-                    Description = "API Services For Servicenear Job Related Functions",
+                    Description = "API Services For Servicenear Campaign Related Functions",
                 });
             });
             // Read the connection string from appsettings.
@@ -88,8 +82,14 @@ namespace Servicenear.CampaignApi
               
             }
             app.UseSwagger();
-            //app.UseSwaggerUI(options => options.SwaggerEndpoint("/utilities/swagger/v1/swagger.json", "Servicenear Apis"));
-           app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+
+#if DEBUG
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+#else
+              app.UseSwaggerUI(options => options.SwaggerEndpoint("/campaignapi/swagger/v1/swagger.json", "Servicenear Apis"));
+#endif
+            // app.UseSwaggerUI(options => options.SwaggerEndpoint("/campaignapi/swagger/v1/swagger.json", "Servicenear Campaign Apis"));
+
 
             app.UseRouting();
 

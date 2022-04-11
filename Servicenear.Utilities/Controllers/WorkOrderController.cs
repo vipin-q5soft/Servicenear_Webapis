@@ -229,84 +229,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
 
 
-        [HttpGet]
-        public async Task<ActionResult> GetTotalCountAndTodaysTotal(string BranchType)
-        {
-            try
-            {
-
-                var result = await _workOrderB.GetTotalCountAndTodaysTotal(BranchType);
-                ResponseObj responseobj = new ResponseObj();
-                responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = result;
-                return Ok(responseobj);
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
-
-        [HttpGet]
-        public async Task<ActionResult> GetBranchWorkCountDetails(string BranchType)
-        {
-            try
-            {
-
-                var result = await _workOrderB.GetBranchWorkOrderCount(BranchType);
-                ResponseObj responseobj = new ResponseObj();
-                responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = result;
-                return Ok(responseobj);
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-
-        }
+    
 
         [HttpGet]
         private async Task<object> GetSCList()
@@ -792,65 +715,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
-        [HttpPost]
-
-        public async Task<ActionResult> SaveRemoteConfig(RemoteConfigParam param)
-        {
-            try
-            {
-
-                if (param.authKey == configuration.GetSection("AppSettings").GetValue<string>("Q5Pin"))
-                {
-                    string filePath = configuration.GetSection("AppSettings").GetValue<string>("RemoteConfigPath");
-
-                    try
-                    {
-                        System.IO.File.Delete(filePath);
-                    }
-                    catch
-                    {
-
-                    }
-                    System.IO.File.WriteAllText(filePath, param.content);
-                    ResponseObj responseobj = new ResponseObj();
-                    responseobj.Result = GeneralDTO.SuccessMessage;
-                    responseobj.ResponseData = "Remote Config Updated";
-                    return Ok(responseobj);
-                }
-                else
-                {
-                    ResponseObj responseobj = new ResponseObj();
-                    responseobj.Result = GeneralDTO.FailedMessage;
-                    responseobj.ResponseData = "Unathorized";
-                    return Ok(responseobj);
-                }
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
+        
 
         [HttpPost]
 
@@ -1094,44 +959,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
 
-        [HttpPost]
-
-        public async Task<ActionResult> GetWorkOrdersWithTotalForSuperAdmin(SearchParms Parms)
-        {
-            try
-            {
-                var result = await _workOrderB.GetWorkOrdersWithTotalForSuperAdmin(Parms);
-                ResponseObj responseobj = new ResponseObj();
-                responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = result;
-                return Ok(responseobj);
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
+      
 
         [HttpPost]
 
@@ -1580,56 +1408,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
 
-        [HttpPost]
-
-        public async Task<ActionResult> GetUsageInvoices(AnalysticsParam Parms)
-        {
-
-            try
-            {
-                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
-                ResponseObj responseobj = new ResponseObj();
-                if (Parms.Q5Pin == Q5Pin)
-                {
-
-                    var result = await _workOrderB.GetUsageInvoices(Parms.FromDate, Parms.ToDate);
-                    responseobj.ResponseData = result;
-                    responseobj.Result = GeneralDTO.SuccessMessage;
-
-                }
-                else
-                {
-                    responseobj.ResponseData = "Unauthorized";
-                    responseobj.Result = GeneralDTO.FailedMessage;
-                }  
-                return Ok(responseobj);
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
+      
 
         /*--------------------------------------------------------------New APIS------------------------------------------------------------------------------------*/
 
@@ -2320,108 +2099,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
-        [HttpPost]
-      
-        public async Task<ActionResult> AnalyticsForInvoice(AnalysticsParam Parms)
-        {
-
-            try
-            {
-                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
-                ResponseObj responseobj = new ResponseObj();
-                if (Parms.Q5Pin == Q5Pin)
-                {
-
-                    var result = await _workOrderB.AnalyticsForInvoice(Parms);
-                    responseobj.ResponseData = result;
-                    responseobj.Result = GeneralDTO.SuccessMessage;
-
-                }
-                else
-                {
-                    responseobj.ResponseData = "Unauthorized";
-                    responseobj.Result = GeneralDTO.FailedMessage;
-                }
-                return Ok(responseobj);
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
-
-       
-        [HttpGet]
-      
-        public async Task<ActionResult> GetShopOutstandingAmount(int BranchId, string SecurityKey)
-        {
-
-            try
-            {
-                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
-                ResponseObj responseobj = new ResponseObj();
-                if (SecurityKey == Q5Pin)
-                {
-
-                    var result = await _workOrderB.GetShopOutstandingAmount(BranchId);
-                    responseobj.ResponseData = result;
-                    responseobj.Result = GeneralDTO.SuccessMessage;
-
-                }
-                else
-                {
-                    responseobj.ResponseData = "Unauthorized";
-                    responseobj.Result = GeneralDTO.FailedMessage;
-                }
-                return Ok(responseobj);
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-        }
+    
 
         [HttpPost]
       

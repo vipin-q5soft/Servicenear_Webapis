@@ -36,16 +36,16 @@ namespace Servicenear.UtilitesApi.Controllers
 
         [HttpPost]
       
-        public async Task<ActionResult> GetOtpForResetPassword([FromBody] string phoneNumber)
+        public async Task<ActionResult> GetOtpForResetPassword([FromBody] ResetPasswordParam param)
         {
             try
             {
-                var otp = await _passwordConfig.GenerateOtpUser(phoneNumber);
+                var otp = await _passwordConfig.GenerateOtpUser(param.PhoneNumber);
 
                 string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
                 string OTPSMS = string.Format(OTPMessage, otp);
                 var response = new ResponseObj();
-                response.Result = NotifySMS(phoneNumber, OTPSMS,"OTP");
+                response.Result = NotifySMS(param.PhoneNumber, OTPSMS,"OTP");
                 response.ResponseData = "OTP SENT";
 
                 return Ok(response);

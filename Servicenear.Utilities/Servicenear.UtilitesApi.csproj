@@ -16,9 +16,15 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="Controllers\AccountsController.cs" />
 	  <Compile Remove="Controllers\InventoryController.cs" />
+	  <Compile Remove="Controllers\MbillController.cs" />
 	  <Compile Remove="Controllers\ProductsController.cs" />
 	  <Compile Remove="Controllers\PurchaseController.cs" />
+	  <Compile Remove="Controllers\SMSCampaignController.cs" />
+	  <Compile Remove="Controllers\SmsController.cs" />
+	  <Compile Remove="Controllers\StaffController.cs" />
+	  <Compile Remove="Controllers\SuperAdminController.cs" />
 	  <Compile Remove="Controllers\WeatherForecastController.cs" />
 	</ItemGroup>
 

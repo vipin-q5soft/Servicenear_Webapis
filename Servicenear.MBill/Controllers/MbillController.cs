@@ -7,14 +7,13 @@ using Framework.Shared;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.ModelCore.Models;
 
-namespace Servicenear.StaffAPI.Controllers
+namespace Servicenear.MBillAPI.Controllers
 {
-    [Route("api/[controller]/[action]")]
+    [Route("api/[controller]/[Action]")]
     [ApiController]
     public class MbillController : DomainBaseController
     {
@@ -29,6 +28,7 @@ namespace Servicenear.StaffAPI.Controllers
             configuration = config;
             //this.MemoryCacher = memoryCacher;
         }
+
         [HttpPost]
         public async Task<ActionResult> CheckCustomerPasscode(PasscodeParms Parms)
         {

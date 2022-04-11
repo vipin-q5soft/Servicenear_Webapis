@@ -19,6 +19,7 @@
 	  <Compile Remove="Controllers\InventoryController.cs" />
 	  <Compile Remove="Controllers\ProductsController.cs" />
 	  <Compile Remove="Controllers\PurchaseController.cs" />
+	  <Compile Remove="Controllers\SMSCampaignController.cs" />
 	  <Compile Remove="Controllers\WeatherForecastController.cs" />
 	</ItemGroup>
 

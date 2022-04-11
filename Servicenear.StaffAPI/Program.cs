@@ -16,7 +16,7 @@ namespace Servicenear.StaffAPI
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>();
-                    webBuilder.UseUrls("http://localhost:4050");
+                    webBuilder.UseUrls("http://localhost:4051");
                 });
     }
 }

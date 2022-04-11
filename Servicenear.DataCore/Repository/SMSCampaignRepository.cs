@@ -31,7 +31,7 @@ namespace Servicenear.DataCore.Repository
         {
             using (var db = GetConnection())
             {
-                string query = @"select ID,CampaignName,MessageDetails,CampaignDate,CampaignStatus,SentCount,DeliveredCount from [dbo].[SMSCampaignMaster] Where  IsActive=1 And BranchID=" + BranchParms.BranchID;
+                string query = @"select ID,CampaignName,MessageDetails,CampaignDate,CampaignStatus,SentCount,DeliveredCount from SMSCampaignMaster Where  IsActive=1 And BranchID=" + BranchParms.BranchID;
                 IEnumerable<SMSCampaignModel> customerDetails = await db.QueryAsync<SMSCampaignModel>(query);
 
                 return customerDetails;
@@ -41,7 +41,7 @@ namespace Servicenear.DataCore.Repository
         {
             using (var db = GetConnection())
             {
-                string query = @"select ID,CampaignName,MessageDetails,CampaignDate,CampaignStatus,SentCount,DeliveredCount from [dbo].[SMSCampaignMaster] Where IsActive=1";
+                string query = @"select ID,CampaignName,MessageDetails,CampaignDate,CampaignStatus,SentCount,DeliveredCount from SMSCampaignMaster Where IsActive=1";
                 IEnumerable<SMSCampaignModel> customerDetails = await db.QueryAsync<SMSCampaignModel>(query);
 
                 return customerDetails;
@@ -54,7 +54,7 @@ namespace Servicenear.DataCore.Repository
                 CampaignSMSCount SMScount = new CampaignSMSCount();
                 string query = @"select top 1 TotalSMSCount from BranchWiseSMSDetails Where BranchID=" + parm.BranchID + " order by id desc";
                 SMScount.SMSCredit = await db.QueryFirstOrDefaultAsync<int>(query);
-                query = @"select count(ID) from [dbo].[SMSCampaignDetails] where sent=1";
+                query = @"select count(ID) from SMSCampaignDetails where sent=1";
                 if (parm.CampID > 0)
                 {
                     query += " and CampaignID=" + parm.CampID;
