@@ -58,7 +58,16 @@ namespace Servicenear.DataCore.Repository
                 return Result;
             }
         }
+        public async Task<IEnumerable<BranchReportModel>> BranchReport()
+        {
+            using (var Connection = GetConnection())
+            {
 
+                IEnumerable<BranchReportModel> Result = await Connection.QueryAsync<BranchReportModel>("rpt_branchreport_optimized", null, null, null, CommandType.StoredProcedure);
+
+                return Result;
+            }
+        }
         public async Task<IEnumerable<TopModelforServicesModel>> TopModelforServicesReport(TopModelforServicesParam parm)
         {
             DynamicParameters param = new DynamicParameters();
@@ -74,5 +83,25 @@ namespace Servicenear.DataCore.Repository
 
 
         }
+
+        public async Task<IEnumerable<JobReportModel>> JobReport(JobRepoertParam parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@startdate", parm.startdate);
+            param.Add("@enddate", parm.enddate);
+            param.Add("@CreatedBy", parm.CreatedBy);
+            param.Add("@Assignedto", parm.Assignedto);
+            param.Add("@WorkStatus", parm.WorkStatus);
+           
+            using (var db = GetConnection())
+            {
+                IEnumerable<JobReportModel> Result = await db.QueryAsync<JobReportModel>("rpt_jobfilter", param, null, null, CommandType.StoredProcedure);
+
+                return Result;
+            }
+
+
+        }
+
     }
 }

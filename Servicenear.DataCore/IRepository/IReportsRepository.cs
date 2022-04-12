@@ -13,5 +13,7 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<DistinctIssuesCountModel>> DistinctIssuesCountReport();
         Task<IEnumerable<TopReOpenModel>> TopReopenissues();
         Task<IEnumerable<TopModelforServicesModel>> TopModelforServicesReport(TopModelforServicesParam parm);
+        Task<IEnumerable<BranchReportModel>> BranchReport();
+        Task<IEnumerable<JobReportModel>> JobReport(JobRepoertParam parm);
     }
 }

@@ -36,6 +36,15 @@ namespace Servicenear.BussinessCore.Implementations
 
             return _reportsRepo.TopModelforServicesReport(parm);
         }
+        public Task<IEnumerable<BranchReportModel>> BranchReport()
+        {
 
+            return _reportsRepo.BranchReport();
+        }
+      public   Task<IEnumerable<JobReportModel>> JobReport(JobRepoertParam parm)
+        {
+
+            return _reportsRepo.JobReport(parm);
+        }
     }
 }
