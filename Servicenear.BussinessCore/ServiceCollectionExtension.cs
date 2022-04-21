@@ -18,7 +18,8 @@ namespace Servicenear.BussinessCore
             services.AddTransient(typeof(IBookingRepository), typeof(BookingRepository));
             services.AddTransient(typeof(IAccountRepositroy), typeof(AccountsRepository));
             services.AddTransient(typeof(ISMSCampaignRepository), typeof(SMSCampaignRepository));
-         
+            services.AddTransient(typeof(IReportsRepository), typeof(ReportsRepository));
+            services.AddTransient(typeof(ISmsRepository), typeof(SmsRepository));
             return services;
         }
     }

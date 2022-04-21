@@ -16,7 +16,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-	  <Compile Remove="Controllers\AccountsController.cs" />
 	  <Compile Remove="Controllers\InventoryController.cs" />
 	  <Compile Remove="Controllers\MbillController.cs" />
 	  <Compile Remove="Controllers\ProductsController.cs" />

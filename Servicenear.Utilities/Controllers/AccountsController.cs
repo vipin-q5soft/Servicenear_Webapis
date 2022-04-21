@@ -35,11 +35,11 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
-    
-      
+
+
 
         [HttpPost]
-      
+
         public async Task<ActionResult> GetAccountsLedgersByBranch(BranchParms Parms)
         {
             try
@@ -77,7 +77,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpGet]
-      
+
         public async Task<ActionResult> GetNotPaidWorkOrders(int BranchID)
         {
 
@@ -117,7 +117,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpGet]
-      
+
         public async Task<ActionResult> GetWorkOrdersForShopReceived(int BranchID)
         {
 
@@ -159,7 +159,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
 
         [HttpGet]
-      
+
         public async Task<ActionResult> GetWorkOrdersForReciept(int BranchID, int ParentBranchID)
         {
 
@@ -199,7 +199,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> GetAccountsLedgerByID(AccountsLedgerIDParam Parms)
         {
             try
@@ -237,7 +237,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> ManageAccountLedger(LedgerParams Parms)
         {
             try
@@ -275,7 +275,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> ManageAccountsEntry(AccountsEntryParam Parms)
         {
             try
@@ -314,7 +314,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
-      
+
         public async Task<ActionResult> GetAccountsEntries(BranchParms Parms)
         {
             try
@@ -353,7 +353,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
-      
+
         public async Task<ActionResult> GetAccountsEntriyByID(AccountEntryIDParam Parms)
         {
             try
@@ -391,7 +391,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> ManageInvoiceEntry(AccountsInvoiceParams Parms)
         {
             try
@@ -431,7 +431,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> GetOutStatdingAndIncome(SearchParms Params)
         {
             try
@@ -469,7 +469,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> ManageRecieptEntry(AccountsRecieptParams Parms)
         {
             try
@@ -509,7 +509,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> GetIncomeList(SearchParms Params)
         {
             try
@@ -548,7 +548,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
-      
+
         public async Task<ActionResult> GetOutStandingList(SearchParms Params)
         {
             try
@@ -587,7 +587,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpGet]
-      
+
         public async Task<ActionResult> GetOutStandingList(int BranchID)
         {
             try
@@ -626,7 +626,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpGet]
-      
+
         public async Task<ActionResult> GetMonthlyOrderReport(int BranchID)
         {
             try
@@ -664,7 +664,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpGet]
-      
+
         public async Task<ActionResult> GetIncomeJobsList(string JobIds, int BranchID)
         {
             try
@@ -702,7 +702,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpGet]
-      
+
         public async Task<ActionResult> GetShopOutStandingJobsList(int BranchID)
         {
             try
@@ -740,7 +740,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-      
+
         public async Task<ActionResult> GetPaymentDetailsForShop(SearchParms Params)
         {
             try
@@ -779,16 +779,16 @@ namespace Servicenear.UtilitesApi.Controllers
         }
         #region Shop Specfic Api
         [HttpGet]
-       
+
         public async Task<ActionResult> GetShopOutstandingAndPaid(int shopId)
         {
             try
             {
                 var response = new ResponseObj();
                 response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData =   await _AccountsB.GetShopOutstandingAndPaid(shopId);
+                response.ResponseData = await _AccountsB.GetShopOutstandingAndPaid(shopId);
                 return Ok(response);
-               
+
             }
             catch (ValidationException ex)
             {
@@ -818,7 +818,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpGet]
-      
+
         public async Task<ActionResult> GetShopOustandingList(int shopId)
         {
             try
@@ -827,7 +827,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 response.Result = GeneralDTO.FailedMessage;
                 response.ResponseData = await _AccountsB.GetShopOutstandingList(shopId);
                 return Ok(response);
-                
+
             }
             catch (ValidationException ex)
             {

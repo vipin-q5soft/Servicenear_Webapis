@@ -1,7 +1,7 @@
 ﻿using Business.Shared.Security;
 using Business.Shared.Serialization;
 using Dapper;
-
+using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -102,7 +102,7 @@ namespace Servicenear.Data.Infrastructure
 
         #endregion
 
-        protected IDbConnection GetConnection(string connectionString)
+        protected IDbConnection GetSqlConnection(string connectionString)
         {
             if (String.IsNullOrEmpty(connectionString))
                 throw new ArgumentNullException("conneciton string is null or empty");
@@ -110,7 +110,14 @@ namespace Servicenear.Data.Infrastructure
             return new SqlConnection(connectionString);
 
         }
+        protected IDbConnection GetMySqlConnection(string connectionString)
+        {
+            if (String.IsNullOrEmpty(connectionString))
+                throw new ArgumentNullException("conneciton string is null or empty");
 
+            return new MySqlConnection(connectionString);
+
+        }
         /// <summary>
         /// 
         /// </summary>
@@ -119,7 +126,7 @@ namespace Servicenear.Data.Infrastructure
         {
             if (Connection.State == ConnectionState.Closed)
             {
-                return GetConnection(Connection.ConnectionString);
+                return GetSqlConnection(Connection.ConnectionString);
             }
             else
             {

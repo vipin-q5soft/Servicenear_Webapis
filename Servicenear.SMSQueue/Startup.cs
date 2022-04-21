@@ -40,7 +40,7 @@ namespace Servicenear.SMSQueue
             services.AddMemoryCache();
 
             //Inject services here
-
+            services.AddScoped<ISMSB, SMSB>();
             services.AddScoped<IMbillB, MbillB>(); 
             services.AddScoped<IWorkOrderB, WorkOrderB>();
  
@@ -71,12 +71,12 @@ namespace Servicenear.SMSQueue
             });
             // Read the connection string from appsettings.
            // string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
-            //string MessageDbConnectionString = this.Configuration.GetConnectionString("MessageDb");
-            string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
+            string MessageDbConnectionString = this.Configuration.GetConnectionString("MessageDb");
+            //string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
 
-            // services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
+             services.AddTransient<IDbConnection>(sql => new SqlConnection(MessageDbConnectionString));
             //.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString))
-            services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
+           // services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
             services.AddRepositoryDependencies();
 
         }
@@ -90,9 +90,13 @@ namespace Servicenear.SMSQueue
               
             }
             app.UseSwagger();
-            app.UseSwaggerUI(options => options.SwaggerEndpoint("/notification/swagger/v1/swagger.json", "Servicenear Apis"));
-           // app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+       
 
+#if DEBUG
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
+#else
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/notification/swagger/v1/swagger.json", "Servicenear Superadmin Apis"));
+#endif
             app.UseRouting();
 
        

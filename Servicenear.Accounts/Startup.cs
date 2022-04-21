@@ -62,13 +62,13 @@ namespace Servicenear.AccountsApi
                 });
             });
             // Read the connection string from appsettings.
-           // string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
+           string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
             //string MessageDbConnectionString = this.Configuration.GetConnectionString("MessageDb");
-            string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
+         //   string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
 
-            // services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
+             services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
             //.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString))
-            services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
+          //  services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
             services.AddRepositoryDependencies();
 
         }
