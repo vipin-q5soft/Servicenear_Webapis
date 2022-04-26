@@ -30,7 +30,7 @@ namespace Servicenear.DataCore.Repository
             
             using (var db = GetConnection())
             {
-                IEnumerable<TopWorkOrderModel> Result = await db.QueryAsync<TopWorkOrderModel>("rpt_datewiseWorkOrderTableSearchHelper-unix", param, null, null, CommandType.StoredProcedure);
+                IEnumerable<TopWorkOrderModel> Result = await db.QueryAsync<TopWorkOrderModel>("HourlyWorkorderReport", param, null, null, CommandType.StoredProcedure);
 
                 return Result;
             }
@@ -43,7 +43,7 @@ namespace Servicenear.DataCore.Repository
             using (var Connection = GetConnection())
             {
 
-                IEnumerable<DistinctIssuesCountModel> Result = await Connection.QueryAsync<DistinctIssuesCountModel>("rpt_count_distinctIssues", null, null, null, CommandType.StoredProcedure);
+                IEnumerable<DistinctIssuesCountModel> Result = await Connection.QueryAsync<DistinctIssuesCountModel>("DistinctIssueCountReport", null, null, null, CommandType.StoredProcedure);
 
                 return Result;
             }
@@ -53,7 +53,7 @@ namespace Servicenear.DataCore.Repository
             using (var Connection = GetConnection())
             {
 
-                IEnumerable<TopReOpenModel> Result = await Connection.QueryAsync<TopReOpenModel>("rpt_reopen_models", null, null, null, CommandType.StoredProcedure);
+                IEnumerable<TopReOpenModel> Result = await Connection.QueryAsync<TopReOpenModel>("ReopenModelsReport", null, null, null, CommandType.StoredProcedure);
 
                 return Result;
             }
@@ -63,7 +63,7 @@ namespace Servicenear.DataCore.Repository
             using (var Connection = GetConnection())
             {
 
-                IEnumerable<BranchReportModel> Result = await Connection.QueryAsync<BranchReportModel>("rpt_branchreport_optimized", null, null, null, CommandType.StoredProcedure);
+                IEnumerable<BranchReportModel> Result = await Connection.QueryAsync<BranchReportModel>("BranchReport", null, null, null, CommandType.StoredProcedure);
 
                 return Result;
             }
@@ -76,7 +76,7 @@ namespace Servicenear.DataCore.Repository
 
             using (var db = GetConnection())
             {
-                IEnumerable<TopModelforServicesModel> Result = await db.QueryAsync<TopModelforServicesModel>("Rpt_topphonemodels_services", param, null, null, CommandType.StoredProcedure);
+                IEnumerable<TopModelforServicesModel> Result = await db.QueryAsync<TopModelforServicesModel>("TopPhonemodelforServiceReport", param, null, null, CommandType.StoredProcedure);
 
                 return Result;
             }
@@ -95,7 +95,7 @@ namespace Servicenear.DataCore.Repository
            
             using (var db = GetConnection())
             {
-                IEnumerable<JobReportModel> Result = await db.QueryAsync<JobReportModel>("rpt_jobfilter", param, null, null, CommandType.StoredProcedure);
+                IEnumerable<JobReportModel> Result = await db.QueryAsync<JobReportModel>("JobReport", param, null, null, CommandType.StoredProcedure);
 
                 return Result;
             }
