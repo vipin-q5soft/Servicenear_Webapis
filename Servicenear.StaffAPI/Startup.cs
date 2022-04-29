@@ -79,7 +79,7 @@ namespace Servicenear.StaffAPI
 #if DEBUG
             app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 #else
-                 app.UseSwaggerUI(options => options.SwaggerEndpoint("/staffapi/swagger/v1/swagger.json", "Servicenear Staff Apis"));
+                 app.UseSwaggerUI(options => options.SwaggerEndpoint("/staff/swagger/v1/swagger.json", "Servicenear Staff Apis"));
 #endif
 
             // app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));

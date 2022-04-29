@@ -65,7 +65,10 @@ namespace Servicenear.DataCore.IRepository
         Task<int> CorrectDataOfShopForAccounts(CorrectShopLedgerAccountsModel parm);
         Task<string> CopyBranchStatus(int FromBranch, int ToBranch);
         Task<BranchDTO> GetBranchIDByUsername(string userName);
-
+        Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoicesByBranch(int BranchId);
+        Task<IEnumerable<InvoicePaymentModel>> GetInvoicePayments(int BranchId);
+        Task<string> UpdatePaymentStatus(InvoicePaymentParam parm);
+        Task<string> DeleteInvoicePayment(StaffDeleteModel parm);
         #endregion
 
         #region Usermanagement 
@@ -76,6 +79,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> UpdateUserJobCost(UserJobCostParams parm);
         Task<IEnumerable<BannerImagesModel>> GetBannerImages(BannerParams Params);
         Task<string> UpdateUsageInvoicePaymentStatus(UsageInvoicePaymentParam parm);
+   
         #endregion
     }
 }

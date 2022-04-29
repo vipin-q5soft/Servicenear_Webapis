@@ -86,7 +86,7 @@ namespace Servicenear.CampaignApi
 #if DEBUG
             app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 #else
-              app.UseSwaggerUI(options => options.SwaggerEndpoint("/campaignapi/swagger/v1/swagger.json", "Servicenear Apis"));
+              app.UseSwaggerUI(options => options.SwaggerEndpoint("/smscampaign/swagger/v1/swagger.json", "Servicenear Apis"));
 #endif
             // app.UseSwaggerUI(options => options.SwaggerEndpoint("/campaignapi/swagger/v1/swagger.json", "Servicenear Campaign Apis"));
 

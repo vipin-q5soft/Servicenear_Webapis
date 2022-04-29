@@ -405,6 +405,22 @@ namespace Servicenear.BussinessCore.Implementations
             return _workOrderRepo.UpdateUsageInvoicePaymentStatus(parms);
 
         }
+        public Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoicesByBranch(int BranchId)
+        {
+            return _workOrderRepo.GetUsageInvoicesByBranch(BranchId);
+        }
+       public Task<IEnumerable<InvoicePaymentModel>> GetInvoicePayments(int BranchId)
+        {
+            return _workOrderRepo.GetInvoicePayments(BranchId);
+        }
+       public Task<string> UpdatePaymentStatus(InvoicePaymentParam parm)
+        {
+            return _workOrderRepo.UpdatePaymentStatus(parm);
+        }
+        public Task<string> DeleteInvoicePayment(StaffDeleteModel parm)
+        {
+            return _workOrderRepo.DeleteInvoicePayment(parm);
+        }
         #endregion
 
         #region Usermanagement

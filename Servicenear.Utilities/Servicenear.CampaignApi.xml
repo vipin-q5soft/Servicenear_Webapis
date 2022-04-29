@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <doc>
     <assembly>
-        <name>Servicenear.AccountsApi</name>
+        <name>Servicenear.SuperadminAPI</name>
     </assembly>
     <members>
-        <member name="M:Servicenear.AccountsApi.DomainModels.IShortUrlService.ShortenUrl(System.String)">
+        <member name="M:Servicenear.SuperadminAPI.DomainModels.IShortUrlService.ShortenUrl(System.String)">
             <summary>
             Create ShortenUrl
             </summary>
@@ -13,4 +13,3 @@
         </member>
     </members>
 </doc>
-c>

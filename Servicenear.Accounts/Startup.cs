@@ -85,7 +85,7 @@ namespace Servicenear.AccountsApi
 #if DEBUG
             app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 #else
-              app.UseSwaggerUI(options => options.SwaggerEndpoint("/accountsapi/swagger/v1/swagger.json", "Servicenear Accounts Apis"));
+              app.UseSwaggerUI(options => options.SwaggerEndpoint("/accounts/swagger/v1/swagger.json", "Servicenear Accounts Apis"));
 #endif
 
             //app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));

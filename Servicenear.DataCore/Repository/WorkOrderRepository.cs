@@ -1462,6 +1462,60 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
                 return result;
             }
         }
+        public async Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoicesByBranch(int BranchId)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", BranchId, DbType.Int32, ParameterDirection.Input, -1);
+
+
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.QueryAsync<UsageInvoiceModel>("GetUsageInvoicesByBranch", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        public async Task<IEnumerable<InvoicePaymentModel>>GetInvoicePayments(int BranchId)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", BranchId, DbType.Int32, ParameterDirection.Input, -1);
+
+
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.QueryAsync<InvoicePaymentModel>("GetInvoicePayments", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        public async Task<string> UpdatePaymentStatus(InvoicePaymentParam parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", parm.BranchId, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@Amount", parm.Amount, DbType.Double, ParameterDirection.Input, -1);
+            param.Add("@InvoiceDate", parm.InvoiceDate, DbType.String, ParameterDirection.Input, -1);
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("UpdatePaymentStatus", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        public async Task<string> DeleteInvoicePayment(StaffDeleteModel parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@InvoiceId", parm.ID, DbType.Int32, ParameterDirection.Input, -1);
+         
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("DeleteInvoicePayment", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
         #endregion
         #region Usermanagement
         public async Task<string> InsertUserWiseJobCost(UserJobCostParams parm)
@@ -1608,6 +1662,8 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
                 return result;
             }
         }
+
+        
         #endregion
     }
 }

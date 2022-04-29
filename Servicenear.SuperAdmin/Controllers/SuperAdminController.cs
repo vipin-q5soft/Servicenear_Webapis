@@ -35,6 +35,56 @@ namespace Servicenear.SuperadminAPI.Controllers
             this.MemoryCacher = memoryCacher;
         }
 
+        [HttpPost]
+
+        public async Task<ActionResult> ServicenearSuperLoginAsync([FromBody] LoginSearchParams parm)
+        {
+            try
+            {
+                ResponseObj response = new ResponseObj();
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                if(parm.Password==Q5Pin && parm.UserName=="q5owners")
+                {
+                    response.Result = GeneralDTO.SuccessMessage;
+                    response.ResponseData = GeneralDTO.SuccessMessage;
+                    return Ok(response);
+                }
+               
+                else
+                {
+                    response.ResponseData = "Login Failed";
+                    response.Result = GeneralDTO.FailedMessage;
+                    return Ok(response);
+                }
+
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
 
         [HttpPost]
       
@@ -456,6 +506,202 @@ namespace Servicenear.SuperadminAPI.Controllers
                 {
 
                     var result = await _workOrderB.GetShopOutstandingAmount(BranchId);
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> GetUsageInvoicesByBranch(BranchModel param)
+        {
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (param.SecurityKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.GetUsageInvoicesByBranch(Convert.ToInt32(param.BranchID));
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> GetInvoicePayments(BranchModel param)
+        {
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (param.SecurityKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.GetInvoicePayments(Convert.ToInt32(param.BranchID));
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> UpdatePaymentStatus(InvoicePaymentParam param)
+        {
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (param.SecurityKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.UpdatePaymentStatus(param);
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> DeleteInvoicePayment(StaffDeleteModel param)
+        {
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (param.SecurityKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.DeleteInvoicePayment(param);
                     responseobj.ResponseData = result;
                     responseobj.Result = GeneralDTO.SuccessMessage;
 

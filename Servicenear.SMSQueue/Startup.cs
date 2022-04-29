@@ -95,7 +95,7 @@ namespace Servicenear.SMSQueue
 #if DEBUG
             app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 #else
-            app.UseSwaggerUI(options => options.SwaggerEndpoint("/notification/swagger/v1/swagger.json", "Servicenear Superadmin Apis"));
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/notifications/swagger/v1/swagger.json", "Servicenear Superadmin Apis"));
 #endif
             app.UseRouting();
 

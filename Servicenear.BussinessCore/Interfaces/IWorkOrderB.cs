@@ -61,6 +61,10 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<string> CopyBranchStatus(int FromBranch, int ToBranch);
         Task<BranchDTO> GetBranchIDByUsername(string userName);
         Task<string> UpdateUsageInvoicePaymentStatus(UsageInvoicePaymentParam parms);
+        Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoicesByBranch(int BranchId);
+        Task<IEnumerable<InvoicePaymentModel>> GetInvoicePayments(int BranchId);
+        Task<string> UpdatePaymentStatus(InvoicePaymentParam parm);
+        Task<string> DeleteInvoicePayment(StaffDeleteModel parm);
         #endregion
         #region Usermanagement 
         Task<string> InsertUserWiseJobCost(JobCostParams parms);
@@ -71,5 +75,6 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<BannerImagesModel>> GetBannerImages(BannerParams Params);
 
         #endregion
+
     }
 }

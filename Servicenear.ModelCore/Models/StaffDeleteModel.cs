@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Servicenear.ModelCore.Models
 {
-   public class StaffDeleteModel
+   public class StaffDeleteModel:SecurityKeyParam
     {
         public string ID { get; set; }
      
