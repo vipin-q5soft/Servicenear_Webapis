@@ -16,6 +16,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="App_Start\MessageQueueConfig.cs" />
 	  <Compile Remove="Controllers\ProductsController.cs" />
 	  <Compile Remove="Controllers\PurchaseController.cs" />
 	  <Compile Remove="Controllers\WeatherForecastController.cs" />
@@ -37,6 +38,10 @@
 	  <ProjectReference Include="..\Framework.SharedCore\Framework.SharedCore.csproj" />
 	  <ProjectReference Include="..\Servicenear.BussinessCore\Servicenear.BussinessCore.csproj" />
 	  <ProjectReference Include="..\Servicenear.ModelCore\Servicenear.ModelCore.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="App_Start\" />
 	</ItemGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">

@@ -16,6 +16,13 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="DomainModels\**" />
+	  <Content Remove="DomainModels\**" />
+	  <EmbeddedResource Remove="DomainModels\**" />
+	  <None Remove="DomainModels\**" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <Compile Remove="Controllers\InventoryController.cs" />
 	  <Compile Remove="Controllers\MbillController.cs" />
 	  <Compile Remove="Controllers\ProductsController.cs" />

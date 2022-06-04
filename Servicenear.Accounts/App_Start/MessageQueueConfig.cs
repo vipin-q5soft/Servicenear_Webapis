@@ -6,7 +6,6 @@ using RabbitMQ.Client.Events;
 using Servicenear.DataCore.IRepository;
 using Servicenear.DataCore.Repository;
 using Servicenear.ModelCore.Models;
-using Servicenear.AccountsApi.DomainModels;
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -255,7 +254,7 @@ namespace Servicenear.AccountsApi.App_Start
 
                 //  bool isUae = false;
                 bool isSmsSent = false;
-                var sms = new Sms(configuration);
+                
                 //if (isUae)
                 //{
                 //    isSmsSent = sms.SendSmsUAE(order.Mobile, CustomMessage, "Accepted");

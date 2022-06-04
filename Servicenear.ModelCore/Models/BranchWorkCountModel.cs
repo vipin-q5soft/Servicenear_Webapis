@@ -20,5 +20,7 @@ namespace Servicenear.ModelCore.Models
         public string IsShop { get; set; }
         public string Place { get; set; }
         public string BranchType { get; set; }
+        public string BranchContact { get; set; }
+        public string BranchAddress { get;set;}
     }
 }

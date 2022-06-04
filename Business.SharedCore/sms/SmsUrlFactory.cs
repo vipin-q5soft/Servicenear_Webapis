@@ -23,14 +23,6 @@ namespace Business.Shared.sms
         //    return _apiUrl;
 
         //}
-        public string ConstructSmsUrl(string mobileNumber, string message, string templateId)
-        {
-            _apiUrl = _apiUrl.Replace("*", "&");
-            _apiUrl = _apiUrl.Replace("#mobile", mobileNumber);
-            _apiUrl = _apiUrl.Replace("#templateId", templateId);
-            _apiUrl = _apiUrl.Replace("#message", message);
-            return _apiUrl;
-
-        }
+     
     }
 }

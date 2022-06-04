@@ -27,16 +27,19 @@ namespace Servicenear.BussinessCore.Implementations
             return otp.GenerateOTP(phoneNumber);
         }
 
-        public Task<ResponseObj> ResetPassword(ResetPassword reset)
+        public async Task<ResponseObj> ResetPassword(ResetPassword reset)
         {
             reset.Validate();
+            OTPParam param = new OTPParam();
+            param.PhoneNumber = reset.PhoneNumber;
+            param.OTP = reset.Otp;
+            
+            var isValidOtp =await staff.CompareOTP(param);
 
-            var isValidOtp = otp.CompareOTP(reset.PhoneNumber, reset.Otp);
-
-            if (!isValidOtp)
+            if (isValidOtp==GeneralDTO.FailedMessage)
                 throw new DomainException("Invalid Otp");
 
-            return userRepo.ResetPassword(reset);
+            return await userRepo.ResetPassword(reset);
         }
     }
 }

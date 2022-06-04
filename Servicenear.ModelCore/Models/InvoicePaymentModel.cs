@@ -10,6 +10,7 @@ namespace Servicenear.ModelCore.Models
         public int BranchID { get; set; }
         public string BranchName { get; set; }
         public string InvoiceDate { get; set; }
+        public long CreatedOn { get; set; }
         public float AmountPaid { get; set; }
     }
 }

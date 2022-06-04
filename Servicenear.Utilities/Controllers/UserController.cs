@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Hosting;
 using Servicenear.ModelCore.Models;
 using System.ComponentModel.DataAnnotations;
 using Servicenear.BussinessCore.Implementations;
+using Business.Shared.sms;
 
 namespace Servicenear.UtilitesApi.Controllers
 {
@@ -23,31 +24,43 @@ namespace Servicenear.UtilitesApi.Controllers
     public class UserController : DomainBaseController
     {
         readonly IPasswordB _passwordConfig;
+        readonly INotificationService _smsService;
         readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
-        public UserController(IPasswordB password, IMemoryCache memoryCacher, IConfiguration config) : base(config)
+        readonly IStaffB _staffBusiness;
+        public UserController(IPasswordB password, IMemoryCache memoryCacher, IConfiguration config,INotificationService smsService, IStaffB staffBusiness) : base(config)
         {
+            _staffBusiness = staffBusiness;
             _passwordConfig = password;
             configuration = config;
+            _smsService = smsService;
             this.MemoryCacher = memoryCacher;
         }
 
 
         [HttpPost]
-      
+
         public async Task<ActionResult> GetOtpForResetPassword([FromBody] ResetPasswordParam param)
         {
             try
             {
-                var otp = await _passwordConfig.GenerateOtpUser(param.PhoneNumber);
-
+                string otp = _smsService.GenerateRandomNo().ToString();
+                SaveOTP(param.PhoneNumber, otp);
                 string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
-                string OTPSMS = string.Format(OTPMessage, otp);
+                string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
+                string OTPSMS = string.Format(OTPMessage, otp, "Servicenear");
                 var response = new ResponseObj();
-                response.Result = NotifySMS(param.PhoneNumber, OTPSMS,"OTP");
-                response.ResponseData = "OTP SENT";
-
+                if (_smsService.NotifySMS(param.PhoneNumber, OTPSMS, OTPTemplate, 1))
+                {
+                    response.Result = GeneralDTO.SuccessMessage;
+                    response.ResponseData = "OTP SENT";
+                }
+                else
+                {
+                    response.Result = GeneralDTO.FailedMessage;
+                    response.ResponseData = "OTP NOT SENT";
+                }
                 return Ok(response);
 
             }
@@ -79,16 +92,15 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
-      
+
         public async Task<ActionResult> ResetPassword([FromBody] ResetPassword request)
         {
             try
             {
                 var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
+                response.Result = GeneralDTO.SuccessMessage;
                 response.ResponseData = await _passwordConfig.ResetPassword(request);
                 return Ok(response);
-                
             }
             catch (ValidationException ex)
             {
@@ -117,6 +129,16 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
 
-       
+        #region User Defined Functions 
+
+        private void SaveOTP(string PhoneNumber, string OTP)
+        {
+            OTPParam parm = new OTPParam();
+            parm.PhoneNumber = PhoneNumber;
+            parm.OTP = OTP.ToString();
+            _staffBusiness.SaveGeneratedOTP(parm);
+        }
+        #endregion
+
     }
 }

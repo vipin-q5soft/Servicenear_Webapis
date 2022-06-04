@@ -6,7 +6,6 @@ using RabbitMQ.Client.Events;
 using Servicenear.DataCore.IRepository;
 using Servicenear.DataCore.Repository;
 using Servicenear.ModelCore.Models;
-using Servicenear.SuperadminAPI.DomainModels;
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;

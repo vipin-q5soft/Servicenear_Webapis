@@ -106,95 +106,97 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
 
-        #region SMS Notification
-        protected string NotifySMS(string ContactNo, string Message, string StatusType)
-        {
-            if (ContactNo.Length >= 10 && !ContactNo.StartsWith("100"))
-            {
-                string templateId = configuration.GetSection("AppSettings").GetValue<string>(StatusType + "Template");
-                string SMSAPI = configuration.GetSection("AppSettings").GetValue<string>("SMSAPI");
-                string APIKEY = configuration.GetSection("AppSettings").GetValue<string>("APIKEY");
-                var urlFactory = new SmsUrlFactory(SMSAPI);
-                string actualApiUrl = urlFactory.ConstructSmsUrl(ContactNo, Message, templateId);
-                INotificationService smsService = new SmsService(actualApiUrl, ContactNo);
+        //#region SMS Notification
+        //protected string NotifySMS(string ContactNo, string Message, string StatusType,string Type)
+        //{
+        //    if (ContactNo.Length >= 10 && !ContactNo.StartsWith("100"))
+        //    {
+        //        string templateId = configuration.GetSection("AppSettings").GetValue<string>(StatusType + "Template");
+        //        string SMSAPI = configuration.GetSection("AppSettings").GetValue<string>("SMSAPI");
+        //        if(Type=="promotional")
+        //            SMSAPI= configuration.GetSection("AppSettings").GetValue<string>("PromotionalSMSAPI");
+        //        string APIKEY = configuration.GetSection("AppSettings").GetValue<string>("APIKEY");
+        //        var urlFactory = new SmsUrlFactory(SMSAPI);
+        //        string actualApiUrl = urlFactory.ConstructSmsUrl(ContactNo, Message, templateId);
+        //        INotificationService smsService = new SmsService(actualApiUrl, ContactNo);
 
-                if (smsService.Notify(Message.ToString(), APIKEY))
-                    return GeneralDTO.SuccessMessage;
-                else
-                    return GeneralDTO.FailedMessage;
-            }
-            else
-                return GeneralDTO.FailedMessage;
-        }
+        //        if (smsService.Notify(Message.ToString(), APIKEY))
+        //            return GeneralDTO.SuccessMessage;
+        //        else
+        //            return GeneralDTO.FailedMessage;
+        //    }
+        //    else
+        //        return GeneralDTO.FailedMessage;
+        //}
 
-        private string GetLongUrl(string otp)
-        {
+        //private string GetLongUrl(string otp)
+        //{
 
-            string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-            string LongUrl = ApplicationUrl + "?K=" + otp;
-            return LongUrl;
+        //    string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
+        //    string LongUrl = ApplicationUrl + "?K=" + otp;
+        //    return LongUrl;
 
-        }
-        internal string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, bool PickUp, string BranchName)
-        {
-            string OTP = "";
-            var otpGenerator = new OnlineTransactionProcessing();
+        //}
+        //internal string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, bool PickUp, string BranchName)
+        //{
+        //    string OTP = "";
+        //    var otpGenerator = new OnlineTransactionProcessing();
 
-            if (PhoneNumber.Substring(0, 3) == "100" || PhoneNumber.Substring(PhoneNumber.Length - 3, 3) == "107")
-            {
-                OTP = "100001";
-            }
-            else
-            {
-                OTP = otpGenerator.GenerateRandomNo().ToString();
-            }
+        //    if (PhoneNumber.Substring(0, 3) == "100" || PhoneNumber.Substring(PhoneNumber.Length - 3, 3) == "107")
+        //    {
+        //        OTP = "100001";
+        //    }
+        //    else
+        //    {
+        //        OTP = otpGenerator.GenerateRandomNo().ToString();
+        //    }
 
-            string OTPMessage = "";
-            string OTPSMS = "";
-           // if (PickUp)
-           // {
-                OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
-                OTPSMS = string.Format(OTPMessage, BranchName, OTP);
-          //  }
-         ////   else
-          // // {
-          //      OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
-          //      OTPMessage = string.Format(OTPMessage, OTP);
-           // }
+        //    string OTPMessage = "";
+        //    string OTPSMS = "";
+        //   // if (PickUp)
+        //   // {
+        //        OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+        //        OTPSMS = string.Format(OTPMessage, BranchName, OTP);
+        //  //  }
+        // ////   else
+        //  // // {
+        //  //      OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+        //  //      OTPMessage = string.Format(OTPMessage, OTP);
+        //   // }
 
 
            
-            if (SendSMS)
-                NotifySMS(PhoneNumber, OTPSMS, "OTP");
-            return OTP;
+        //    if (SendSMS)
+        //        NotifySMS(PhoneNumber, OTPSMS, "OTP","transactional");
+        //    return OTP;
 
-        }
+        //}
        
-        //internal string GenerateOTPForViewOnly(string PhoneNumber)
-        //{
-        //    var otpGenerator = new OnlineTransactionProcessing();
-        //    string OTP = otpGenerator.GenerateOTP(PhoneNumber);
-        //    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
-        //    string OTPSMS = string.Format(OTPMessage, OTP);
+        ////internal string GenerateOTPForViewOnly(string PhoneNumber)
+        ////{
+        ////    var otpGenerator = new OnlineTransactionProcessing();
+        ////    string OTP = otpGenerator.GenerateOTP(PhoneNumber);
+        ////    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+        ////    string OTPSMS = string.Format(OTPMessage, OTP);
 
-        //    return OTPSMS;
-        //}
-        //internal void GenerateANDSendOTPPickUp(string PhoneNumber, string BranchName)
-        //{
-        //    var otpGenerator = new OnlineTransactionProcessing();
-        //    int OTP = otpGenerator.GenerateRandomNo();
-        //    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("PickUpOTPMessage");
+        ////    return OTPSMS;
+        ////}
+        ////internal void GenerateANDSendOTPPickUp(string PhoneNumber, string BranchName)
+        ////{
+        ////    var otpGenerator = new OnlineTransactionProcessing();
+        ////    int OTP = otpGenerator.GenerateRandomNo();
+        ////    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("PickUpOTPMessage");
 
-        //    string OTPSMS = string.Format(OTPMessage, BranchName, OTP);
-        //    OTPParam parm = new OTPParam();
-        //    parm.PhoneNumber = PhoneNumber;
-        //    parm.OTP = OTP.ToString();
-        //    _staffBusiness.SaveGeneratedOTP(parm);
+        ////    string OTPSMS = string.Format(OTPMessage, BranchName, OTP);
+        ////    OTPParam parm = new OTPParam();
+        ////    parm.PhoneNumber = PhoneNumber;
+        ////    parm.OTP = OTP.ToString();
+        ////    _staffBusiness.SaveGeneratedOTP(parm);
 
-        //    NotifySMS(PhoneNumber, OTPSMS, "PickUpMessage");
+        ////    NotifySMS(PhoneNumber, OTPSMS, "PickUpMessage");
 
-        //}
-        #endregion
+        ////}
+        //#endregion
     }
 
     public class DomainErrorMessage : IActionResult

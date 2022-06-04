@@ -18,5 +18,7 @@ namespace Servicenear.ModelCore.Models
         public int MonthlyCreditLimit { get; set; }
         public string SMSSettings { get; set; }
         public string BranchRegisteredStatus { get; set; }
+        public string GReviewApi { get; set; }
+        public string BranchAddress { get; set; }
     }
 }

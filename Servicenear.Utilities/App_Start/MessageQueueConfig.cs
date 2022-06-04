@@ -6,7 +6,6 @@ using RabbitMQ.Client.Events;
 using Servicenear.DataCore.IRepository;
 using Servicenear.DataCore.Repository;
 using Servicenear.ModelCore.Models;
-using Servicenear.UtilitesApi.DomainModels;
 using System;
 
 using System.Data.SqlClient;
@@ -24,6 +23,7 @@ namespace Servicenear.UtilitesApi.App_Start
         //const string ExchangeName = "Notifications";
         public const string WorkOrderCreated_Queue = "WorkOrderCreated";
         public const string WorkOrderUpdated_Queue = "WorkOrderUpdated";
+        public const string GReviewMessage_Queue = "GReviewMessage";
         public const string SMSCampaign_Queue = "SMSCampaign";
 
         public MessageQueueConfig(IConfiguration config)
@@ -67,6 +67,11 @@ namespace Servicenear.UtilitesApi.App_Start
                     exclusive: false,
                     autoDelete: false,
                     arguments: null);
+            Channel.QueueDeclare(queue: GReviewMessage_Queue,
+                   durable: true,
+                   exclusive: false,
+                   autoDelete: false,
+                   arguments: null);
 
         }
 

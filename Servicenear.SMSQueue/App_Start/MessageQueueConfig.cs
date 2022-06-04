@@ -1,4 +1,5 @@
 ﻿
+using Business.Shared.sms;
 using Framework.SharedCore.Serialization;
 using Microsoft.Extensions.Configuration;
 using RabbitMQ.Client;
@@ -6,7 +7,7 @@ using RabbitMQ.Client.Events;
 using Servicenear.DataCore.IRepository;
 using Servicenear.DataCore.Repository;
 using Servicenear.ModelCore.Models;
-using Servicenear.SMSQueue.DomainModels;
+
 using System;
 
 using System.Data.SqlClient;
@@ -24,6 +25,7 @@ namespace Servicenear.SMSQueue.App_Start
         //const string ExchangeName = "Notifications";
         public const string WorkOrderCreated_Queue = "WorkOrderCreated";
         public const string WorkOrderUpdated_Queue = "WorkOrderUpdated";
+        public const string GReviewMessage_Queue = "GReviewMessage";
         public const string SMSCampaign_Queue = "SMSCampaign";
         private static string AppConnection = "";
         private static string MessageDbSqlConnection = "";
@@ -31,7 +33,7 @@ namespace Servicenear.SMSQueue.App_Start
         private static WorkOrderRepository repo;
         private static ISmsRepository smsRepo;
         private static ICampaignRepository campaignRepo;
-
+        private static INotificationService smsService;
         public MessageQueueConfig(IConfiguration config)
         {
             configuration = config;
@@ -41,6 +43,7 @@ namespace Servicenear.SMSQueue.App_Start
             repo = new WorkOrderRepository(new SqlConnection(AppConnection));
             smsRepo = new SmsRepository(new SqlConnection(MessageDbSqlConnection));
             campaignRepo = new CampaignRepository(new SqlConnection(CampaignDbSqlConnection));
+            smsService = new SmsService();
         }
 
 
@@ -76,6 +79,11 @@ namespace Servicenear.SMSQueue.App_Start
                     autoDelete: false,
                     arguments: null);
 
+            Channel.QueueDeclare(queue: GReviewMessage_Queue,
+                   durable: true,
+                   exclusive: false,
+                   autoDelete: false,
+                   arguments: null);
             Channel.QueueDeclare(queue: SMSCampaign_Queue,
                durable: true,
                exclusive: false,
@@ -84,12 +92,14 @@ namespace Servicenear.SMSQueue.App_Start
 
             var insertWorkOrderConsumer = new EventingBasicConsumer(Channel);
             var updateWorkOrderConsumer = new EventingBasicConsumer(Channel);
-            var CampaignWorkOrderConsumer = new EventingBasicConsumer(Channel);
+            var gReviewMessageConsumer = new EventingBasicConsumer(Channel);
+            //var CampaignWorkOrderConsumer = new EventingBasicConsumer(Channel);
 
 
             insertWorkOrderConsumer.Received += InsertWorkOrderConsumer_Received;
             updateWorkOrderConsumer.Received += WorkOrderUpdated_Received;
-            CampaignWorkOrderConsumer.Received += SMSCampaign_Received;
+            gReviewMessageConsumer.Received += gReviewMessage_Received;
+            //CampaignWorkOrderConsumer.Received += SMSCampaign_Received;
 
             Channel.BasicConsume(queue: WorkOrderCreated_Queue,
                                 autoAck: false,
@@ -97,15 +107,18 @@ namespace Servicenear.SMSQueue.App_Start
             Channel.BasicConsume(queue: WorkOrderUpdated_Queue,
                                  autoAck: false,
                                  consumer: updateWorkOrderConsumer);
-            Channel.BasicConsume(queue: SMSCampaign_Queue,
-                              autoAck: false,
-                              consumer: CampaignWorkOrderConsumer);
+            Channel.BasicConsume(queue: GReviewMessage_Queue,
+                                 autoAck: false,
+                                 consumer: gReviewMessageConsumer);
+            //Channel.BasicConsume(queue: SMSCampaign_Queue,
+            //                  autoAck: false,
+            //                  consumer: CampaignWorkOrderConsumer);
 
         }
 
 
 
-#region Publish / Receive / Dispose
+        #region Publish / Receive / Dispose
         public static void Publish(string routingKey, object body)
         {
             var byteBody = MemorySerializer.ObjectToByteArray(body);
@@ -168,14 +181,18 @@ namespace Servicenear.SMSQueue.App_Start
             }
         }
 
-        private async static void SMSCampaign_Received(object sender, BasicDeliverEventArgs e)
+
+        private async static void gReviewMessage_Received(object sender, BasicDeliverEventArgs e)
         {
             var routingKey = e.RoutingKey;
 
+            Debug.WriteLine(e.RoutingKey);
+            Debug.WriteLine("gReviewMessage tag:" + e.DeliveryTag + "Redeliver: +" + e.Redelivered);
+
             try
             {
-                var updated = MemorySerializer.Deserialize<CampaignModel>(e.Body.ToArray());
-                await ProcessMessageCampaign(updated);
+                var parms = MemorySerializer.Deserialize<GReviewParams>(e.Body.ToArray());
+                await GReviewMessageSend(parms);
 
                 Channel.BasicAck(e.DeliveryTag, false);
             }
@@ -186,9 +203,28 @@ namespace Servicenear.SMSQueue.App_Start
                     Channel.BasicNack(e.DeliveryTag, false, true);
             }
         }
-#endregion
 
-#region Process Order
+        //private async static void SMSCampaign_Received(object sender, BasicDeliverEventArgs e)
+        //{
+        //    var routingKey = e.RoutingKey;
+
+        //    try
+        //    {
+        //        var updated = MemorySerializer.Deserialize<CampaignModel>(e.Body.ToArray());
+        //        await ProcessMessageCampaign(updated);
+
+        //        Channel.BasicAck(e.DeliveryTag, false);
+        //    }
+        //    catch (Exception exception)
+        //    {
+        //        Debug.WriteLine(exception);
+        //        if (!e.Redelivered)
+        //            Channel.BasicNack(e.DeliveryTag, false, true);
+        //    }
+        //}
+        #endregion
+
+        #region Process Order
 
 
         private static async Task ProcessWorkOrderCreated(InsertWorkOrderQueue order)
@@ -207,6 +243,7 @@ namespace Servicenear.SMSQueue.App_Start
                 //  var ShortnUrl = await shortUrlService.ShortenUrl(longUrl);
                 string CustomMessage = "";
                 string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("Accepted");
+                string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
                 //if (order.BranchType == "Computer")
                 //{
                 //    CustomMessage = string.Format(StatusMessages["Type2Accepted"],
@@ -233,14 +270,14 @@ namespace Servicenear.SMSQueue.App_Start
 
                 //  bool isUae = false;
                 bool isSmsSent = false;
-                var sms = new Sms(configuration);
+               // var sms = new Sms(configuration);
                 //if (isUae)
                 //{
                 //    isSmsSent = sms.SendSmsUAE(order.Mobile, CustomMessage, "Accepted");
                 //}
                 //else
                 //{
-                isSmsSent = sms.SendSms(order.Mobile, CustomMessage, "Accepted");
+                isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, AcceptedTemplate, 1);
                 //}
 
 
@@ -266,7 +303,7 @@ namespace Servicenear.SMSQueue.App_Start
 
                 //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "Short Url-" + longUrl);
                 string CustomMessage = "";
-                string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus); 
+                string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus);
                 //if (order.BranchType == "Computer")
                 //{
                 //    CustomMessage = string.Format(StatusMessages["Type2" + order.WorkStatus],
@@ -292,8 +329,8 @@ namespace Servicenear.SMSQueue.App_Start
                 });
 
 
-                var sms = new Sms(configuration);
-                var isSmsSent = sms.SendSms(order.Mobile, CustomMessage, order.WorkStatus);
+                string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus+ "Template");
+                var isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, TemplateId, 1);
                 //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "send SMS Result" + isSmsSent);
 
                 await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
@@ -301,33 +338,62 @@ namespace Servicenear.SMSQueue.App_Start
             }
         }
 
-        private static async Task ProcessMessageCampaign(CampaignModel camp)
+        private static async Task GReviewMessageSend(GReviewParams parms)
         {
+            string CustomMessage = "";
+            string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessage");
+            string GReviewMessageTemplate = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessageTemplate");
 
-            var sms = new Sms(configuration);
-            SMSResponse response = sms.SendCampaignSms(camp.PhoneNumbers, camp.MessageDetails);
-            //if(response.data.status!="")
+            CustomMessage = string.Format(SMSMessage,
+                                          parms.CustomerName, parms.BranchName,
+                                          parms.ReviewApi, parms.Address,parms.ContactNo);
+            var savedSmsKey = await smsRepo.InsertSms(new SmsModel
+            {
+                BranchId = parms.BranchId,
+                CreatedOn = DateTime.UtcNow,
+                IsActive = true,
+                Sent = false,
+                Mobile = parms.CustomerMobile,
+                Message = CustomMessage,
+                JobNumber = parms.JobNumber,
+            });
 
-            await campaignRepo.UpdateCampaignID(response.data, camp.CustomerIDs);
-            int sentCount = camp.CustomerIDs.Split(',').Length;
-            await campaignRepo.UpdateCampaignSendCount(camp.CampaignID, sentCount);
 
-            //}
+            
+            var isSmsSent = smsService.NotifySMS(parms.CustomerMobile, CustomMessage, GReviewMessageTemplate, 2);
+
+            await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
+
+
         }
 
+        //private static async Task ProcessMessageCampaign(CampaignModel camp)
+        //{
 
-#endregion
+        //    var sms = new Sms(configuration);
+        //    SMSResponse response = sms.SendCampaignSms(camp.PhoneNumbers, camp.MessageDetails);
+        //    //if(response.data.status!="")
 
-#region Private functions
+        //    await campaignRepo.UpdateCampaignID(response.data, camp.CustomerIDs);
+        //    int sentCount = camp.CustomerIDs.Split(',').Length;
+        //    await campaignRepo.UpdateCampaignSendCount(camp.CampaignID, sentCount);
+
+        //    //}
+        //}
+
+
+        #endregion
+
+        #region Private functions
         private static string GetLongUrl(string otp)
         {
 
-            string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl"); 
+            string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
             string LongUrl = ApplicationUrl + "?K=" + otp;
             return LongUrl;
 
         }
-#endregion
+        #endregion
 
     }
 }

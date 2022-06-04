@@ -9,6 +9,7 @@ using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.Implementations;
 using MySqlConnector;
 using System.Data.SqlClient;
+using Business.Shared.sms;
 
 namespace Servicenear.StaffAPI
 {
@@ -40,7 +41,7 @@ namespace Servicenear.StaffAPI
             //Inject services here
 
             services.AddScoped<IStaffB, StaffB>();
-
+            services.AddScoped<INotificationService, SmsService>();
 
             //services.AddSwaggerGen(c =>
             //{

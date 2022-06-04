@@ -10,6 +10,7 @@ using Servicenear.BussinessCore.Implementations;
 using Servicenear.UtilitesApi.App_Start;
 using MySqlConnector;
 using System.Data.SqlClient;
+using Business.Shared.sms;
 
 namespace Servicenear.UtilitesApi
 {
@@ -49,6 +50,7 @@ namespace Servicenear.UtilitesApi
             services.AddScoped<IAccountsB, AccountsB>();
             services.AddScoped<ISuperAdminB, SuperAdminB>();
             services.AddScoped<ISMSCampaignB, SMSCampaignB>();
+            services.AddScoped<INotificationService, SmsService>();
             services.AddScoped<IReportB, ReportsB>();
 
 

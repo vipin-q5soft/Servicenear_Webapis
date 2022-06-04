@@ -1,4 +1,5 @@
 ﻿
+using Business.Shared.sms;
 using Framework.SharedCore.Serialization;
 using Microsoft.Extensions.Configuration;
 using RabbitMQ.Client;
@@ -6,7 +7,6 @@ using RabbitMQ.Client.Events;
 using Servicenear.DataCore.IRepository;
 using Servicenear.DataCore.Repository;
 using Servicenear.ModelCore.Models;
-using Servicenear.CampaignApi.DomainModels;
 using System;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -23,6 +23,7 @@ namespace Servicenear.CampaignApi.App_Start
         public const string SMSCampaign_Queue = "SMSCampaign";
 
         private static IConfiguration configuration;
+        private static INotificationService smsService;
         public MessageQueueConfig(IConfiguration _config)
         {
             configuration = _config;
@@ -83,7 +84,7 @@ namespace Servicenear.CampaignApi.App_Start
 
             insertWorkOrderConsumer.Received += InsertWorkOrderConsumer_Received;
             updateWorkOrderConsumer.Received += WorkOrderUpdated_Received;
-            CampaignWorkOrderConsumer.Received += SMSCampaign_Received;
+            
 
             Channel.BasicConsume(queue: WorkOrderCreated_Queue,
                                 autoAck: false,
@@ -162,24 +163,7 @@ namespace Servicenear.CampaignApi.App_Start
             }
         }
 
-        private async static void SMSCampaign_Received(object sender, BasicDeliverEventArgs e)
-        {
-            var routingKey = e.RoutingKey;
-
-            try
-            {
-                var updated = MemorySerializer.Deserialize<CampaignModel>(e.Body.ToArray());
-                await ProcessMessageCampaign(updated);
-
-                Channel.BasicAck(e.DeliveryTag, false);
-            }
-            catch (Exception exception)
-            {
-                Debug.WriteLine(exception);
-                if (!e.Redelivered)
-                    Channel.BasicNack(e.DeliveryTag, false, true);
-            }
-        }
+      
         #endregion
 
         #region Process Order
@@ -255,14 +239,8 @@ namespace Servicenear.CampaignApi.App_Start
 
                 //  bool isUae = false;
                 bool isSmsSent = false;
-                var sms = new Sms(configuration);
-                //if (isUae)
-                //{
-                //    isSmsSent = sms.SendSmsUAE(order.Mobile, CustomMessage, "Accepted");
-                //}
-                //else
-                //{
-                isSmsSent = sms.SendSms(order.Mobile, CustomMessage, "Accepted");
+                string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
+                isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, AcceptedTemplate, 1);
                 //}
 
 
@@ -288,7 +266,8 @@ namespace Servicenear.CampaignApi.App_Start
 
                 //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "Short Url-" + longUrl);
                 string CustomMessage = "";
-                string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus); 
+                string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus);
+                string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus+ "Template");
                 //if (order.BranchType == "Computer")
                 //{
                 //    CustomMessage = string.Format(StatusMessages["Type2" + order.WorkStatus],
@@ -312,10 +291,7 @@ namespace Servicenear.CampaignApi.App_Start
                     Message = CustomMessage,
                     JobNumber = order.JobNumber,
                 });
-
-
-                var sms = new Sms(configuration);
-                var isSmsSent = sms.SendSms(order.Mobile, CustomMessage, order.WorkStatus);
+                var isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, TemplateId,1);
                 //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "send SMS Result" + isSmsSent);
 
                 await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
@@ -323,19 +299,7 @@ namespace Servicenear.CampaignApi.App_Start
             }
         }
 
-        private static async Task ProcessMessageCampaign(CampaignModel camp)
-        {
-
-            var sms = new Sms(configuration);
-            SMSResponse response = sms.SendCampaignSms(camp.PhoneNumbers, camp.MessageDetails);
-            //if(response.data.status!="")
-
-            await campaignRepo.UpdateCampaignID(response.data, camp.CustomerIDs);
-            int sentCount = camp.CustomerIDs.Split(',').Length;
-            await campaignRepo.UpdateCampaignSendCount(camp.CampaignID, sentCount);
-
-            //}
-        }
+       
 
 
         #endregion

@@ -65,6 +65,8 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<InvoicePaymentModel>> GetInvoicePayments(int BranchId);
         Task<string> UpdatePaymentStatus(InvoicePaymentParam parm);
         Task<string> DeleteInvoicePayment(StaffDeleteModel parm);
+        Task<PaymentDetailsModel> GetPaymentDetailsByBranch(BranchModel parm);
+        Task<IEnumerable<PaymentDetailsModel>> GetPaymentDetailsForAllBranch();
         #endregion
         #region Usermanagement 
         Task<string> InsertUserWiseJobCost(JobCostParams parms);

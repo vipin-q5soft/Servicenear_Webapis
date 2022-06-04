@@ -12,16 +12,13 @@ namespace Business.Shared.sms
 {
     public class SmsService : INotificationService
     {
-        readonly string _apiUrl;
-        // readonly string _XApiKey;
-        readonly string _number;
-        public SmsService(string api, string mobileNumber)
-        {
-            if (String.IsNullOrEmpty(api))
-                throw new ArgumentNullException("The api url is null or empty");
+       
+        private static string SMSAPI = "http://thesmsbuddy.com/api/v1/sms/send?key=GCq7MY4b6XLd1E9EOpA1xFrEjm2JaPES&type=1&to=#mobile&sender=QFSOFT&message=#message&flash=0&template_id=#templateId";
+        private static string PromotionalSMSAPI = "http://thesmsbuddy.com/api/v1/sms/send?key=GCq7MY4b6XLd1E9EOpA1xFrEjm2JaPES&type=2&to=#mobile&sender=623355&message=#message&flash=0&template_id=#templateId";
 
-            _apiUrl = api;
-            _number = mobileNumber;
+        public SmsService()
+        {
+           
         }
         //public SmsService(string api, string mobileNumber, string XApiKey)
         //{
@@ -31,87 +28,14 @@ namespace Business.Shared.sms
         //    _apiUrl = api;
         //    _number = mobileNumber;
         //}
-        public bool SendSms(string mobileNumber, string message, string XApiKey)
+
+        #region SMS Sending Utilities 
+
+        public bool SendSms(string actualApiUrl,string mobileNumber)
         {
             if (string.IsNullOrEmpty(mobileNumber))
                 throw new ArgumentNullException();
-            //  WebRequest request = WebRequest.Create(_apiUrl);
-
-
-
-            var webRequest = WebRequest.Create(_apiUrl);
-            if (webRequest != null)
-            {
-                webRequest.Method = "GET";
-                webRequest.Timeout = 12000;
-                webRequest.ContentType = "application/json";
-                //string XApiKey = System.Configuration.ConfigurationManager.AppSettings["XApiKey"].ToString();
-                webRequest.Headers.Add("X-Api-Key", XApiKey);
-                webRequest.UseDefaultCredentials = true;
-                webRequest.PreAuthenticate = true;
-                webRequest.Credentials = CredentialCache.DefaultCredentials;
-                //  System.Net.WebResponse response = webRequest.GetResponse();
-                using (System.IO.Stream s = webRequest.GetResponse().GetResponseStream())
-                {
-                    using (System.IO.StreamReader sr = new System.IO.StreamReader(s))
-                    {
-                        var jsonResponse = sr.ReadToEnd();
-                        //File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "Json Response" + jsonResponse);
-                        return true;
-                        // Console.WriteLine(String.Format("Response: {0}", jsonResponse));
-                    }
-                }
-            }
-            // HttpWebResponse response = (HttpWebResponse)request.GetResponse();
-            //if (response.StatusCode == HttpStatusCode.OK)
-            //{
-            //    response.Close();
-            //}
-            return false;
-        }
-
-        public string SendSms(string XApiKey)
-        {
-            //if (string.IsNullOrEmpty(mobileNumber))
-            //    throw new ArgumentNullException();
-            //  WebRequest request = WebRequest.Create(_apiUrl);
-
-
-
-            var webRequest = WebRequest.Create(_apiUrl);
-            if (webRequest != null)
-            {
-                webRequest.Method = "GET";
-                webRequest.Timeout = 12000;
-                webRequest.ContentType = "application/json";
-                //string XApiKey = System.Configuration.ConfigurationManager.AppSettings["XApiKey"].ToString();
-                webRequest.Headers.Add("X-Api-Key", XApiKey);
-                webRequest.UseDefaultCredentials = true;
-                webRequest.PreAuthenticate = true;
-                webRequest.Credentials = CredentialCache.DefaultCredentials;
-                //  System.Net.WebResponse response = webRequest.GetResponse();
-                using (System.IO.Stream s = webRequest.GetResponse().GetResponseStream())
-                {
-                    using (System.IO.StreamReader sr = new System.IO.StreamReader(s))
-                    {
-                        var jsonResponse = sr.ReadToEnd();
-                        return jsonResponse;
-                        // Console.WriteLine(String.Format("Response: {0}", jsonResponse));
-                    }
-                }
-            }
-            // HttpWebResponse response = (HttpWebResponse)request.GetResponse();
-            //if (response.StatusCode == HttpStatusCode.OK)
-            //{
-            //    response.Close();
-            //}
-            return null;
-        }
-        public bool SendSms(string mobileNumber, string message)
-        {
-            if (string.IsNullOrEmpty(mobileNumber))
-                throw new ArgumentNullException();
-            WebRequest request = WebRequest.Create(_apiUrl);
+            WebRequest request = WebRequest.Create(actualApiUrl);
             HttpWebResponse response = (HttpWebResponse)request.GetResponse();
 
             if (response.StatusCode == HttpStatusCode.OK)
@@ -122,17 +46,85 @@ namespace Business.Shared.sms
             return false;
 
         }
-        public bool Notify(string message, string XAPIKey)
+     
+        public bool Notify(string actualApiUrl, string contactNo)
         {
-            return SendSms(_number, message, XAPIKey);
+            return SendSms(actualApiUrl,contactNo);
         }
-        public bool Notify(string message)
+      
+
+
+        
+        public bool NotifySMS(string ContactNo, string Message, string TemplateId,int Type)
         {
-            return SendSms(_number, message);
+            if (ContactNo.Length >= 10 && !ContactNo.StartsWith("100"))
+            {
+                //string templateId = configuration.GetSection("AppSettings").GetValue<string>(StatusType + "Template");
+                //string SMSAPI = configuration.GetSection("AppSettings").GetValue<string>("SMSAPI");
+                //string APIKEY = configuration.GetSection("AppSettings").GetValue<string>("APIKEY");
+
+                string actualApiUrl;
+                if(Type==1)
+                    actualApiUrl= ConstructSmsUrl(SMSAPI,ContactNo, Message, TemplateId);
+                else
+                    actualApiUrl = ConstructSmsUrl(PromotionalSMSAPI, ContactNo, Message, TemplateId);
+
+                if (Notify(actualApiUrl, ContactNo))
+                    return true;
+                else
+                    return false;
+            }
+            else
+                return false;
         }
-        public string NotifyCampaign(string XAPIKey)
+
+        private string GetLongUrl(string otp,string ApplicationUrl)
         {
-            return SendSms(XAPIKey);
+            string LongUrl = ApplicationUrl + "?K=" + otp;
+            return LongUrl;
         }
+        public string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, string BranchName,string OTPMessage,string TemplateId)
+        {
+            string OTP;
+            if (PhoneNumber.Substring(0, 3) == "100" || PhoneNumber.Substring(PhoneNumber.Length - 3, 3) == "107")
+            {
+                OTP = "100001";
+            }
+            else
+            {
+                OTP = GenerateRandomNo().ToString();
+            }
+            string OTPSMS = string.Format(OTPMessage, BranchName, OTP);
+           
+            if (SendSMS)
+                NotifySMS(PhoneNumber, OTPSMS, TemplateId,1);
+            return OTP;
+
+        }
+        public string ConstructSmsUrl(string _apiUrl,string mobileNumber, string message, string templateId)
+        {
+            _apiUrl = _apiUrl.Replace("*", "&");
+            _apiUrl = _apiUrl.Replace("#mobile", mobileNumber);
+            _apiUrl = _apiUrl.Replace("#templateId", templateId);
+            _apiUrl = _apiUrl.Replace("#message", message);
+            return _apiUrl;
+
+        }
+        #endregion
+
+        #region OTP Generation Tools
+
+        //Generate RandomNo
+        public int GenerateRandomNo()
+        {
+            int _min = 1000;
+            int _max = 9999;
+            Random _rdm = new Random();
+            return _rdm.Next(_min, _max);
+        }
+
+       
+
+        #endregion
     }
 }

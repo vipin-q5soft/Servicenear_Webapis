@@ -1516,6 +1516,30 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
                 return result;
             }
         }
+        
+        public async Task<PaymentDetailsModel> GetPaymentDetailsByBranch(BranchModel parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", parm.BranchID, DbType.Int32, ParameterDirection.Input, -1);
+
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.QueryFirstAsync<PaymentDetailsModel>("GetPaymentDetailsByBranch", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+        public async Task<IEnumerable<PaymentDetailsModel>> GetPaymentDetailsForAllBranch()
+        {
+           
+
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.QueryAsync<PaymentDetailsModel>("GetPaymentDetailsByBranch", null, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
         #endregion
         #region Usermanagement
         public async Task<string> InsertUserWiseJobCost(UserJobCostParams parm)

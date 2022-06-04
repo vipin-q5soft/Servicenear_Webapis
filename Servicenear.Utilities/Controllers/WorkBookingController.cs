@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Business.Shared.sms;
 using Framework.Shared;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
@@ -33,15 +34,17 @@ namespace Servicenear.UtilitesApi.Controllers
 
         #region Ctor
         readonly IBookingB _bookingB;
+        readonly INotificationService _smsService;
         readonly IWorkOrderB _WorkOrderB;
         readonly IConfiguration configuration;
 
 
 
-        public WorkBookingController(IBookingB bookingB, IWorkOrderB workOrderB ,IConfiguration config) : base(config)
+        public WorkBookingController(IBookingB bookingB, IWorkOrderB workOrderB ,INotificationService smsService,IConfiguration config) : base(config)
         {
             configuration = config;
             _bookingB = bookingB;
+            _smsService = smsService;
             _WorkOrderB = workOrderB;
         }
         #endregion
@@ -77,11 +80,12 @@ namespace Servicenear.UtilitesApi.Controllers
                         Modelname = Parms.PhoneModel;
                     }
                     string PickUpMessage = configuration.GetSection("AppSettings").GetValue<string>("PickUpMessage");
+                    string PickUpMessageTemplate = configuration.GetSection("AppSettings").GetValue<string>("PickUpMessageTemplate");
                     CustomMessage = string.Format(PickUpMessage,
                                            Parms.BranchName, Modelname,
                                            CustomerCare.ContactNo);
 
-                    NotifySMS(Parms.PhoneNumber, CustomMessage, "PickUpMessage");
+                    _smsService.NotifySMS(Parms.PhoneNumber, CustomMessage, PickUpMessageTemplate, 1);
                     #endregion
                 }
                 catch (Exception)

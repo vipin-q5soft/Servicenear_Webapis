@@ -421,6 +421,15 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.DeleteInvoicePayment(parm);
         }
+
+        public Task<PaymentDetailsModel> GetPaymentDetailsByBranch(BranchModel parm)
+        {
+            return _workOrderRepo.GetPaymentDetailsByBranch(parm);
+        }
+        public Task<IEnumerable<PaymentDetailsModel>> GetPaymentDetailsForAllBranch()
+        {
+            return _workOrderRepo.GetPaymentDetailsForAllBranch();
+        }
         #endregion
 
         #region Usermanagement

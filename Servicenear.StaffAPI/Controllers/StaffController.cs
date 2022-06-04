@@ -15,6 +15,7 @@ using Microsoft.Extensions.Configuration;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Hosting;
+using Business.Shared.sms;
 
 namespace Servicenear.StaffAPI.Controllers
 {
@@ -23,17 +24,18 @@ namespace Servicenear.StaffAPI.Controllers
     public class StaffController : DomainBaseController
     {
         readonly IStaffB _staffBusiness;
-
+        readonly INotificationService _smsService;
 
 
 
         readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
-        public StaffController(IStaffB staff, IMemoryCache memoryCacher, IConfiguration config) : base(config)
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher,INotificationService smsService, IConfiguration config) : base(config)
         {
             _staffBusiness = staff;
             configuration = config;
+            _smsService = smsService;
             this.MemoryCacher = memoryCacher;
         }
 
@@ -1204,11 +1206,14 @@ namespace Servicenear.StaffAPI.Controllers
             {
                 if (PhoneNumber == "") return BadRequest();
                 ResponseObj responseobj = new ResponseObj();
+
                 int result = await _staffBusiness.UserExistsCheck(PhoneNumber);
                 if (result <= 0)
                 {
+                    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+                    string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
                     responseobj.Result = GeneralDTO.SuccessMessage;
-                    string OTP = GenerateANDSendOTP(PhoneNumber, true, false, "Servicenear");
+                    string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, true, "Servicenear", OTPMessage, OTPTemplate);
                     SaveOTP(PhoneNumber, OTP);
                     responseobj.ResponseData = "OTP Sent";
                 }
@@ -1258,7 +1263,9 @@ namespace Servicenear.StaffAPI.Controllers
                 if (PhoneNumber == "") return BadRequest();
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
-                string OTP = GenerateANDSendOTP(PhoneNumber, false, false, "Servicenear");
+                string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+                string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
+                string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, false, "Servicenear",OTPMessage,OTPTemplate);
                 responseobj.ResponseData = OTP;
                 SaveOTP(PhoneNumber, OTP);
                 return Ok(responseobj);
@@ -1296,7 +1303,9 @@ namespace Servicenear.StaffAPI.Controllers
         {
             try
             {
-                string OTP = GenerateANDSendOTP(parm.PhoneNumber, true, true, parm.BranchName);
+                string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+                string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
+                string OTP = _smsService.GenerateANDSendOTP(parm.PhoneNumber, true, parm.BranchName,OTPMessage,OTPTemplate);
                 SaveOTP(parm.PhoneNumber, OTP);
                 ResponseObj returnObj = new ResponseObj();
                 returnObj.ResponseData = GeneralDTO.SuccessMessage;

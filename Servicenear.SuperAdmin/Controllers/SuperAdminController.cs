@@ -739,5 +739,112 @@ namespace Servicenear.SuperadminAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+       
+        [HttpPost]
+        public async Task<ActionResult> GetPaymentDetailsByBranch(BranchModel param)
+        {
+
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (param.SecurityKey == Q5Pin)
+                {
+
+                   
+                    var result = await _workOrderB.GetPaymentDetailsByBranch(param);
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+
+                
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> GetPaymentDetailsForAllBranch(SecurityKeyParam param)
+        {
+
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (param.SecurityKey == Q5Pin)
+                {
+
+
+                    var result = await _workOrderB.GetPaymentDetailsForAllBranch();
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+
+
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
     }
 }

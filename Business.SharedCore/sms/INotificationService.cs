@@ -16,8 +16,10 @@ namespace Business.Shared.sms
         /// </summary>
         /// <param name="message">The message to be notified</param>
         /// <returns>return true if it success</returns>
-        bool Notify(string message);
-        bool Notify(string message,string XAPIKey);
-        string NotifyCampaign(string XAPIKey);
+        bool NotifySMS(string ContactNo, string Message, string TemplateId, int Type);
+        string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, string BranchName, string OTPMessage, string TemplateId);
+        int GenerateRandomNo();
+        //bool Notify(string message,string XAPIKey);
+        //string NotifyCampaign(string XAPIKey);
     }
 }

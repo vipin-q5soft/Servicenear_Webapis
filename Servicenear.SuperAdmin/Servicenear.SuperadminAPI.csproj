@@ -16,6 +16,14 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Compile Remove="DomainModels\**" />
+	  <Content Remove="DomainModels\**" />
+	  <EmbeddedResource Remove="DomainModels\**" />
+	  <None Remove="DomainModels\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Remove="App_Start\MessageQueueConfig.cs" />
 	  <Compile Remove="Controllers\InventoryController.cs" />
 	  <Compile Remove="Controllers\ProductsController.cs" />
 	  <Compile Remove="Controllers\PurchaseController.cs" />
@@ -39,6 +47,10 @@
 	  <ProjectReference Include="..\Framework.SharedCore\Framework.SharedCore.csproj" />
 	  <ProjectReference Include="..\Servicenear.BussinessCore\Servicenear.BussinessCore.csproj" />
 	  <ProjectReference Include="..\Servicenear.ModelCore\Servicenear.ModelCore.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="App_Start\" />
 	</ItemGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
