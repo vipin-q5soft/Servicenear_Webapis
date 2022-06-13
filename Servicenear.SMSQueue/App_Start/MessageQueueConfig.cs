@@ -347,6 +347,7 @@ namespace Servicenear.SMSQueue.App_Start
             CustomMessage = string.Format(SMSMessage,
                                           parms.CustomerName, parms.BranchName,
                                           parms.ReviewApi, parms.Address,parms.ContactNo);
+
             var savedSmsKey = await smsRepo.InsertSms(new SmsModel
             {
                 BranchId = parms.BranchId,

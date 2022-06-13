@@ -328,7 +328,7 @@ namespace Servicenear.DataCore.Repository
             {
 
                 string query = @"SELECT dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.IsTransfered,dbo.WorkOrderTable.BranchID,(Select Top 1 ISSMS from branchmaster where id=dbo.WorkOrderTable.BranchID) as ISSMS,dbo.WorkOrderTable.AmountOnReopen,dbo.WorkOrderTable.WarrantyData,dbo.WorkOrderTable.DeviceImage, dbo.WorkOrderTable.AdvanceServiceCost,
-                         dbo.WorkOrderTable.MinServiceCost, dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost, dbo.WorkOrderTable.PartsCost,
+                         (select top 1 Passcode from LedgerLogin where BillID=dbo.WorkOrderTable.ID) as PassCode,dbo.WorkOrderTable.MinServiceCost, dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost, dbo.WorkOrderTable.PartsCost,
                          dbo.WorkOrderTable.Accessories, dbo.WorkOrderTable.ShopName,(select top 1 ContactNo from branchmaster where id=dbo.WorkOrderTable.BranchID and dbo.WorkOrderTable.BranchID!=dbo.WorkOrderTable.ForCompany) as ShopContact,dbo.WorkOrderTable.ContactPerson, 
                          dbo.WorkOrderTable.ContactAddress, dbo.WorkOrderTable.IMEI,
                          ISNULL(dbo.WorkOrderTable.DeliveredDate,dbo.WorkOrderTable.DeliveryDate) as DeliveryDate, dbo.WorkOrderTable.ContactNo, 

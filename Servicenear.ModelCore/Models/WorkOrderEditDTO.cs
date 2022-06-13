@@ -58,6 +58,7 @@ namespace Servicenear.ModelCore.Models
         public bool ISSMS { get; set; }
         public bool IsTransfered { get; set; }
         public string PaymentStatus { get; set; }
+        public string Passcode { get; set; }
         // public List<WorkOrderStatusModel> StatusDetails { get; set; }
     }
 }

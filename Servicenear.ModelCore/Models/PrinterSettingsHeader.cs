@@ -14,5 +14,7 @@ namespace Servicenear.ModelCore.Models
         public string Address2 { get; set; }
         public string Contact { get; set; }
         public string Extras { get; set; }
+        public string JobNumberColor { get; set; }
+        public string ContactColor { get; set; }
     }
 }

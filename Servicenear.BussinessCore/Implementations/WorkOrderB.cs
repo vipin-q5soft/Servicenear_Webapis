@@ -79,7 +79,7 @@ namespace Servicenear.BussinessCore.Implementations
             if (workOrder != null && workOrder.Any() && !string.IsNullOrEmpty(cost))
                 workOrder.ToList()[0].ServiceCost = cost;
 
-            return workOrder;
+            return workOrder.OrderByDescending(e=>e.TrackDate);
         }
 
         public Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms)

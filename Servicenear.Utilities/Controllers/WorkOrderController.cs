@@ -426,20 +426,20 @@ namespace Servicenear.UtilitesApi.Controllers
                                         {
 
                                             Address = branchValidationModel.BranchAddress,
-                                        BranchId = Convert.ToInt32(Parms.BranchID),
-                                        BranchName = branchValidationModel.BranchName,
-                                        ContactNo = branchValidationModel.ContactNo,
-                                        CustomerMobile = result.ContactNo,
-                                        CustomerName = result.ContactPerson,
-                                        JobNumber = result.JobNo,
-                                        ReviewApi = branchValidationModel.GReviewApi,
+                                            BranchId = Convert.ToInt32(Parms.BranchID),
+                                            BranchName = branchValidationModel.BranchName,
+                                            ContactNo = branchValidationModel.ContactNo,
+                                            CustomerMobile = result.ContactNo,
+                                            CustomerName = result.ContactPerson,
+                                            JobNumber = result.JobNo,
+                                            ReviewApi = branchValidationModel.GReviewApi,
 
 
-                                    };
+                                        };
 
-                                        
+
                                         MessageQueueConfig.Publish(MessageQueueConfig.GReviewMessage_Queue, reviewParm);
-                                        
+
 
                                     }
                                     #endregion
@@ -450,7 +450,7 @@ namespace Servicenear.UtilitesApi.Controllers
                                     string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
                                     string longUrl = UtilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
                                     string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>(Parms.WorkStatus);
-                                    string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(Parms.WorkStatus+ "Template");
+                                    string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(Parms.WorkStatus + "Template");
                                     string CustomMessage = "";
                                     BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(result.JobBranchID));
                                     CustomMessage = string.Format(SMSMessage,
@@ -458,11 +458,11 @@ namespace Servicenear.UtilitesApi.Controllers
                                                       CustomerCare.ContactNo, longUrl);
                                     if (CustomerCare.IsSMS)
                                     {
-                                        _smsService.NotifySMS(result.ContactNo, CustomMessage, TemplateId,1);
+                                        _smsService.NotifySMS(result.ContactNo, CustomMessage, TemplateId, 1);
                                         string remoteConfigDataString = await getRemoteConfigData();
                                         var RemoteConfigData = JObject.Parse(remoteConfigDataString);
                                         string GReviewEnabled = Convert.ToString(RemoteConfigData["GReviewEnabled"]);
-                                        string r = GReviewEnabled.Replace(System.Environment.NewLine, string.Empty).Replace("[", "").Replace(" ","").Replace("]","");
+                                        string r = GReviewEnabled.Replace(System.Environment.NewLine, string.Empty).Replace("[", "").Replace(" ", "").Replace("]", "");
                                         string[] enabledBranches = r.Split(",");
                                         if (enabledBranches.Contains(Parms.BranchID))
                                         {
@@ -1582,7 +1582,7 @@ namespace Servicenear.UtilitesApi.Controllers
                         BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(Parms.BranchID));
                         string CustomMessage = "";
                         string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("Delivered");
-                        string DeliveredTemplate= configuration.GetSection("AppSettings").GetValue<string>("DeliveredTemplate");
+                        string DeliveredTemplate = configuration.GetSection("AppSettings").GetValue<string>("DeliveredTemplate");
                         //if (Parms.BranchType == "Computer")
                         //{
                         //    CustomMessage = string.Format(StatusMessages["Type2Delivered"],
@@ -2430,7 +2430,7 @@ namespace Servicenear.UtilitesApi.Controllers
                         SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(SMSSettings);
                         string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
                         if (IsSMS && smsSettings.Created)
-                           _smsService.NotifySMS(Parms.ContactNo, CustomMessage, AcceptedTemplate, 1);
+                            _smsService.NotifySMS(Parms.ContactNo, CustomMessage, AcceptedTemplate, 1);
                         #endregion
                     }
                     catch (Exception)
