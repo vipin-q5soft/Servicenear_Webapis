@@ -2,6 +2,7 @@
 using Business.Shared.sms;
 using Framework.SharedCore.Serialization;
 using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using Servicenear.DataCore.IRepository;
@@ -9,9 +10,10 @@ using Servicenear.DataCore.Repository;
 using Servicenear.ModelCore.Models;
 
 using System;
-
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Net;
 using System.Threading.Tasks;
 
 namespace Servicenear.SMSQueue.App_Start
@@ -47,8 +49,8 @@ namespace Servicenear.SMSQueue.App_Start
         }
 
 
-        const string Development = "amqps://vckfduwd:nHUZpnrfRvO6cuhFDVihYTFfwtKreKeX@lionfish.rmq.cloudamqp.com/vckfduwd";
-        const string Production = "amqps://cilokyev:xTNbHGyLL0XNdTpyqJnCMItaR99JBUUG@lionfish.rmq.cloudamqp.com/cilokyev";
+        const string Development = "amqps://qmukqdju:sLESdq8nugnJ-2eKOVxGOnYXnjffdi24@puffin.rmq2.cloudamqp.com/qmukqdju";
+        const string Production = "amqps://vybiykvh:nXN6nQxK7d8dI7ND1Tzp8Yo8vM7L79cM@puffin.rmq2.cloudamqp.com/vybiykvh";
 
 
         public void RegisterAndSubscribe()
@@ -66,29 +68,31 @@ namespace Servicenear.SMSQueue.App_Start
             Channel = Connection.CreateModel();
 
             Channel.BasicQos(0, 1000, false);
-
+            Dictionary<string, object> args = new Dictionary<string, object>()
+            {{ "x-queue-type", "quorum" }};
             Channel.QueueDeclare(queue: WorkOrderCreated_Queue,
                    durable: true,
                    exclusive: false,
                    autoDelete: false,
-                   arguments: null);
+                   
+                   arguments: args);
 
             Channel.QueueDeclare(queue: WorkOrderUpdated_Queue,
                     durable: true,
                     exclusive: false,
                     autoDelete: false,
-                    arguments: null);
+                    arguments: args);
 
             Channel.QueueDeclare(queue: GReviewMessage_Queue,
                    durable: true,
                    exclusive: false,
                    autoDelete: false,
-                   arguments: null);
-            Channel.QueueDeclare(queue: SMSCampaign_Queue,
-               durable: true,
-               exclusive: false,
-               autoDelete: false,
-               arguments: null);
+                   arguments: args);
+            //Channel.QueueDeclare(queue: SMSCampaign_Queue,
+            //   durable: true,
+            //   exclusive: false,
+            //   autoDelete: false,
+            //   arguments: null);
 
             var insertWorkOrderConsumer = new EventingBasicConsumer(Channel);
             var updateWorkOrderConsumer = new EventingBasicConsumer(Channel);
@@ -151,11 +155,24 @@ namespace Servicenear.SMSQueue.App_Start
 
                 Channel.BasicAck(e.DeliveryTag, false);
             }
+            //catch (System.Net.WebException webException)
+            //{
+            //    if (webException.Status == WebExceptionStatus.ProtocolError)
+            //    {
+            //        var statusCode = ((HttpWebResponse)webException.Response).StatusCode;
+            //        if(statusCode == HttpStatusCode.NotAcceptable)
+            //        {
+            //            Channel.BasicNack(e.DeliveryTag, false,false);
+            //        }
+            //    }
+            //}
             catch (Exception exception)
             {
                 Debug.WriteLine(exception);
                 if (!e.Redelivered)
                     Channel.BasicNack(e.DeliveryTag, false, true);
+                else
+                    Channel.BasicNack(e.DeliveryTag, false, false);
             }
         }
 
@@ -178,6 +195,8 @@ namespace Servicenear.SMSQueue.App_Start
                 Debug.WriteLine(exception);
                 if (!e.Redelivered)
                     Channel.BasicNack(e.DeliveryTag, false, true);
+                else
+                    Channel.BasicNack(e.DeliveryTag, false, false);
             }
         }
 
@@ -201,6 +220,8 @@ namespace Servicenear.SMSQueue.App_Start
                 Debug.WriteLine(exception);
                 if (!e.Redelivered)
                     Channel.BasicNack(e.DeliveryTag, false, true);
+                else
+                    Channel.BasicNack(e.DeliveryTag, false, false);
             }
         }
 
@@ -266,6 +287,7 @@ namespace Servicenear.SMSQueue.App_Start
                     Mobile = order.Mobile,
                     Message = CustomMessage,
                     JobNumber = order.JobNumber,
+                    MessageType = "Create Order"
                 });
 
                 //  bool isUae = false;
@@ -326,6 +348,7 @@ namespace Servicenear.SMSQueue.App_Start
                     Mobile = order.Mobile,
                     Message = CustomMessage,
                     JobNumber = order.JobNumber,
+                    MessageType="Update Order"
                 });
 
 
@@ -343,10 +366,10 @@ namespace Servicenear.SMSQueue.App_Start
             string CustomMessage = "";
             string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessage");
             string GReviewMessageTemplate = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessageTemplate");
-
+            GReviewParam ReviewParam = JsonConvert.DeserializeObject<GReviewParam>(parms.ReviewConfig);
             CustomMessage = string.Format(SMSMessage,
-                                          parms.CustomerName, parms.BranchName,
-                                          parms.ReviewApi, parms.Address,parms.ContactNo);
+                                          parms.CustomerName, ReviewParam.BranchName,
+                                          ReviewParam.GReviewApi, ReviewParam.BranchAddress, ReviewParam.BranchContact);
 
             var savedSmsKey = await smsRepo.InsertSms(new SmsModel
             {
@@ -357,6 +380,7 @@ namespace Servicenear.SMSQueue.App_Start
                 Mobile = parms.CustomerMobile,
                 Message = CustomMessage,
                 JobNumber = parms.JobNumber,
+                MessageType = "Google Review"
             });
 
 

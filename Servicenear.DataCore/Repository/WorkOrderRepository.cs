@@ -1448,6 +1448,26 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
+        public async Task<string> GetShopOutStandingAmountForUpdatingDifferenceAmount(int BranchID)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchID", BranchID, DbType.Int32, ParameterDirection.Input, -1);
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("GetShopOutStandingAmountForUpdatingDifferenceAmount", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+        public async Task<IEnumerable<ShopOutstandingCheckModel>> GetShopOutStandingAmountForCheck(int BranchID)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchID", BranchID, DbType.Int32, ParameterDirection.Input, -1);
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.QueryAsync<ShopOutstandingCheckModel>("GetShopOutStandingAmountForCheck", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
 
         public async Task<BranchDTO> GetBranchIDByUsername(string userName)
         {

@@ -846,5 +846,108 @@ namespace Servicenear.SuperadminAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
+        [HttpGet]
+
+        public async Task<ActionResult> UpdateAccountingDiff(string securityKey,int branchId)
+        {
+
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (securityKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.GetShopOutStandingAmountForUpdatingDifferenceAmount(branchId);
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpGet]
+
+        public async Task<ActionResult> GetShopOutStandingAmountForCheck(string securityKey, int branchId)
+        {
+
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                ResponseObj responseobj = new ResponseObj();
+                if (securityKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.GetShopOutStandingAmountForCheck(branchId);
+                    responseobj.ResponseData = result;
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+
+                }
+                else
+                {
+                    responseobj.ResponseData = "Unauthorized";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
     }
 }

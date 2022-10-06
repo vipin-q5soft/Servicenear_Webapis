@@ -45,7 +45,8 @@ namespace Servicenear.DataCore.Repository
                                     ,[Sent] 
                                     ,[CreatedOn]
                                     ,[IsActive]
-                                    ,[JobNumber])
+                                    ,[JobNumber]
+                                    ,[MessageType])
                                  VALUES
                                      (@BranchId,
                                       @Mobile,    
@@ -53,7 +54,8 @@ namespace Servicenear.DataCore.Repository
                                       @Sent,
                                       @CreatedOn, 
                                       @IsActive,
-                                      @JobNumber);
+                                      @JobNumber,
+                                      @MessageType);
                             SELECT CAST(SCOPE_IDENTITY() as int)";
 
             using (var db = GetConnection())
@@ -66,7 +68,8 @@ namespace Servicenear.DataCore.Repository
                     sms.Sent,
                     sms.CreatedOn,
                     sms.IsActive,
-                    sms.JobNumber
+                    sms.JobNumber,
+                    sms.MessageType
                 });
 
                 return insertId;

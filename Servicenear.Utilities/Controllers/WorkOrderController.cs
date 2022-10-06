@@ -17,7 +17,7 @@ using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Servicenear.BussinessCore.Interfaces;
-
+using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 
 using Servicenear.UtilitesApi.App_Start;
@@ -32,14 +32,16 @@ namespace Servicenear.UtilitesApi.Controllers
     {
         readonly IWorkOrderB _workOrderB;
         readonly INotificationService _smsService;
+        readonly ISmsRepository smsRepo;
         readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
-        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config) : base(config)
+        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, ISmsRepository smsrepo, IConfiguration config) : base(config)
         {
             _workOrderB = workOrderB;
             _smsService = smsService;
             configuration = config;
+            smsRepo = smsrepo;
             this.MemoryCacher = memoryCacher;
         }
         #region Job Related Methods
@@ -414,12 +416,13 @@ namespace Servicenear.UtilitesApi.Controllers
                                     };
                                     updated.Validate();
                                     MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderUpdated_Queue, updated);
-                                    string remoteConfigDataString = await getRemoteConfigData();
-                                    var RemoteConfigData = JObject.Parse(remoteConfigDataString);
-                                    string GReviewEnabled = Convert.ToString(RemoteConfigData["GReviewEnabled"]);
-                                    string r = GReviewEnabled.Replace(System.Environment.NewLine, string.Empty).Replace("[", "").Replace(" ", "").Replace("]", "");
-                                    string[] enabledBranches = r.Split(",");
-                                    if (enabledBranches.Contains(Parms.BranchID))
+                                    //string remoteConfigDataString = await getRemoteConfigData();
+                                    //var RemoteConfigData = JObject.Parse(remoteConfigDataString);
+                                    //string GReviewEnabled = Convert.ToString(RemoteConfigData["GReviewEnabled"]);
+                                    //string r = GReviewEnabled.Replace(System.Environment.NewLine, string.Empty).Replace("[", "").Replace(" ", "").Replace("]", "");
+                                    //string[] enabledBranches = r.Split(",");
+                                    //if (enabledBranches.Contains(Parms.BranchID))
+                                    if (branchValidationModel.GReviewEnabled && Parms.WorkStatus == "Delivered")
                                     {
                                         string ReviewMessage = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessage");
                                         var reviewParm = new GReviewParams
@@ -432,11 +435,17 @@ namespace Servicenear.UtilitesApi.Controllers
                                             CustomerMobile = result.ContactNo,
                                             CustomerName = result.ContactPerson,
                                             JobNumber = result.JobNo,
-                                            ReviewApi = branchValidationModel.GReviewApi,
+                                            ReviewConfig = branchValidationModel.GReviewApi,
 
 
                                         };
 
+                                        string GReviewMessageTemplate = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessageTemplate");
+                                        GReviewParam ReviewParam = JsonConvert.DeserializeObject<GReviewParam>(branchValidationModel.GReviewApi);
+                                        string CustomMessage = string.Format(ReviewMessage,
+                                                                        result.ContactPerson, ReviewParam.BranchName,
+                                                                        ReviewParam.GReviewApi, ReviewParam.BranchAddress, ReviewParam.BranchContact);
+                                        responseobj.SpecialMessage = CustomMessage;
 
                                         MessageQueueConfig.Publish(MessageQueueConfig.GReviewMessage_Queue, reviewParm);
 
@@ -456,22 +465,25 @@ namespace Servicenear.UtilitesApi.Controllers
                                     CustomMessage = string.Format(SMSMessage,
                                                       result.BranchName, result.JobNo,
                                                       CustomerCare.ContactNo, longUrl);
+
                                     if (CustomerCare.IsSMS)
                                     {
                                         _smsService.NotifySMS(result.ContactNo, CustomMessage, TemplateId, 1);
                                         string remoteConfigDataString = await getRemoteConfigData();
-                                        var RemoteConfigData = JObject.Parse(remoteConfigDataString);
-                                        string GReviewEnabled = Convert.ToString(RemoteConfigData["GReviewEnabled"]);
-                                        string r = GReviewEnabled.Replace(System.Environment.NewLine, string.Empty).Replace("[", "").Replace(" ", "").Replace("]", "");
-                                        string[] enabledBranches = r.Split(",");
-                                        if (enabledBranches.Contains(Parms.BranchID))
+                                        //var RemoteConfigData = JObject.Parse(remoteConfigDataString);
+                                        //string GReviewEnabled = Convert.ToString(RemoteConfigData["GReviewEnabled"]);
+                                        //string r = GReviewEnabled.Replace(System.Environment.NewLine, string.Empty).Replace("[", "").Replace(" ", "").Replace("]", "");
+                                        //string[] enabledBranches = r.Split(",");
+                                        //if (enabledBranches.Contains(Parms.BranchID))
+                                        if (branchValidationModel.GReviewEnabled && Parms.WorkStatus == "Delivered")
                                         {
                                             string ReviewMessage = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessage");
                                             string GReviewMessageTemplate = configuration.GetSection("AppSettings").GetValue<string>("GReviewMessageTemplate");
-
+                                            GReviewParam ReviewParam = JsonConvert.DeserializeObject<GReviewParam>(branchValidationModel.GReviewApi);
                                             CustomMessage = string.Format(ReviewMessage,
-                                                                          result.ContactPerson, result.BranchName,
-                                                                          branchValidationModel.GReviewApi, branchValidationModel.BranchAddress, branchValidationModel.ContactNo);
+                                                                          result.ContactPerson, ReviewParam.BranchName,
+                                                                          ReviewParam.GReviewApi, ReviewParam.BranchAddress, ReviewParam.BranchContact);
+                                            responseobj.SpecialMessage = CustomMessage;
                                             _smsService.NotifySMS(result.ContactNo, CustomMessage, GReviewMessageTemplate, 2);
 
 
@@ -565,6 +577,7 @@ namespace Servicenear.UtilitesApi.Controllers
                     responseobj.Result = GeneralDTO.SuccessMessage;
                     responseobj.ResponseData = "Anonymous User";
                     return Ok(responseobj);
+                    //  return StatusCode(StatusCodes.Status401Unauthorized);
                 }
                 else
                     return StatusCode(StatusCodes.Status500InternalServerError, ex);
@@ -2179,6 +2192,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+        
         [HttpPost]
 
         public async Task<ActionResult> CopyBranchStatus(BranchStatusChangeParam parm)
@@ -2378,7 +2392,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
-
+       
         #endregion
 
         #region Methods

@@ -7,7 +7,7 @@ using Servicenear.DataCore.IRepository;
 using Servicenear.DataCore.Repository;
 using Servicenear.ModelCore.Models;
 using System;
-
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Threading.Tasks;
@@ -24,7 +24,7 @@ namespace Servicenear.UtilitesApi.App_Start
         public const string WorkOrderCreated_Queue = "WorkOrderCreated";
         public const string WorkOrderUpdated_Queue = "WorkOrderUpdated";
         public const string GReviewMessage_Queue = "GReviewMessage";
-        public const string SMSCampaign_Queue = "SMSCampaign";
+       // public const string SMSCampaign_Queue = "SMSCampaign";
 
         public MessageQueueConfig(IConfiguration config)
         {
@@ -34,8 +34,8 @@ namespace Servicenear.UtilitesApi.App_Start
 
         }
 
-        const string Development = "amqps://vckfduwd:nHUZpnrfRvO6cuhFDVihYTFfwtKreKeX@lionfish.rmq.cloudamqp.com/vckfduwd";
-        const string Production = "amqps://cilokyev:xTNbHGyLL0XNdTpyqJnCMItaR99JBUUG@lionfish.rmq.cloudamqp.com/cilokyev";
+        const string Development = "amqps://qmukqdju:sLESdq8nugnJ-2eKOVxGOnYXnjffdi24@puffin.rmq2.cloudamqp.com/qmukqdju";
+        const string Production = "amqps://vybiykvh:nXN6nQxK7d8dI7ND1Tzp8Yo8vM7L79cM@puffin.rmq2.cloudamqp.com/vybiykvh";
 
         public void Register()
         {
@@ -55,23 +55,24 @@ namespace Servicenear.UtilitesApi.App_Start
             Channel = Connection.CreateModel();
             //Channel.ExchangeDeclare(exchange: ExchangeName
             //    , type: ExchangeType.Direct, durable: true, autoDelete: false, arguments: null);
-
+            Dictionary<string, object> args = new Dictionary<string, object>()
+            {{ "x-queue-type", "quorum" }};
             Channel.QueueDeclare(queue: WorkOrderCreated_Queue,
                     durable: true,
                     exclusive: false,
                     autoDelete: false,
-                    arguments: null);
+                    arguments: args);
 
             Channel.QueueDeclare(queue: WorkOrderUpdated_Queue,
                     durable: true,
                     exclusive: false,
                     autoDelete: false,
-                    arguments: null);
+                    arguments: args);
             Channel.QueueDeclare(queue: GReviewMessage_Queue,
                    durable: true,
                    exclusive: false,
                    autoDelete: false,
-                   arguments: null);
+                   arguments: args);
 
         }
 

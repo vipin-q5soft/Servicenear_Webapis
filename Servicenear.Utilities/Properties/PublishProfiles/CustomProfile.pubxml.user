@@ -6,5 +6,6 @@ by editing this MSBuild file. In order to learn more about this please visit htt
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <_PublishTargetUrl>D:\Publish\Utilities</_PublishTargetUrl>
+    <History>True|2022-08-12T06:33:39.1339987Z;True|2022-08-12T11:48:38.6782150+05:30;True|2022-08-11T23:44:18.7431897+05:30;</History>
   </PropertyGroup>
 </Project>

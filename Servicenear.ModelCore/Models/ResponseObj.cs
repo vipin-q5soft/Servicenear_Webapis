@@ -18,5 +18,6 @@ namespace Servicenear.ModelCore.Models
         }
         public string Result { get; set; }
         public object ResponseData { get; set; }
+        public string SpecialMessage { get; set; }
     }
 }

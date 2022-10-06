@@ -5,6 +5,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
 -->
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <_PublishTargetUrl>D:\Publish\Utilities</_PublishTargetUrl>
+    <_PublishTargetUrl>D:\Publish\Staff</_PublishTargetUrl>
+    <History>True|2022-08-12T09:13:20.8904910Z;False|2022-08-12T14:41:12.9828418+05:30;</History>
   </PropertyGroup>
 </Project>

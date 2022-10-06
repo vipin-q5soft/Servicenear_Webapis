@@ -29,7 +29,7 @@ namespace Servicenear.UtilitesApi.Controllers
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
         readonly IStaffB _staffBusiness;
-        public UserController(IPasswordB password, IMemoryCache memoryCacher, IConfiguration config,INotificationService smsService, IStaffB staffBusiness) : base(config)
+        public UserController(IPasswordB password, IMemoryCache memoryCacher, IConfiguration config, INotificationService smsService, IStaffB staffBusiness) : base(config)
         {
             _staffBusiness = staffBusiness;
             _passwordConfig = password;
@@ -46,21 +46,31 @@ namespace Servicenear.UtilitesApi.Controllers
             try
             {
                 string otp = _smsService.GenerateRandomNo().ToString();
-                SaveOTP(param.PhoneNumber, otp);
-                string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
-                string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
-                string OTPSMS = string.Format(OTPMessage, otp, "Servicenear");
+                string exist =await SaveOTP(param.PhoneNumber, otp);
                 var response = new ResponseObj();
-                if (_smsService.NotifySMS(param.PhoneNumber, OTPSMS, OTPTemplate, 1))
+                if (exist != "Not Exist")
                 {
-                    response.Result = GeneralDTO.SuccessMessage;
-                    response.ResponseData = "OTP SENT";
+                    string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
+                    string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
+                    string OTPSMS = string.Format(OTPMessage, otp, "Servicenear");
+                   
+                    if (_smsService.NotifySMS(param.PhoneNumber, OTPSMS, OTPTemplate, 1))
+                    {
+                        response.Result = GeneralDTO.SuccessMessage;
+                        response.ResponseData = "OTP SENT";
+                    }
+                    else
+                    {
+                        response.Result = GeneralDTO.FailedMessage;
+                        response.ResponseData = "OTP NOT SENT";
+                    }
                 }
                 else
                 {
                     response.Result = GeneralDTO.FailedMessage;
-                    response.ResponseData = "OTP NOT SENT";
+                    response.ResponseData = "OTP SENT";
                 }
+
                 return Ok(response);
 
             }
@@ -131,12 +141,13 @@ namespace Servicenear.UtilitesApi.Controllers
 
         #region User Defined Functions 
 
-        private void SaveOTP(string PhoneNumber, string OTP)
+        private async Task<string> SaveOTP(string PhoneNumber, string OTP)
         {
             OTPParam parm = new OTPParam();
             parm.PhoneNumber = PhoneNumber;
             parm.OTP = OTP.ToString();
-            _staffBusiness.SaveGeneratedOTP(parm);
+            return await _staffBusiness.SaveGeneratedOTP(parm);
+
         }
         #endregion
 

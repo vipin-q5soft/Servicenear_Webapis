@@ -20,5 +20,6 @@ namespace Servicenear.ModelCore.Models
         public string BranchRegisteredStatus { get; set; }
         public string GReviewApi { get; set; }
         public string BranchAddress { get; set; }
+        public bool GReviewEnabled { get; set; }
     }
 }

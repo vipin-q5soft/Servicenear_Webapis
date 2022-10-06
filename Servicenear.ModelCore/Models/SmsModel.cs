@@ -11,6 +11,7 @@ namespace Servicenear.ModelCore.Models
         public bool IsActive { get; set; }
         public DateTime CreatedOn { get; set; }
         public int BranchId { get; set; }
+        public string MessageType { get; set; }
         /// <summary>
         /// Work Code in Db : Q521
         /// </summary>

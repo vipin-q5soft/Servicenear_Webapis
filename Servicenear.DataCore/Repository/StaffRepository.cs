@@ -157,15 +157,15 @@ namespace Servicenear.DataCore.Repository
             using (var Connection = GetConnection())
             {
                 var OTPCount = await Connection.ExecuteScalarAsync<int>(query);
-                if (OTPCount < 0)
-                {
-                    return GeneralDTO.FailedMessage;
-                }
-                else
+                if (OTPCount > 0)
                 {
                     query = @"Update [GeneratedOTPs] set [IsActive]=0 Where [PhoneNumber]='" + parm.PhoneNumber + "' and [OTP]='" + parm.OTP + "'";
                     int UpdateResult = await Connection.ExecuteScalarAsync<int>(query);
                     return GeneralDTO.SuccessMessage;
+                }
+                else
+                {
+                    return GeneralDTO.FailedMessage;
                 }
             }
         }

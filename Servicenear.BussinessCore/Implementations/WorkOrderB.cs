@@ -430,6 +430,14 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetPaymentDetailsForAllBranch();
         }
+        public Task<string> GetShopOutStandingAmountForUpdatingDifferenceAmount(int BranchId)
+        {
+            return _workOrderRepo.GetShopOutStandingAmountForUpdatingDifferenceAmount(BranchId);
+        }
+        public Task<IEnumerable<ShopOutstandingCheckModel>> GetShopOutStandingAmountForCheck(int BranchId)
+        {
+            return _workOrderRepo.GetShopOutStandingAmountForCheck(BranchId);
+        }
         #endregion
 
         #region Usermanagement
