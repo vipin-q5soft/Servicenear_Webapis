@@ -300,7 +300,7 @@ namespace Servicenear.SMSQueue.App_Start
                 //else
                 //{
                 //Is valid indian number sent sms
-                if (IsValidIndianNumber(order.mobileNumber))
+                if (IsValidIndianNumber(order.Mobile))
                 {
 
 
@@ -360,7 +360,7 @@ namespace Servicenear.SMSQueue.App_Start
 
                 string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus + "Template");
                 //Is valid indian number sent sms
-                if (IsValidIndianNumber(order.mobileNumber))
+                if (IsValidIndianNumber(order.Mobile))
                 {
                     var isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, TemplateId, 1);
                     //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "send SMS Result" + isSmsSent);
@@ -395,7 +395,7 @@ namespace Servicenear.SMSQueue.App_Start
 
 
             //Is valid indian number sent sms
-            if (IsValidIndianNumber(order.mobileNumber))
+            if (IsValidIndianNumber(parms.CustomerMobile))
             {
                 var isSmsSent = smsService.NotifySMS(parms.CustomerMobile, CustomMessage, GReviewMessageTemplate, 2);
 
