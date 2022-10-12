@@ -60,7 +60,7 @@ namespace Servicenear.SMSQueue.App_Start
 #if DEBUG
                 Uri = new Uri(Development),
 #else
-               Uri = new Uri(Production),
+                Uri = new Uri(Production),
 #endif
             };
             factory.RequestedHeartbeat = TimeSpan.FromMinutes(20);
@@ -74,7 +74,7 @@ namespace Servicenear.SMSQueue.App_Start
                    durable: true,
                    exclusive: false,
                    autoDelete: false,
-                   
+
                    arguments: args);
 
             Channel.QueueDeclare(queue: WorkOrderUpdated_Queue,
@@ -292,18 +292,24 @@ namespace Servicenear.SMSQueue.App_Start
 
                 //  bool isUae = false;
                 bool isSmsSent = false;
-               // var sms = new Sms(configuration);
+                // var sms = new Sms(configuration);
                 //if (isUae)
                 //{
                 //    isSmsSent = sms.SendSmsUAE(order.Mobile, CustomMessage, "Accepted");
                 //}
                 //else
                 //{
-                isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, AcceptedTemplate, 1);
-                //}
+                //Is valid indian number sent sms
+                if (IsValidIndianNumber(order.mobileNumber))
+                {
 
 
-                await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
+                    isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, AcceptedTemplate, 1);
+                    //}
+
+
+                    await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
+                }
 
             }
         }
@@ -348,15 +354,19 @@ namespace Servicenear.SMSQueue.App_Start
                     Mobile = order.Mobile,
                     Message = CustomMessage,
                     JobNumber = order.JobNumber,
-                    MessageType="Update Order"
+                    MessageType = "Update Order"
                 });
 
 
-                string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus+ "Template");
-                var isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, TemplateId, 1);
-                //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "send SMS Result" + isSmsSent);
+                string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(order.WorkStatus + "Template");
+                //Is valid indian number sent sms
+                if (IsValidIndianNumber(order.mobileNumber))
+                {
+                    var isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, TemplateId, 1);
+                    //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "send SMS Result" + isSmsSent);
 
-                await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
+                    await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
+                }
 
             }
         }
@@ -384,10 +394,13 @@ namespace Servicenear.SMSQueue.App_Start
             });
 
 
-            
-            var isSmsSent = smsService.NotifySMS(parms.CustomerMobile, CustomMessage, GReviewMessageTemplate, 2);
+            //Is valid indian number sent sms
+            if (IsValidIndianNumber(order.mobileNumber))
+            {
+                var isSmsSent = smsService.NotifySMS(parms.CustomerMobile, CustomMessage, GReviewMessageTemplate, 2);
 
-            await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
+                await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
+            }
 
 
         }
@@ -417,6 +430,21 @@ namespace Servicenear.SMSQueue.App_Start
             string LongUrl = ApplicationUrl + "?K=" + otp;
             return LongUrl;
 
+        }
+
+        /// <summary>
+        /// We are only sending sms to India so we send check number is 10 digit
+        /// We are not considering +91 and 91 scenarios 
+        /// 
+        /// Valid number is 9895070723
+        /// Invalid number is 09895070723
+        /// Invalid number is +919895070723
+        /// </summary>
+        /// <param name="mobileNumber"></param>
+        /// <returns></returns>
+        private static bool IsValidIndianNumber(string mobileNumber)
+        {
+            return mobileNumber?.Length == 10;
         }
         #endregion
 
