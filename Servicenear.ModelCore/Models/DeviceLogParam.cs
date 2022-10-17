@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Servicenear.ModelCore.Models
 {
-    
+
     public class DeviceLogParam
     {
         [Required]
@@ -21,7 +21,10 @@ namespace Servicenear.ModelCore.Models
 
         public string Url { get; set; }
 
-        public string  AdditionalData { get; set; }
+        public string AdditionalData { get; set; }
+
+        [Required]
+        public string AppName { get; set; }
     }
 
 
