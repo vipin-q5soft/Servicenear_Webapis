@@ -41,7 +41,7 @@ namespace Servicenear.DataCore.Repository
                     return 0;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 throw;
@@ -78,7 +78,7 @@ namespace Servicenear.DataCore.Repository
                 //}
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 throw;
@@ -97,7 +97,7 @@ namespace Servicenear.DataCore.Repository
 
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 throw;

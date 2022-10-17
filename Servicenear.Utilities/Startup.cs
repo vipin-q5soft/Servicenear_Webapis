@@ -8,7 +8,6 @@ using Servicenear.BussinessCore;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.Implementations;
 using Servicenear.UtilitesApi.App_Start;
-using MySqlConnector;
 using System.Data.SqlClient;
 using Business.Shared.sms;
 
@@ -29,7 +28,7 @@ namespace Servicenear.UtilitesApi
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddCors(c => c.AddPolicy("All", h => h.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
-         
+
 
             services.AddControllers().AddNewtonsoftJson(x =>
             {
@@ -37,12 +36,12 @@ namespace Servicenear.UtilitesApi
                 x.UseMemberCasing();
 
             });
-         
+
             services.AddMemoryCache();
 
             //Inject services here
 
-            services.AddScoped<IMbillB, MbillB>(); 
+            services.AddScoped<IMbillB, MbillB>();
             services.AddScoped<IWorkOrderB, WorkOrderB>();
             services.AddScoped<IStaffB, StaffB>();
             services.AddScoped<IBookingB, BookingB>();
@@ -52,6 +51,7 @@ namespace Servicenear.UtilitesApi
             services.AddScoped<ISMSCampaignB, SMSCampaignB>();
             services.AddScoped<INotificationService, SmsService>();
             services.AddScoped<IReportB, ReportsB>();
+            services.AddScoped<IDeviceLogB, DeviceLogB>();
 
 
             //services.AddSwaggerGen(c =>
@@ -74,12 +74,12 @@ namespace Servicenear.UtilitesApi
             });
             // Read the connection string from appsettings.
             string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
+            string mySqlDbConnectionString = this.Configuration.GetConnectionString("MySqlDb");
             //string MessageDbConnectionString = this.Configuration.GetConnectionString("MessageDb");
             //string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
 
             services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
-            //.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString)).AddTransient<IDbConnection>(sql => new SqlConnection(MessageDbConnectionString));
-            services.AddRepositoryDependencies();
+            services.AddRepositoryDependencies(mySqlDbConnectionString);
 
         }
 
@@ -89,7 +89,7 @@ namespace Servicenear.UtilitesApi
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-              
+
             }
             app.UseSwagger();
 #if DEBUG
@@ -101,11 +101,11 @@ namespace Servicenear.UtilitesApi
 
             app.UseRouting();
 
-            
-             app.UseCors("All");
-      
+
+            app.UseCors("All");
+
             app.UseAuthorization();
-           
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapDefaultControllerRoute();
