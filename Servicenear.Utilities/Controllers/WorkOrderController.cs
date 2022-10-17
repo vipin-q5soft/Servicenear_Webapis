@@ -2472,7 +2472,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
             StreamReader reader = new StreamReader(response.GetResponseStream());
 
-            string result = reader.ReadToEnd();
+            string result = await reader.ReadToEndAsync();
             return result;
         }
         #endregion

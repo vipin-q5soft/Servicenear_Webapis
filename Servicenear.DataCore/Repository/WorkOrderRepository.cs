@@ -286,7 +286,7 @@ namespace Servicenear.DataCore.Repository
                 }
 
             }
-            catch (Exception ex)
+            catch (Exception)
             {
 
                 throw;

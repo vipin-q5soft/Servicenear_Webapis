@@ -119,7 +119,7 @@ namespace Servicenear.Data.Infrastructure
 
         }
         /// <summary>
-        /// 
+        /// Returns SQL Connection
         /// </summary>
         /// <returns></returns>
         protected IDbConnection GetConnection()
@@ -127,6 +127,26 @@ namespace Servicenear.Data.Infrastructure
             if (Connection.State == ConnectionState.Closed)
             {
                 return GetSqlConnection(Connection.ConnectionString);
+            }
+            else
+            {
+                if (Connection == null)
+                    throw new ArgumentNullException("conneciton unable to inject");
+
+                return Connection;
+
+            }
+        }
+
+        /// <summary>
+        /// Returns MySQL Connection
+        /// </summary>
+        /// <returns></returns>
+        protected IDbConnection MySqlGetConnection()
+        {
+            if (Connection.State == ConnectionState.Closed)
+            {
+                return GetMySqlConnection(Connection.ConnectionString);
             }
             else
             {
