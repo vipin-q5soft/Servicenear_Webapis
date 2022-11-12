@@ -49,6 +49,7 @@ namespace Servicenear.UtilitesApi.App_Start
 
             };
 
+#if !DEBUG
             factory.RequestedHeartbeat = TimeSpan.FromSeconds(20);
 
             Connection = factory.CreateConnection("UtilitiesService");
@@ -73,11 +74,12 @@ namespace Servicenear.UtilitesApi.App_Start
                    exclusive: false,
                    autoDelete: false,
                    arguments: args);
+#endif
 
         }
 
 
-        #region Publish 
+#region Publish 
         public static void Publish(string routingKey, object body)
         {
             var byteBody = MemorySerializer.ObjectToByteArray(body);
@@ -104,7 +106,7 @@ namespace Servicenear.UtilitesApi.App_Start
         }
 
 
-        #endregion
+#endregion
 
 
 

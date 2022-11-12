@@ -46,9 +46,9 @@ namespace Servicenear.DataCore.Repository
             dp.Add("@CodeVersion", deviceLog.CodeVersion);
             dp.Add("@Url", deviceLog.Url);
             dp.Add("@Os", deviceLog.OperatingSystem);
-            dp.Add("@CreatedOn",DateTime.Now);
-            dp.Add("@AdditionalData",JsonConvert.DeserializeObject(deviceLog.AdditionalData),DbType.String);
-            dp.Add("@AppName",deviceLog.AppName);
+            dp.Add("@CreatedOn", (int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds);
+            dp.Add("@AdditionalData", deviceLog.AdditionalData != null ? JsonConvert.DeserializeObject(deviceLog.AdditionalData) : null, DbType.String);
+            dp.Add("@AppName", deviceLog.AppName);
 
             using var Connection = MySqlGetConnection();
             var result = await Connection.ExecuteAsync(query, dp);
@@ -80,7 +80,7 @@ namespace Servicenear.DataCore.Repository
             dp.Add("@CodeVersion", deviceLog.CodeVersion);
             dp.Add("@Url", deviceLog.Url);
             dp.Add("@Os", deviceLog.OperatingSystem);
-            dp.Add("@AdditionalData",JsonConvert.DeserializeObject(deviceLog.AdditionalData),DbType.String);
+            dp.Add("@AdditionalData", deviceLog.AdditionalData != null ? JsonConvert.DeserializeObject(deviceLog.AdditionalData) : null, DbType.String);
             string updateQuery = @"UPDATE `user_deviceLog`
                                 SET
                 `UserId`= @UserId,
@@ -95,7 +95,7 @@ namespace Servicenear.DataCore.Repository
             using var Connection = MySqlGetConnection();
             var result = await Connection.ExecuteAsync(updateQuery, dp);
             if (result == 0)
-                    throw new DataException("Data update failed");
+                throw new DataException("Data update failed");
 
             return deviceLog.UUID;
         }
