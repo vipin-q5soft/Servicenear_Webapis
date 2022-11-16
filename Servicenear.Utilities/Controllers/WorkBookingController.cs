@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
+using Servicenear.BussinessCore.Implementations;
 using Servicenear.BussinessCore.Interfaces;
 
 using Servicenear.ModelCore.Models;
@@ -86,6 +87,11 @@ namespace Servicenear.UtilitesApi.Controllers
                                            CustomerCare.ContactNo);
 
                     _smsService.NotifySMS(Parms.PhoneNumber, CustomMessage, PickUpMessageTemplate, 1);
+                    try
+                    {
+                        _WorkOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), Parms.PhoneNumber, CustomMessage, true, result, "Pick Up Order");
+                    }
+                    catch (Exception ex) { }
                     #endregion
                 }
                 catch (Exception)

@@ -1,7 +1,9 @@
 ﻿
 using Business.Shared.sms;
 using Framework.SharedCore.Serialization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
+using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -305,6 +307,12 @@ namespace Servicenear.SMSQueue.App_Start
 
 
                     isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, AcceptedTemplate, 1);
+                    try
+                    {
+                        repo.SaveSMSLog(Convert.ToInt32(order.BranchID), order.Mobile, CustomMessage, true, order.JobNumber, "Create Order - Queue");
+
+                    }
+                    catch (Exception ex) { }
                     //}
 
 
@@ -363,6 +371,11 @@ namespace Servicenear.SMSQueue.App_Start
                 if (IsValidIndianNumber(order.Mobile))
                 {
                     var isSmsSent = smsService.NotifySMS(order.Mobile, CustomMessage, TemplateId, 1);
+                    try
+                    {
+                        repo.SaveSMSLog(Convert.ToInt32(order.BranchID), order.Mobile, CustomMessage, true, order.JobNumber, "Update Order - Queue");
+                    }
+                    catch (Exception ex) { }
                     //  File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "send SMS Result" + isSmsSent);
 
                     await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
@@ -398,7 +411,11 @@ namespace Servicenear.SMSQueue.App_Start
             if (IsValidIndianNumber(parms.CustomerMobile))
             {
                 var isSmsSent = smsService.NotifySMS(parms.CustomerMobile, CustomMessage, GReviewMessageTemplate, 2);
-
+                try
+                {
+                    repo.SaveSMSLog(Convert.ToInt32(parms.BranchId), parms.CustomerMobile, CustomMessage, true, parms.JobNumber,"Google Review - Queue");
+                }
+                catch (Exception ex) { }
                 await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);
             }
 

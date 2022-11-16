@@ -438,6 +438,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetShopOutStandingAmountForCheck(BranchId);
         }
+        public Task<string> SaveSMSLog(int BranchId, string Mobile, string Message, bool Sent, string JobNumber, string MessageType)
+        {
+            return _workOrderRepo.SaveSMSLog(BranchId, Mobile, Message, Sent, JobNumber, MessageType);
+        }
         #endregion
 
         #region Usermanagement
