@@ -77,7 +77,7 @@ namespace Servicenear.SMSQueue
              services.AddTransient<IDbConnection>(sql => new SqlConnection(MessageDbConnectionString));
             //.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString))
            // services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
-            services.AddRepositoryDependencies();
+            services.AddRepositoryDependencies("");
 
         }
 

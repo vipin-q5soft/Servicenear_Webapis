@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.DataCore.IRepository;
@@ -23,13 +24,18 @@ namespace Servicenear.BussinessCore.Implementations
 
         public async Task<string> UpsertDeviceLog(DeviceLogParam deviceLog)
         {
-            var log = await deviceLogRepository.GetDeviceLogById(deviceLog.UUID);
-            if (log == null)
+           
+            var existingDeviceLog = await deviceLogRepository.GetDeviceLogById(deviceLog.UUID);
+            if (existingDeviceLog == null)
             {
                 //Create new device log with all the info
                 await CreateDeviceLog(deviceLog);
             }
-            await deviceLogRepository.UpdateDeviceLog(deviceLog);
+            else
+            {
+                //Upsert
+                await deviceLogRepository.UpdateDeviceLog(deviceLog);
+            }
             return deviceLog.UUID;
         }
 

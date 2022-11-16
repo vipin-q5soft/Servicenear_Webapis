@@ -69,7 +69,7 @@ namespace Servicenear.CampaignApi
              services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
             //.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString))
            // services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
-            services.AddRepositoryDependencies();
+            services.AddRepositoryDependencies("");
 
         }
 

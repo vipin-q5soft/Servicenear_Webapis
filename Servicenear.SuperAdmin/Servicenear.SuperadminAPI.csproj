@@ -6,7 +6,7 @@
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
 	  
-    <DocumentationFile>E:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Servicenear.Utilities\Servicenear.CampaignApi.xml</DocumentationFile>
+    <DocumentationFile>D:\Q5works\ServiceNear\Core\servicenear_core_utilities_2022\Servicenear.Utilities\Servicenear.CampaignApi.xml</DocumentationFile>
 	  
     <WarningLevel>0</WarningLevel>
 	</PropertyGroup>
