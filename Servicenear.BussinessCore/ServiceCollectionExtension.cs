@@ -7,7 +7,7 @@ namespace Servicenear.BussinessCore
 {
     public static class IServiceCollectionExtension
     {
-        public static IServiceCollection AddRepositoryDependencies(this IServiceCollection services,string dbPath)
+        public static IServiceCollection AddRepositoryDependencies(this IServiceCollection services, string dbPath)
         {
             //Always use Transient for multi threading purpose
             services.AddTransient(typeof(IMbillRepository), typeof(MbillRepository));
@@ -20,9 +20,9 @@ namespace Servicenear.BussinessCore
             services.AddTransient(typeof(ISMSCampaignRepository), typeof(SMSCampaignRepository));
             services.AddTransient(typeof(IReportsRepository), typeof(ReportsRepository));
             services.AddTransient(typeof(ISmsRepository), typeof(SmsRepository));
-
-            services.AddTransient<IDeviceLogRepository>(x =>
-                    new DeviceLogRepository(new MySqlConnection(dbPath)));
+            if (!string.IsNullOrWhiteSpace(dbPath))
+                services.AddTransient<IDeviceLogRepository>(x =>
+                        new DeviceLogRepository(new MySqlConnection(dbPath)));
 
             return services;
         }

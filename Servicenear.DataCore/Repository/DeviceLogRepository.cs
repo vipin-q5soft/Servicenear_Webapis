@@ -24,7 +24,7 @@ namespace Servicenear.DataCore.Repository
         public async Task<string> CreateDeviceLog(DeviceLogParam deviceLog)
         {
 
-            string query = @"INSERT INTO `Servicenear_Inventory`.`user_deviceLog`
+            string query = @"INSERT INTO `user_deviceLog`
                             (`DeviceUUID`,
                             `UserId`,
                             `BranchId`,
@@ -33,9 +33,10 @@ namespace Servicenear.DataCore.Repository
                             `Url`,
                             `OS`,
                             `CreatedOn`,
-                            `AdditionalData`)
+                            `AdditionalData`,
+                            `AppName`)
                             VALUES
-            (@DeviceUUID,@UserId,@BranchId,@UserAgent,@CodeVersion,@Url,@Os,@CreatedOn,@AdditionalData);";
+            (@DeviceUUID,@UserId,@BranchId,@UserAgent,@CodeVersion,@Url,@Os,@CreatedOn,@AdditionalData,@AppName);";
 
             var dp = new DynamicParameters();
             dp.Add("@DeviceUUID", deviceLog.UUID);
@@ -45,9 +46,9 @@ namespace Servicenear.DataCore.Repository
             dp.Add("@CodeVersion", deviceLog.CodeVersion);
             dp.Add("@Url", deviceLog.Url);
             dp.Add("@Os", deviceLog.OperatingSystem);
-            dp.Add("@CreatedOn",DateTime.Now);
-            dp.Add("@AdditionalData",JsonConvert.DeserializeObject(deviceLog.AdditionalData),DbType.String);
-            //dp.Add("@AdditionalData",JsonConvert.SerializeObject(deviceLog.AdditionalData));
+            dp.Add("@CreatedOn", (int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds);
+            dp.Add("@AdditionalData", deviceLog.AdditionalData != null ? JsonConvert.DeserializeObject(deviceLog.AdditionalData) : null, DbType.String);
+            dp.Add("@AppName", deviceLog.AppName);
 
             using var Connection = MySqlGetConnection();
             var result = await Connection.ExecuteAsync(query, dp);
@@ -64,7 +65,7 @@ namespace Servicenear.DataCore.Repository
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@UUID", uniqueId);
-            string query = @"SELECT * FROM `Servicenear_Inventory`.`user_deviceLog` where DeviceUUID=@UUID;";
+            string query = @"SELECT * FROM `user_deviceLog` where DeviceUUID=@UUID;";
             using var Connection = MySqlGetConnection();
             return Connection.QueryFirstOrDefaultAsync<DeviceLogParam>(query, param);
         }
@@ -78,9 +79,10 @@ namespace Servicenear.DataCore.Repository
             dp.Add("@UserAgent", deviceLog.UserAgent);
             dp.Add("@CodeVersion", deviceLog.CodeVersion);
             dp.Add("@Url", deviceLog.Url);
-            dp.Add("@Os", deviceLog.OperatingSystem);
-            dp.Add("@AdditionalData",JsonConvert.DeserializeObject(deviceLog.AdditionalData),DbType.String);
-            string updateQuery = @"UPDATE `Servicenear_Inventory`.`user_deviceLog`
+            dp.Add("@Os", deviceLog.OperatingSystem);//UpdatedOn
+            dp.Add("@UpdatedOn", (int)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).TotalSeconds);
+            dp.Add("@AdditionalData", deviceLog.AdditionalData != null ? JsonConvert.DeserializeObject(deviceLog.AdditionalData) : null, DbType.String);
+            string updateQuery = @"UPDATE `user_deviceLog`
                                 SET
                 `UserId`= @UserId,
                 `BranchId` = @BranchId,
@@ -88,7 +90,8 @@ namespace Servicenear.DataCore.Repository
                 `CodeVersion` = @CodeVersion,
                 `Url` = @Url,
                 `OS` = @Os,
-                `AdditionalData` = @AdditionalData
+                `AdditionalData` = @AdditionalData,
+                `UpdatedOn` =@UpdatedOn
                 WHERE `DeviceUUID` = @UUID;";
 
             using var Connection = MySqlGetConnection();

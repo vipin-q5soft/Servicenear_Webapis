@@ -63,7 +63,7 @@ namespace Servicenear.MBillAPI
             string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
 
             services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
-            services.AddRepositoryDependencies();
+            services.AddRepositoryDependencies("");
 
         }
 

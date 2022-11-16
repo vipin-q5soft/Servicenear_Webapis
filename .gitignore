@@ -28,3 +28,5 @@ Framework.SharedCore/bin
 Business.SharedCore/bin
 Servicenear.BussinessCore/.DS_Store
 .DS_Store
+.vs
+.vscode
