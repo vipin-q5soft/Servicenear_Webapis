@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
+using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Servicenear.BussinessCore.Interfaces;
@@ -468,7 +469,13 @@ namespace Servicenear.UtilitesApi.Controllers
 
                                     if (CustomerCare.IsSMS)
                                     {
+
                                         _smsService.NotifySMS(result.ContactNo, CustomMessage, TemplateId, 1);
+                                        try
+                                        {
+                                            _workOrderB.SaveSMSLog(result.JobBranchID, result.ContactNo, CustomMessage, true, result.JobNo, "Update Order");
+                                        }
+                                        catch (Exception ex) { }
                                         string remoteConfigDataString = await getRemoteConfigData();
                                         //var RemoteConfigData = JObject.Parse(remoteConfigDataString);
                                         //string GReviewEnabled = Convert.ToString(RemoteConfigData["GReviewEnabled"]);
@@ -484,8 +491,14 @@ namespace Servicenear.UtilitesApi.Controllers
                                                                           result.ContactPerson, ReviewParam.BranchName,
                                                                           ReviewParam.GReviewApi, ReviewParam.BranchAddress, ReviewParam.BranchContact);
                                             responseobj.SpecialMessage = CustomMessage;
-                                            _smsService.NotifySMS(result.ContactNo, CustomMessage, GReviewMessageTemplate, 2);
 
+                                            _smsService.NotifySMS(result.ContactNo, CustomMessage, GReviewMessageTemplate, 2);
+                                            try
+                                            {
+                                                _workOrderB.SaveSMSLog(result.JobBranchID, result.ContactNo, CustomMessage, true, result.JobNo, "Google Review");
+
+                                            }
+                                            catch (Exception ex) { }
 
                                         }
                                     }
@@ -1279,7 +1292,7 @@ namespace Servicenear.UtilitesApi.Controllers
         {
             try
             {
-                string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("Accepted");
+                string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("CommonMessage");
                 MessageParams param = await _workOrderB.GetPasscodeByWorkId(WorkId);
                 ResponseObj responseobj = new ResponseObj();
                 if (param != null)
@@ -1288,7 +1301,7 @@ namespace Servicenear.UtilitesApi.Controllers
                     string longUrl = UtilitesFunctions.GetLongUrl(param.PassCode, ApplicationUrl);
                     string CustomMessage = string.Format(SMSMessage,
                                                           param.BranchName, param.WorkCode,
-                                                           param.ContactNo, longUrl);
+                                                           param.ContactNo, longUrl, param.WorkStatus);
                     responseobj.ResponseData = CustomMessage;
                     responseobj.Result = GeneralDTO.SuccessMessage;
                 }
@@ -1504,7 +1517,13 @@ namespace Servicenear.UtilitesApi.Controllers
 
 
                         if (CustomerCare.IsSMS)
+                        {
                             _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
+                            try { 
+                            _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
+                            }
+                            catch (Exception ex) { }
+                        }
                         #endregion
 
                     }
@@ -1610,7 +1629,14 @@ namespace Servicenear.UtilitesApi.Controllers
 
                         // }
                         if (CustomerCare.IsSMS)
+                        {
                             _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
+                            try
+                            {
+                                _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
+                            }
+                            catch (Exception ex) { }
+                        }
                         #endregion
 
                     }
@@ -1771,6 +1797,11 @@ namespace Servicenear.UtilitesApi.Controllers
                                            CustomerCare.BranchName, CustomerCare.ContactNo);
                     //}
                     _smsService.NotifySMS(sms.PhoneNumber, CustomMessage, PollutionReminderTemplate, 1);
+                    try
+                    {
+                        _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), sms.PhoneNumber, CustomMessage, true, sms.PollutionID.ToString(), "Pollution");
+                    }
+                    catch (Exception ex) { }
                     int UpdatedStatus = await _workOrderB.UpdateReminderStatus(sms.PollutionID);
                     i++;
                 }
@@ -1837,6 +1868,11 @@ namespace Servicenear.UtilitesApi.Controllers
                                            CustomerCare.BranchName, CustomerCare.ContactNo);
                     //}
                     _smsService.NotifySMS(sms.PhoneNumber, CustomMessage, PollutionReminderTemplate, 1);
+                    try
+                    {
+                        _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), sms.PhoneNumber, CustomMessage, true, sms.PollutionID.ToString(), "Express Order");
+                    }
+                    catch (Exception ex) { }
                     int UpdatedStatus = await _workOrderB.UpdateReminderStatus(sms.PollutionID);
                     i++;
                 }
@@ -2192,7 +2228,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
-        
+
         [HttpPost]
 
         public async Task<ActionResult> CopyBranchStatus(BranchStatusChangeParam parm)
@@ -2392,7 +2428,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
-       
+
         #endregion
 
         #region Methods
@@ -2444,7 +2480,14 @@ namespace Servicenear.UtilitesApi.Controllers
                         SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(SMSSettings);
                         string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
                         if (IsSMS && smsSettings.Created)
+                        {
                             _smsService.NotifySMS(Parms.ContactNo, CustomMessage, AcceptedTemplate, 1);
+                            try
+                            {
+                                _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), Parms.ContactNo, CustomMessage, true, jobNumber, "Create Order");
+                            }
+                            catch (Exception ex) { }
+                        }
                         #endregion
                     }
                     catch (Exception)

@@ -12,5 +12,6 @@ namespace Servicenear.ModelCore.Models
         public string WorkCode { get; set; }
         public string ContactNo { get; set; }
         public string PassCode { get; set; }
+        public string WorkStatus { get; set; }
     }
 }

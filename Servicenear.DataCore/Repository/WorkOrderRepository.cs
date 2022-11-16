@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -17,7 +18,7 @@ namespace Servicenear.DataCore.Repository
 {
     public class WorkOrderRepository : ConnectionBase, IWorkOrderRepository
     {
-      
+
         public WorkOrderRepository(string connection) :
          base(connection)
         {
@@ -1044,7 +1045,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
         }
         public async Task<MessageParams> GetPasscodeByWorkId(long WorkId)
         {
-            string query = @"select WorkCode,(select ContactNo from BranchMaster where BranchMaster.id=WorkOrderTable.BranchID) as ContactNo,(select BranchName from BranchMaster where BranchMaster.id=WorkOrderTable.BranchID) as BranchName,
+            string query = @"select WorkStatus,WorkCode,(select ContactNo from BranchMaster where BranchMaster.id=WorkOrderTable.BranchID) as ContactNo,(select BranchName from BranchMaster where BranchMaster.id=WorkOrderTable.BranchID) as BranchName,
 (select PassCode from LedgerLogin where LedgerLogin.BillID=WorkOrderTable.ID) as PassCode from WorkOrderTable where WorkOrderTable.ID=" + WorkId;
 
 
@@ -1496,7 +1497,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
-        public async Task<IEnumerable<InvoicePaymentModel>>GetInvoicePayments(int BranchId)
+        public async Task<IEnumerable<InvoicePaymentModel>> GetInvoicePayments(int BranchId)
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@BranchId", BranchId, DbType.Int32, ParameterDirection.Input, -1);
@@ -1528,7 +1529,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@InvoiceId", parm.ID, DbType.Int32, ParameterDirection.Input, -1);
-         
+
 
             using (var Connection = GetConnection())
             {
@@ -1536,7 +1537,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
                 return result;
             }
         }
-        
+
         public async Task<PaymentDetailsModel> GetPaymentDetailsByBranch(BranchModel parm)
         {
             DynamicParameters param = new DynamicParameters();
@@ -1551,7 +1552,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
         }
         public async Task<IEnumerable<PaymentDetailsModel>> GetPaymentDetailsForAllBranch()
         {
-           
+
 
 
             using (var Connection = GetConnection())
@@ -1560,6 +1561,23 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
                 return result;
             }
         }
+
+        public async Task<string> SaveSMSLog(int BranchId, string Mobile ,string Message ,bool Sent ,string JobNumber ,string MessageType)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId",BranchId, DbType.Int64, ParameterDirection.Input, -1);
+            param.Add("@Mobile", Mobile, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@Message", Message, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@Sent", Sent, DbType.Boolean, ParameterDirection.Input, -1);
+            param.Add("@JobNumber", JobNumber, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@MessageType", MessageType, DbType.String, ParameterDirection.Input, -1);
+            using (var db = GetConnection())
+            {
+                var result = await db.ExecuteScalarAsync<string>("SaveSMSLog", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
         #endregion
         #region Usermanagement
         public async Task<string> InsertUserWiseJobCost(UserJobCostParams parm)
@@ -1707,7 +1725,7 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
             }
         }
 
-        
+
         #endregion
     }
 }
