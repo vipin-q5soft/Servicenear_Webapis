@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Servicenear.ModelCore.Models
@@ -25,6 +26,19 @@ namespace Servicenear.ModelCore.Models
 
         [Required]
         public string AppName { get; set; }
+    }
+
+    public class DeviceLogSearchFilter
+    {
+        public DateTime From { get; set; }
+
+        public DateTime To { get; set; }
+
+        public string AppName { get; set; }
+
+        public string UserId { get; set; }
+
+        public string BranchId { get; set; }
     }
 
 

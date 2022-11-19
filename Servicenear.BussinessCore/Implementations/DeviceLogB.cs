@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using Servicenear.BussinessCore.Interfaces;
@@ -20,6 +21,11 @@ namespace Servicenear.BussinessCore.Implementations
             deviceLog.UUID = GenerateUniqueClientId(deviceLog);
             var uuid = await deviceLogRepository.CreateDeviceLog(deviceLog);
             return uuid;
+        }
+
+        public Task<IEnumerable<DeviceLogParam>> GetDeviceLog(DeviceLogSearchFilter filter)
+        {
+            return deviceLogRepository.GetDeviceLog(filter);
         }
 
         public async Task<string> UpsertDeviceLog(DeviceLogParam deviceLog)

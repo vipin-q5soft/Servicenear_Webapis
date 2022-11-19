@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 using Dapper;
@@ -61,6 +62,8 @@ namespace Servicenear.DataCore.Repository
 
         }
 
+
+
         public Task<DeviceLogParam> GetDeviceLogById(string uniqueId)
         {
             DynamicParameters param = new DynamicParameters();
@@ -100,6 +103,26 @@ namespace Servicenear.DataCore.Repository
                 throw new DataException("Data update failed");
 
             return deviceLog.UUID;
+        }
+
+        public async Task<IEnumerable<DeviceLogParam>> GetDeviceLog(DeviceLogSearchFilter filter)
+        {
+
+            DynamicParameters dp = new DynamicParameters();
+            dp.Add("@from", filter.From.ToString("yyyyMMdd"));
+            dp.Add("@to", filter.To.ToString("yyyyMMdd"));
+
+            string query = @"SELECT * FROM DeviceLog.user_deviceLog
+                           WHERE (CreatedOn >= UNIX_TIMESTAMP(@from) AND CreatedOn < UNIX_TIMESTAMP(@to))
+                           OR (UpdatedOn  >= UNIX_TIMESTAMP(@from) AND CreatedOn < UNIX_TIMESTAMP(@to))
+                           LIMIT 100;";
+
+
+            using var Connection = MySqlGetConnection();
+            var result = await Connection.QueryAsync<DeviceLogParam>(query,dp);
+
+            return result;
+
         }
     }
 }

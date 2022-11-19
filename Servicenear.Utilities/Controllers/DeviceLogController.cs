@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -41,6 +42,26 @@ namespace Servicenear.UtilitesApi.Controllers
                 return await WrapSingleResult(() => deviceLogB.CreateDeviceLog(deviceLog));
             else
                 return await WrapSingleResult(() => deviceLogB.UpsertDeviceLog(deviceLog));
+
+        }
+
+        /// <summary>
+        /// Admin
+        /// </summary>
+        /// <param name="deviceLog"></param>
+        /// <returns></returns>
+        //[Authorize]
+        [HttpPost]
+        public async Task<IActionResult> GetDeviceLog(DeviceLogSearchFilter filter)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+
+            return await WrapSingleResult(() => deviceLogB.GetDeviceLog(filter));
+
 
         }
     }
