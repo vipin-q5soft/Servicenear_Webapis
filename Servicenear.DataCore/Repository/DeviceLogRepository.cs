@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 using Dapper;
+using Google.Protobuf.WellKnownTypes;
 using Newtonsoft.Json;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
@@ -113,9 +114,29 @@ namespace Servicenear.DataCore.Repository
             dp.Add("@to", filter.To.ToString("yyyyMMdd"));
 
             string query = @"SELECT * FROM DeviceLog.user_deviceLog
-                           WHERE (CreatedOn >= UNIX_TIMESTAMP(@from) AND CreatedOn < UNIX_TIMESTAMP(@to))
-                           OR (UpdatedOn  >= UNIX_TIMESTAMP(@from) AND CreatedOn < UNIX_TIMESTAMP(@to))
-                           LIMIT 100;";
+                           WHERE (CreatedOn >= UNIX_TIMESTAMP(@from) AND CreatedOn < UNIX_TIMESTAMP(@to)
+                           OR (UpdatedOn  >= UNIX_TIMESTAMP(@from) AND CreatedOn < UNIX_TIMESTAMP(@to)))";
+
+            if (!string.IsNullOrWhiteSpace(filter.AppName))
+            {
+                query += " AND AppName = @AppName";
+                dp.Add("@AppName", filter.AppName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.UserId))
+            {
+                query += " AND UserId = @UserId";
+                dp.Add("@UserId", filter.UserId);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.BranchId))
+            {
+                query += " AND BranchId = @BranchId";
+                dp.Add("@BranchId", filter.BranchId);
+            }
+
+
+            query += " LIMIT 100;";
 
 
             using var Connection = MySqlGetConnection();
