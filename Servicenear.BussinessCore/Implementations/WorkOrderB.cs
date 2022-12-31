@@ -442,6 +442,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.SaveSMSLog(BranchId, Mobile, Message, Sent, JobNumber, MessageType);
         }
+        public Task<string> ChangePaymentBanner(PaymentBannerModel parm)
+        {
+            return _workOrderRepo.ChangePaymentBanner(parm);
+        }
         #endregion
 
         #region Usermanagement

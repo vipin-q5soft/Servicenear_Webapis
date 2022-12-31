@@ -41,14 +41,14 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
-        [HttpPost]
+        [HttpGet]
 
-        public async Task<ActionResult> GetOtpForResetPassword([FromBody] ResetPasswordParam param)
+        public async Task<ActionResult> GetOtpForResetPassword(string phoneNumber)
         {
             try
             {
                 string otp = _smsService.GenerateRandomNo().ToString();
-                string exist = await SaveOTP(param.PhoneNumber, otp);
+                string exist = await SaveOTP(phoneNumber, otp);
                 var response = new ResponseObj();
                 if (exist != "Not Exist")
                 {
@@ -56,11 +56,11 @@ namespace Servicenear.UtilitesApi.Controllers
                     string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
                     string OTPSMS = string.Format(OTPMessage, otp, "Servicenear");
 
-                    if (_smsService.NotifySMS(param.PhoneNumber, OTPSMS, OTPTemplate, 1))
+                    if (_smsService.NotifySMS(phoneNumber, OTPSMS, OTPTemplate, 1))
                     {
                         try
                         {
-                            _workB.SaveSMSLog(0, param.PhoneNumber, OTPSMS, true, "", "OTP Message");
+                            _workB.SaveSMSLog(0, phoneNumber, OTPSMS, true, "", "OTP Message");
                         }
                         catch (Exception ex) { }
 

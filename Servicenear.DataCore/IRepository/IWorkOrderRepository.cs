@@ -74,6 +74,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> GetShopOutStandingAmountForUpdatingDifferenceAmount(int BranchID);
         Task<IEnumerable<ShopOutstandingCheckModel>> GetShopOutStandingAmountForCheck(int BranchID);
         Task<string> SaveSMSLog(int BranchId, string Mobile, string Message, bool Sent, string JobNumber, string MessageType);
+        Task<string> ChangePaymentBanner(PaymentBannerModel parm);
         #endregion
 
         #region Usermanagement 

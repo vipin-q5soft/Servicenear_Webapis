@@ -1578,6 +1578,20 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
+        public async Task<string> ChangePaymentBanner(PaymentBannerModel parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", parm.BranchID, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@EnablePaymentBanner", parm.EnablePaymentBanner, DbType.Double, ParameterDirection.Input, -1);
+         
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("ChangePaymentBanner", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
         #endregion
         #region Usermanagement
         public async Task<string> InsertUserWiseJobCost(UserJobCostParams parm)

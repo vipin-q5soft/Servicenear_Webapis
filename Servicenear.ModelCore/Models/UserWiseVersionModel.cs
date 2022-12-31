@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Servicenear.ModelCore.Models
 {
-  public  class UserWiseVersionModel
+    public class UserWiseVersionModel
     {
         public bool UserActvieStatus { get; set; }
         public string PaymentStatus { get; set; }
@@ -16,5 +16,7 @@ namespace Servicenear.ModelCore.Models
         public int MonthlyCredit { get; set; }
         public bool IsPaidUser { get; set; }
         public string SMSSettings { get; set; }
+        public bool EnablePaymentBanner { get; set; }
+        public float PendingBillAmount { get; set; }
     }
 }
