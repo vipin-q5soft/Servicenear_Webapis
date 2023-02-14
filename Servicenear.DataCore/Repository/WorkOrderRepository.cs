@@ -305,6 +305,8 @@ namespace Servicenear.DataCore.Repository
             }
 
         }
+      
+        
         public async Task<string> GetServicePayment(WorkOrderEditParms parms)
         {
             DynamicParameters param = new DynamicParameters();
@@ -1582,7 +1584,6 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@BranchId", parm.BranchID, DbType.Int32, ParameterDirection.Input, -1);
-            param.Add("@EnablePaymentBanner", parm.EnablePaymentBanner, DbType.Double, ParameterDirection.Input, -1);
          
 
             using (var Connection = GetConnection())
@@ -1590,6 +1591,17 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
                 var result = await Connection.ExecuteScalarAsync<string>("ChangePaymentBanner", param, null, null, CommandType.StoredProcedure);
                 return result;
             }
+        }
+        public async Task<UserWiseVersionModel> GetBranchStatus(int BranchId)
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+                param.Add("@BranchId", BranchId);
+                var result = await db.QueryFirstOrDefaultAsync<UserWiseVersionModel>("GetBranchStatus", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
         }
 
         #endregion

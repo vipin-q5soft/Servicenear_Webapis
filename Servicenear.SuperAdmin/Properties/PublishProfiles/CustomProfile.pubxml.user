@@ -6,7 +6,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <_PublishTargetUrl>D:\Publish\superadmin</_PublishTargetUrl>
-    <History>True|2022-12-31T06:55:54.3335970Z;True|2022-12-31T12:22:03.9021405+05:30;</History>
+    <History>True|2023-01-02T10:14:42.9465576Z;True|2023-01-02T15:44:36.8990873+05:30;True|2023-01-02T15:43:21.7124471+05:30;True|2022-12-31T21:09:54.4786372+05:30;True|2022-12-31T20:45:26.3246184+05:30;True|2022-12-31T12:25:54.3335970+05:30;True|2022-12-31T12:22:03.9021405+05:30;</History>
     <LastFailureDetails />
   </PropertyGroup>
 </Project>

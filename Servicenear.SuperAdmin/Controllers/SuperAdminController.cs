@@ -27,7 +27,7 @@ namespace Servicenear.SuperadminAPI.Controllers
         readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
-        public SuperAdminController(ISuperAdminB superAdmin, IWorkOrderB workWorderB,IMemoryCache memoryCacher, IConfiguration config) : base(config)
+        public SuperAdminController(ISuperAdminB superAdmin, IWorkOrderB workWorderB, IMemoryCache memoryCacher, IConfiguration config) : base(config)
         {
             _workOrderB = workWorderB;
             _superAdminBussiness = superAdmin;
@@ -43,13 +43,13 @@ namespace Servicenear.SuperadminAPI.Controllers
             {
                 ResponseObj response = new ResponseObj();
                 string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
-                if(parm.Password==Q5Pin && parm.UserName=="q5owners")
+                if (parm.Password == Q5Pin && parm.UserName == "q5owners")
                 {
                     response.Result = GeneralDTO.SuccessMessage;
                     response.ResponseData = GeneralDTO.SuccessMessage;
                     return Ok(response);
                 }
-               
+
                 else
                 {
                     response.ResponseData = "Login Failed";
@@ -87,7 +87,7 @@ namespace Servicenear.SuperadminAPI.Controllers
 
 
         [HttpPost]
-      
+
         public async Task<ActionResult> SuperAdminLoginAsync([FromBody] LoginSearchParams searchParms)
         {
             try
@@ -136,7 +136,7 @@ namespace Servicenear.SuperadminAPI.Controllers
         }
 
         [HttpPost]
-      
+
         public async Task<ActionResult> GetUsersForSuperAdmin([FromBody] BranchModel parms)
         {
             try
@@ -145,7 +145,7 @@ namespace Servicenear.SuperadminAPI.Controllers
                 response.Result = GeneralDTO.FailedMessage;
                 response.ResponseData = await _superAdminBussiness.GetUsersForSuperAdmin(parms);
                 return Ok(response);
-                
+
             }
             catch (ValidationException ex)
             {
@@ -175,7 +175,7 @@ namespace Servicenear.SuperadminAPI.Controllers
         }
 
         [HttpPost]
-       
+
         public async Task<ActionResult> MakeSuperAdmin([FromBody] SuperAdminModel parms)
         {
             try
@@ -544,6 +544,47 @@ namespace Servicenear.SuperadminAPI.Controllers
             }
         }
 
+        [HttpGet]
+
+        public async Task<ActionResult> GetBranchStatus(int BranchId, string SecurityKey)
+        {
+            try
+            {
+
+                UserWiseVersionModel result = await _workOrderB.GetBranchStatus(BranchId);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
         [HttpPost]
         public async Task<ActionResult> GetUsageInvoicesByBranch(BranchModel param)
         {
@@ -739,7 +780,7 @@ namespace Servicenear.SuperadminAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
-       
+
         [HttpPost]
         public async Task<ActionResult> GetPaymentDetailsByBranch(BranchModel param)
         {
@@ -751,7 +792,7 @@ namespace Servicenear.SuperadminAPI.Controllers
                 if (param.SecurityKey == Q5Pin)
                 {
 
-                   
+
                     var result = await _workOrderB.GetPaymentDetailsByBranch(param);
                     responseobj.ResponseData = result;
                     responseobj.Result = GeneralDTO.SuccessMessage;
@@ -763,7 +804,7 @@ namespace Servicenear.SuperadminAPI.Controllers
                     responseobj.Result = GeneralDTO.FailedMessage;
                 }
 
-                
+
                 return Ok(responseobj);
             }
             catch (ValidationException ex)
@@ -849,7 +890,7 @@ namespace Servicenear.SuperadminAPI.Controllers
 
         [HttpGet]
 
-        public async Task<ActionResult> UpdateAccountingDiff(string securityKey,int branchId)
+        public async Task<ActionResult> UpdateAccountingDiff(string securityKey, int branchId)
         {
 
             try
@@ -961,6 +1002,7 @@ namespace Servicenear.SuperadminAPI.Controllers
                 {
 
                     var result = await _workOrderB.ChangePaymentBanner(param);
+                    
                     responseobj.ResponseData = result;
                     responseobj.Result = GeneralDTO.SuccessMessage;
 

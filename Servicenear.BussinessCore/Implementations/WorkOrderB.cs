@@ -446,6 +446,15 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.ChangePaymentBanner(parm);
         }
+        public async Task<UserWiseVersionModel> GetBranchStatus(int BranchId)
+        {
+            UserWiseVersionModel versionModel = new UserWiseVersionModel();
+            versionModel = await _workOrderRepo.GetBranchStatus(BranchId);
+            return versionModel;
+
+            //Task<string> GetUserWiseAppVersion(int UserID)
+        }
+
         #endregion
 
         #region Usermanagement

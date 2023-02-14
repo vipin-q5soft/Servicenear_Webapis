@@ -71,6 +71,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<ShopOutstandingCheckModel>> GetShopOutStandingAmountForCheck(int BranchID);
         Task<string> SaveSMSLog(int BranchId, string Mobile, string Message, bool Sent, string JobNumber, string MessageType);
         Task<string> ChangePaymentBanner(PaymentBannerModel parm);
+        Task<UserWiseVersionModel> GetBranchStatus(int BranchId);
         #endregion
         #region Usermanagement 
         Task<string> InsertUserWiseJobCost(JobCostParams parms);
