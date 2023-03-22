@@ -18,8 +18,8 @@ namespace Servicenear.UtilitesApi
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
-            MessageQueueConfig msgConfig = new MessageQueueConfig(configuration);
-            msgConfig.Register();
+            //MessageQueueConfig msgConfig = new MessageQueueConfig(configuration);
+            //msgConfig.Register();
         }
         public string ContentRoot { get; }
         public IConfiguration Configuration { get; }
