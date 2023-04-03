@@ -399,15 +399,21 @@ namespace Servicenear.DataCore.Repository
             {
                 query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
+            string assignedUser = "";
             if (parms.CreatedUser > 0)
             {
-                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+                assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
 
             }
             if (parms.AssignedUser > 0)
             {
-                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+                assignedUser = " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
             }
+            if (parms.CreatedUser > 0 && parms.AssignedUser > 0)
+            {
+                assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + " or dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + ")";
+            }
+            query += assignedUser;
             if (parms.StatusType != "All")
             {
                 query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
@@ -1523,6 +1529,19 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             using (var Connection = GetConnection())
             {
                 var result = await Connection.ExecuteScalarAsync<string>("UpdatePaymentStatus", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        public async Task<string> UpdateMonthlyCreditLimit(int branchId,int MonthlyCreditLimit)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", branchId, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@MonthlyCreditLimit", MonthlyCreditLimit, DbType.Double, ParameterDirection.Input, -1);
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("UpdateMonthlyCreditLimit", param, null, null, CommandType.StoredProcedure);
                 return result;
             }
         }

@@ -1214,6 +1214,11 @@ namespace Servicenear.StaffAPI.Controllers
                     string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
                     responseobj.Result = GeneralDTO.SuccessMessage;
                     string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, true, "Servicenear", OTPMessage, OTPTemplate);
+                    OTPParam otpParam = new OTPParam();
+                    otpParam.PhoneNumber = PhoneNumber;
+                    otpParam.BranchName = "Servicenear";
+                    otpParam.OTP = OTP;
+                    _staffBusiness.SaveGeneratedOTP(otpParam);
                     SaveOTP(PhoneNumber, OTP);
                     responseobj.ResponseData = "OTP Sent";
                 }

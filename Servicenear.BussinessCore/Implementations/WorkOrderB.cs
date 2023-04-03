@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Org.BouncyCastle.Bcpg.Sig;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -416,6 +417,10 @@ namespace Servicenear.BussinessCore.Implementations
        public Task<string> UpdatePaymentStatus(InvoicePaymentParam parm)
         {
             return _workOrderRepo.UpdatePaymentStatus(parm);
+        }
+      public  Task<string> UpdateMonthlyCreditLimit(int branchId, int MonthlyCreditLimit)
+        {
+            return _workOrderRepo.UpdateMonthlyCreditLimit(branchId,MonthlyCreditLimit);
         }
         public Task<string> DeleteInvoicePayment(StaffDeleteModel parm)
         {

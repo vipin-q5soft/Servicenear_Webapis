@@ -59,7 +59,7 @@ namespace Servicenear.SuperadminAPI
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
                     Title = "Servicenear Superadmin Apis",
-                    Version = "v1",
+                    Version = "Release_Version_1.0.1(2903202301)",
                     Description = "API Services For Servicenear Superadmin Related Functions",
                 });
             });
