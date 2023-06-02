@@ -400,19 +400,20 @@ namespace Servicenear.DataCore.Repository
                 query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
             string assignedUser = "";
-            if (parms.CreatedUser > 0)
-            {
-                assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
-
-            }
+           
             if (parms.AssignedUser > 0)
             {
                 assignedUser = " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
             }
-            if (parms.CreatedUser > 0 && parms.AssignedUser > 0)
+            else
             {
-                assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + " or dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + ")";
+                assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser +")";
+
             }
+            //if (parms.CreatedUser > 0 && parms.AssignedUser > 0)
+            //{
+            //    assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + " or dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + ")";
+            //}
             query += assignedUser;
             if (parms.StatusType != "All")
             {
@@ -1611,6 +1612,20 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
                 return result;
             }
         }
+        public async Task<string> UpdateDifferentStatusesByType(UpdatingStatusTypeParam parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", parm.BranchID, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@StatusType", parm.StatusType, DbType.String, ParameterDirection.Input, -1);
+
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("UpdateDifferentStatusesByType", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+        
         public async Task<UserWiseVersionModel> GetBranchStatus(int BranchId)
         {
             using (var db = GetConnection())

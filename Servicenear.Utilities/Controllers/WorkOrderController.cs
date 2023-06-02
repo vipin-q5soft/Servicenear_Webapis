@@ -33,16 +33,16 @@ namespace Servicenear.UtilitesApi.Controllers
     {
         readonly IWorkOrderB _workOrderB;
         readonly INotificationService _smsService;
-        readonly ISmsRepository smsRepo;
+        //readonly ISmsRepository smsRepo;
         readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
-        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, ISmsRepository smsrepo, IConfiguration config) : base(config)
+        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config) : base(config)
         {
             _workOrderB = workOrderB;
             _smsService = smsService;
             configuration = config;
-            smsRepo = smsrepo;
+            //smsRepo = smsrepo;
             this.MemoryCacher = memoryCacher;
         }
         #region Job Related Methods

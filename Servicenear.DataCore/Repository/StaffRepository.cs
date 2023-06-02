@@ -32,7 +32,7 @@ namespace Servicenear.DataCore.Repository
             DynamicParameters LoginParms = new DynamicParameters();
             LoginParms.Add("@UserName", parms.UserName, DbType.String, ParameterDirection.Input, -1);
             LoginParms.Add("@Password", parms.Password, DbType.String, ParameterDirection.Input, -1);
-            string query = @"SELECT     dbo.StaffMaster.Name as Username,dbo.StaffMaster.UserType, dbo.StaffMaster.Password,dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID,(select dbo.BranchMaster.EcomSellerID from dbo.BranchMaster where dbo.BranchMaster.ID=dbo.ShopMaster.ParentBranchID) as ParentEcomSellerID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
+            string query = @"SELECT     dbo.StaffMaster.Name as Username,dbo.BranchMaster.WhatsappEnabled,dbo.BranchMaster.CoreUser,dbo.StaffMaster.UserType, dbo.StaffMaster.Password,dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID,(select dbo.BranchMaster.EcomSellerID from dbo.BranchMaster where dbo.BranchMaster.ID=dbo.ShopMaster.ParentBranchID) as ParentEcomSellerID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
                       dbo.ShopMaster.Address, dbo.ShopMaster.Id AS ShopId,dbo.BranchMaster.EcomSellerID,dbo.BranchMaster.BranchName,dbo.BranchMaster.Place, dbo.StaffMaster.PrivilegeJson AS UserPermissionsJson, dbo.StaffMaster.StatusPrivilegeJson,dbo.BranchMaster.CreatedOn as RegisteredDate,dbo.BranchMaster.BranchType
             FROM         dbo.BranchMaster LEFT OUTER JOIN
                       dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID RIGHT OUTER JOIN
@@ -82,7 +82,8 @@ namespace Servicenear.DataCore.Repository
                     Configuration = loginUser.ConfigurationJson,
                     Functionalities = JsonSeralization.DeSeralize<Dictionary<UserFunctionality, bool>>(loginUser.UserPermissionsJson),
                     JobStatusPrivileges = JsonSeralization.DeSeralize<Dictionary<StatusFunctionality, bool>>(loginUser.StatusPrivilegeJson),
-
+                    CoreUser=loginUser.CoreUser,
+                    WhatsappEnabled=loginUser.WhatsappEnabled,
                 };
                 return currentUser;
             }

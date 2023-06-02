@@ -19,5 +19,6 @@ namespace Servicenear.ModelCore.Models
         public bool EnablePaymentBanner { get; set; }
         public float PendingBillAmount { get; set; }
         public bool WhatsappEnabled { get; set; }
+        public bool CoreUser { get; set; }
     }
 }

@@ -33,5 +33,7 @@ namespace Servicenear.ModelCore.Models
         public int EcomSellerID { get; set; }
 
         public int ParentEcomSellerID { get; set; }
+        public bool CoreUser { get; set; }
+        public bool WhatsappEnabled { get; set; }
     }
 }

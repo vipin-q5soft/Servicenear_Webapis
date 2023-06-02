@@ -41,6 +41,8 @@ namespace Servicenear.StaffAPI
             //Inject services here
 
             services.AddScoped<IStaffB, StaffB>();
+            services.AddScoped<IPasswordB, PasswordB>();
+            services.AddScoped<IWorkOrderB, WorkOrderB>();
             services.AddScoped<INotificationService, SmsService>();
 
             //services.AddSwaggerGen(c =>
@@ -56,7 +58,7 @@ namespace Servicenear.StaffAPI
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
                     Title = "Servicenear Staff Apis",
-                    Version = "v1",
+                    Version = "Version_1.1(1004202301)",
                     Description = "API Services For Servicenear User Related Functions",
                 });
             });

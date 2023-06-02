@@ -451,6 +451,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.ChangePaymentBanner(parm);
         }
+        public Task<string> UpdateDifferentStatusesByType(UpdatingStatusTypeParam parm)
+        {
+            return _workOrderRepo.UpdateDifferentStatusesByType(parm);
+        }
         public async Task<UserWiseVersionModel> GetBranchStatus(int BranchId)
         {
             UserWiseVersionModel versionModel = new UserWiseVersionModel();
