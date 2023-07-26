@@ -16,5 +16,7 @@ namespace Servicenear.ModelCore.Models
         public string Extras { get; set; }
         public string JobNumberColor { get; set; }
         public string ContactColor { get; set; }
+        public string instaQr { get; set; }
+        public string whatsappQr { get; set; }
     }
 }

@@ -55,6 +55,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 BranchParms bParam = new BranchParms();
                 bParam.BranchID = Parms.BranchID;
                 BranchValidationModel result = await _workOrderB.GetBranchCredentials(bParam);
+                Parms.BranchName = result.BranchName;
                 ResponseObj responseobj = new ResponseObj();
                 bool DisableSMS = false;
                 if (!result.PaidUser && result.MonthlyCreditLimit > 0 && result.MonthlyCreditLimit < result.MonthlyUsage)
@@ -118,7 +119,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 BranchParms bParam = new BranchParms();
                 bParam.BranchID = Parms.BranchID;
                 BranchValidationModel result = await _workOrderB.GetBranchCredentials(bParam);
-
+                Parms.BranchName = result.BranchName;
 
                 ResponseObj responseobj = new ResponseObj();
                 bool DisableSMS = false;
@@ -1519,8 +1520,9 @@ namespace Servicenear.UtilitesApi.Controllers
                         if (CustomerCare.IsSMS)
                         {
                             _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
-                            try { 
-                            _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
+                            try
+                            {
+                                _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
                             }
                             catch (Exception ex) { }
                         }

@@ -399,22 +399,31 @@ namespace Servicenear.DataCore.Repository
             {
                 query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
-            string assignedUser = "";
-           
+          //  string assignedUser = "";
+
+            if (parms.CreatedUser > 0)
+            {
+                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+            }
             if (parms.AssignedUser > 0)
             {
-                assignedUser = " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
             }
-            else
-            {
-                assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser +")";
 
-            }
+            //if (parms.AssignedUser > 0)
+            //{
+            //    assignedUser = " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+            //}
+            //if (parms.CreatedUser>0)
+            //{
+            //    assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser +")";
+
+            //}
             //if (parms.CreatedUser > 0 && parms.AssignedUser > 0)
             //{
             //    assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + " or dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + ")";
             //}
-            query += assignedUser;
+            //query += assignedUser;
             if (parms.StatusType != "All")
             {
                 query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
