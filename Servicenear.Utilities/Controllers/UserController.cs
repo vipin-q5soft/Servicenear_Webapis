@@ -54,7 +54,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 {
                     string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
                     string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
-                    string OTPSMS = string.Format(OTPMessage, otp, "Servicenear");
+                    string OTPSMS = string.Format(OTPMessage, "Servicenear", otp);
 
                     if (_smsService.NotifySMS(phoneNumber, OTPSMS, OTPTemplate, 1))
                     {
