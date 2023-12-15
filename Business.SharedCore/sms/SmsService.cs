@@ -12,13 +12,13 @@ namespace Business.Shared.sms
 {
     public class SmsService : INotificationService
     {
-       
+
         private static string SMSAPI = "http://thesmsbuddy.com/api/v1/sms/send?key=GCq7MY4b6XLd1E9EOpA1xFrEjm2JaPES&type=1&to=#mobile&sender=QFSOFT&message=#message&flash=0&template_id=#templateId";
         private static string PromotionalSMSAPI = "http://thesmsbuddy.com/api/v1/sms/send?key=GCq7MY4b6XLd1E9EOpA1xFrEjm2JaPES&type=2&to=#mobile&sender=623355&message=#message&flash=0&template_id=#templateId";
 
         public SmsService()
         {
-           
+
         }
         //public SmsService(string api, string mobileNumber, string XApiKey)
         //{
@@ -31,7 +31,7 @@ namespace Business.Shared.sms
 
         #region SMS Sending Utilities 
 
-        public bool SendSms(string actualApiUrl,string mobileNumber)
+        public bool SendSms(string actualApiUrl, string mobileNumber)
         {
             if (string.IsNullOrEmpty(mobileNumber))
                 throw new ArgumentNullException();
@@ -46,26 +46,36 @@ namespace Business.Shared.sms
             return false;
 
         }
-     
+
         public bool Notify(string actualApiUrl, string contactNo)
         {
-            return SendSms(actualApiUrl,contactNo);
+            return SendSms(actualApiUrl, contactNo);
         }
-      
 
-
-        
-        public bool NotifySMS(string ContactNo, string Message, string TemplateId,int Type)
+        public bool CheckForValidPhoneNumber(string ContactNo)
         {
-            if (ContactNo.Length >= 10 && !ContactNo.StartsWith("100"))
+
+            string[] phoneNumberSeries = { "9", "8", "7", "6" };
+            if (phoneNumberSeries.Contains(ContactNo[0].ToString()))
+                return true;
+            else
+                return false;
+        }
+
+
+        public bool NotifySMS(string ContactNo, string Message, string TemplateId, int Type)
+        {
+
+            if (ContactNo.Length >= 10 && CheckForValidPhoneNumber(ContactNo))
             {
+
                 //string templateId = configuration.GetSection("AppSettings").GetValue<string>(StatusType + "Template");
                 //string SMSAPI = configuration.GetSection("AppSettings").GetValue<string>("SMSAPI");
                 //string APIKEY = configuration.GetSection("AppSettings").GetValue<string>("APIKEY");
 
                 string actualApiUrl;
-                if(Type==1)
-                    actualApiUrl= ConstructSmsUrl(SMSAPI,ContactNo, Message, TemplateId);
+                if (Type == 1)
+                    actualApiUrl = ConstructSmsUrl(SMSAPI, ContactNo, Message, TemplateId);
                 else
                     actualApiUrl = ConstructSmsUrl(PromotionalSMSAPI, ContactNo, Message, TemplateId);
 
@@ -78,12 +88,12 @@ namespace Business.Shared.sms
                 return false;
         }
 
-        private string GetLongUrl(string otp,string ApplicationUrl)
+        private string GetLongUrl(string otp, string ApplicationUrl)
         {
             string LongUrl = ApplicationUrl + "?K=" + otp;
             return LongUrl;
         }
-        public string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, string BranchName,string OTPMessage,string TemplateId)
+        public string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, string BranchName, string OTPMessage, string TemplateId)
         {
             string OTP;
             if (PhoneNumber.Substring(0, 3) == "100" || PhoneNumber.Substring(PhoneNumber.Length - 3, 3) == "107")
@@ -95,13 +105,13 @@ namespace Business.Shared.sms
                 OTP = GenerateRandomNo().ToString();
             }
             string OTPSMS = string.Format(OTPMessage, BranchName, OTP);
-           
+
             if (SendSMS)
-                NotifySMS(PhoneNumber, OTPSMS, TemplateId,1);
+                NotifySMS(PhoneNumber, OTPSMS, TemplateId, 1);
             return OTP;
 
         }
-        public string ConstructSmsUrl(string _apiUrl,string mobileNumber, string message, string templateId)
+        public string ConstructSmsUrl(string _apiUrl, string mobileNumber, string message, string templateId)
         {
             _apiUrl = _apiUrl.Replace("*", "&");
             _apiUrl = _apiUrl.Replace("#mobile", mobileNumber);
@@ -123,7 +133,7 @@ namespace Business.Shared.sms
             return _rdm.Next(_min, _max);
         }
 
-       
+
 
         #endregion
     }

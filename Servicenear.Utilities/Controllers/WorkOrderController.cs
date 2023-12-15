@@ -493,9 +493,10 @@ namespace Servicenear.UtilitesApi.Controllers
                                                                           ReviewParam.GReviewApi, ReviewParam.BranchAddress, ReviewParam.BranchContact);
                                             responseobj.SpecialMessage = CustomMessage;
 
-                                            _smsService.NotifySMS(result.ContactNo, CustomMessage, GReviewMessageTemplate, 2);
+                                            
                                             try
                                             {
+                                                _smsService.NotifySMS(result.ContactNo, CustomMessage, GReviewMessageTemplate, 2);
                                                 _workOrderB.SaveSMSLog(result.JobBranchID, result.ContactNo, CustomMessage, true, result.JobNo, "Google Review");
 
                                             }
@@ -690,7 +691,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
                 if (!result.UserActvieStatus)
-                    responseobj.ResponseData = "Anonymous User";
+                    responseobj.ResponseData = null;// "Anonymous User";
                 else
                     responseobj.ResponseData = result;
                 return Ok(responseobj);

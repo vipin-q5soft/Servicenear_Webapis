@@ -68,7 +68,7 @@ namespace Servicenear.UtilitesApi
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
                     Title = "Servicenear Apis",
-                    Version = "Release_Version_1.0.1.2(2607202301)",
+                    Version = "Release_Version_1.0.1.4(1512202301)",
                     Description = "API Services For Servicenear Job Related Functions",
                 });
             });

@@ -47,6 +47,8 @@ namespace Servicenear.UtilitesApi.Controllers
         {
             try
             {
+
+                int firstNum = phoneNumber[0];
                 string otp = _smsService.GenerateRandomNo().ToString();
                 string exist = await SaveOTP(phoneNumber, otp);
                 var response = new ResponseObj();
