@@ -471,9 +471,10 @@ namespace Servicenear.UtilitesApi.Controllers
                                     if (CustomerCare.IsSMS)
                                     {
 
-                                        _smsService.NotifySMS(result.ContactNo, CustomMessage, TemplateId, 1);
+
                                         try
                                         {
+                                            _smsService.NotifySMS(result.ContactNo, CustomMessage, TemplateId, 1);
                                             _workOrderB.SaveSMSLog(result.JobBranchID, result.ContactNo, CustomMessage, true, result.JobNo, "Update Order");
                                         }
                                         catch (Exception ex) { }
@@ -493,7 +494,7 @@ namespace Servicenear.UtilitesApi.Controllers
                                                                           ReviewParam.GReviewApi, ReviewParam.BranchAddress, ReviewParam.BranchContact);
                                             responseobj.SpecialMessage = CustomMessage;
 
-                                            
+
                                             try
                                             {
                                                 _smsService.NotifySMS(result.ContactNo, CustomMessage, GReviewMessageTemplate, 2);
@@ -1520,9 +1521,10 @@ namespace Servicenear.UtilitesApi.Controllers
 
                         if (CustomerCare.IsSMS)
                         {
-                            _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
+
                             try
                             {
+                                _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
                                 _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
                             }
                             catch (Exception ex) { }
@@ -1633,9 +1635,10 @@ namespace Servicenear.UtilitesApi.Controllers
                         // }
                         if (CustomerCare.IsSMS)
                         {
-                            _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
+
                             try
                             {
+                                _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
                                 _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
                             }
                             catch (Exception ex) { }
@@ -1799,9 +1802,10 @@ namespace Servicenear.UtilitesApi.Controllers
                     CustomMessage = string.Format(SMSMessage, sms.VehicleNumber, sms.DueDate,
                                            CustomerCare.BranchName, CustomerCare.ContactNo);
                     //}
-                    _smsService.NotifySMS(sms.PhoneNumber, CustomMessage, PollutionReminderTemplate, 1);
+
                     try
                     {
+                        _smsService.NotifySMS(sms.PhoneNumber, CustomMessage, PollutionReminderTemplate, 1);
                         _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), sms.PhoneNumber, CustomMessage, true, sms.PollutionID.ToString(), "Pollution");
                     }
                     catch (Exception ex) { }
@@ -1870,9 +1874,10 @@ namespace Servicenear.UtilitesApi.Controllers
                     CustomMessage = string.Format(SMSMessage, sms.VehicleNumber, sms.DueDate,
                                            CustomerCare.BranchName, CustomerCare.ContactNo);
                     //}
-                    _smsService.NotifySMS(sms.PhoneNumber, CustomMessage, PollutionReminderTemplate, 1);
+
                     try
                     {
+                        _smsService.NotifySMS(sms.PhoneNumber, CustomMessage, PollutionReminderTemplate, 1);
                         _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), sms.PhoneNumber, CustomMessage, true, sms.PollutionID.ToString(), "Express Order");
                     }
                     catch (Exception ex) { }
@@ -2484,9 +2489,10 @@ namespace Servicenear.UtilitesApi.Controllers
                         string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
                         if (IsSMS && smsSettings.Created)
                         {
-                            _smsService.NotifySMS(Parms.ContactNo, CustomMessage, AcceptedTemplate, 1);
+
                             try
                             {
+                                _smsService.NotifySMS(Parms.ContactNo, CustomMessage, AcceptedTemplate, 1);
                                 _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), Parms.ContactNo, CustomMessage, true, jobNumber, "Create Order");
                             }
                             catch (Exception ex) { }

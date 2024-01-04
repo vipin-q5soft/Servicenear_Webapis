@@ -13,7 +13,7 @@ namespace Servicenear.DataCore.Repository
 {
     public class AccountsRepository : ConnectionBase, IAccountRepositroy
     {
-        
+
 
 
         public AccountsRepository(string connectionString) : base(connectionString)
@@ -117,7 +117,8 @@ namespace Servicenear.DataCore.Repository
             if (!parms.IsShop)
                 query = @"select sum(Credit)-sum(debit) as OutStanding from accountsentry where LedgerName='OutStanding' And (FromID=@branchID OR ToID=@branchID) AND IsActive=1";
             else
-                query = "select sum(Credit)-sum(debit) as OutStanding from accountsentry where (FromID=@branchID OR ToID=@branchID) AND LedgerName='Revenue'  AND IsActive=1";
+                query = "select -(ISNULL(Sum(maxservicecost),0)-ISNULL(Sum(PartialPayment),0)) from workordertable where branchid=@branchID and WorkStatus='Shop Received' and (PaymentStatus='Not Paid' or PaymentStatus='Partial')And IsActive=1";
+            //query = "select sum(Credit)-sum(debit) as OutStanding from accountsentry where (FromID=@branchID OR ToID=@branchID) AND LedgerName='Revenue'  AND IsActive=1";
 
             using (var db = GetConnection())
             {
@@ -144,7 +145,7 @@ namespace Servicenear.DataCore.Repository
             }
 
 
-               
+
             using (var db = GetConnection())
             {
                 var income = await db.ExecuteScalarAsync(query, param);
@@ -181,7 +182,7 @@ namespace Servicenear.DataCore.Repository
                 param.Add("@LedgerGroupID", ledgerParms.LedgerGroupID, DbType.Int32, ParameterDirection.Input, -1);
                 param.Add("@BranchID", ledgerParms.BranchID, DbType.Int32, ParameterDirection.Input, -1);
                 param.Add("@CreatedBy", ledgerParms.CreatedBy, DbType.Int32, ParameterDirection.Input, -1);
-              
+
                 param.Add("@CreatedOn", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
                 param.Add("@IsVisible", ledgerParms.IsVisible, DbType.String, ParameterDirection.Input, -1);
 
@@ -222,7 +223,7 @@ namespace Servicenear.DataCore.Repository
                 param.Add("@ToType", ledgerParms.ToType, DbType.String, ParameterDirection.Input, -1);
                 param.Add("@BranchID", ledgerParms.BranchID, DbType.String, ParameterDirection.Input, -1);
                 param.Add("@CreatedBy", ledgerParms.CreatedBy, DbType.String, ParameterDirection.Input, -1);
-              
+
                 param.Add("@CreatedOn", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
 
 
@@ -276,7 +277,7 @@ namespace Servicenear.DataCore.Repository
             try
             {
                 if (invoiceParams == null) return "Failed";
-              
+
                 DynamicParameters param = new DynamicParameters();
                 param.Add("@ID", invoiceParams.ID, DbType.Int32, ParameterDirection.Input, -1);
                 //param.Add("@LedgerID", invoiceParams.LedgerID, DbType.String, ParameterDirection.Input, -1);
@@ -325,7 +326,7 @@ namespace Servicenear.DataCore.Repository
             WorkOrderDT.Columns.Add("UpdatedOn");
             WorkOrderDT.Columns.Add("UpdatedBy");
             WorkOrderDT.Columns.Add("CurrentFieldData");
-          
+
             int i = 1;
             foreach (string workOrder in parms)
             {
@@ -355,7 +356,7 @@ namespace Servicenear.DataCore.Repository
                 if (invoiceParams == null) return "Failed";
                 DynamicParameters param = new DynamicParameters();
                 param.Add("@ID", invoiceParams.ID, DbType.Int32, ParameterDirection.Input, -1);
-              
+
                 param.Add("@Date", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
                 param.Add("@Type", invoiceParams.Type, DbType.String, ParameterDirection.Input, -1);
                 param.Add("@Amount", invoiceParams.Amount, DbType.Double, ParameterDirection.Input, -1);
@@ -405,7 +406,7 @@ namespace Servicenear.DataCore.Repository
             WorkOrderDT.Columns.Add("UpdatedBy");
             WorkOrderDT.Columns.Add("CurrentFieldData");
 
-          
+
             int i = 1;
             // float Balance= 0;
             foreach (JobDetailsModel workOrder in JobIDDetails)
