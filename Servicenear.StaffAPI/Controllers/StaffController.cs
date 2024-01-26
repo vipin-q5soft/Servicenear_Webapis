@@ -32,14 +32,14 @@ namespace Servicenear.StaffAPI.Controllers
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
         readonly IPasswordB _passwordConfig;
-        public StaffController(IStaffB staff, IMemoryCache memoryCacher,INotificationService smsService, IConfiguration config, IWorkOrderB workB) : base(config)
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB) : base(config)
         {
             _workB = workB;
             _staffBusiness = staff;
             configuration = config;
             _smsService = smsService;
             this.MemoryCacher = memoryCacher;
-            
+
         }
 
 
@@ -1019,7 +1019,7 @@ namespace Servicenear.StaffAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
-       
+
         [HttpPost]
         public async Task<ActionResult> GetShops()
         {
@@ -1272,7 +1272,7 @@ namespace Servicenear.StaffAPI.Controllers
                 responseobj.Result = GeneralDTO.SuccessMessage;
                 string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
                 string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
-                string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, false, "Servicenear",OTPMessage,OTPTemplate);
+                string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, false, "Servicenear", OTPMessage, OTPTemplate);
                 responseobj.ResponseData = OTP;
                 SaveOTP(PhoneNumber, OTP);
                 return Ok(responseobj);
@@ -1312,7 +1312,7 @@ namespace Servicenear.StaffAPI.Controllers
             {
                 string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
                 string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
-                string OTP = _smsService.GenerateANDSendOTP(parm.PhoneNumber, true, parm.BranchName,OTPMessage,OTPTemplate);
+                string OTP = _smsService.GenerateANDSendOTP(parm.PhoneNumber, true, parm.BranchName, OTPMessage, OTPTemplate);
                 SaveOTP(parm.PhoneNumber, OTP);
                 ResponseObj returnObj = new ResponseObj();
                 returnObj.ResponseData = GeneralDTO.SuccessMessage;
@@ -1677,6 +1677,46 @@ namespace Servicenear.StaffAPI.Controllers
                 response.Result = GeneralDTO.SuccessMessage;
                 response.ResponseData = await _passwordConfig.ResetPassword(request);
                 return Ok(response);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpGet]
+
+        public async Task<ActionResult> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp)
+        {
+            try
+            {
+
+                var BranchProfile = await _staffBusiness.DeactivateStaffFaterOTPVerification(phoneNumber, otp);
+                ResponseObj returnObj = new ResponseObj();
+                returnObj.ResponseData = BranchProfile;
+                returnObj.Result = GeneralDTO.SuccessMessage;
+                return Ok(returnObj);
             }
             catch (ValidationException ex)
             {

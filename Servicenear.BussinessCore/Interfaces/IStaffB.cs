@@ -43,5 +43,6 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<string> UpdateBranchProfile(BranchProfileEdit BranchID);
         Task<string> SaveGeneratedOTP(OTPParam parm);
         Task<string> CompareOTP(OTPParam parm);
+        Task<string> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp);
     }
 }

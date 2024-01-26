@@ -15,7 +15,7 @@ namespace Servicenear.DataCore.Repository
 {
     public class StaffRepository : ConnectionBase, IStaffRepository
     {
-     
+
         #region Ctor
         public StaffRepository(string connectionstring) : base(connectionstring)
         {
@@ -27,7 +27,7 @@ namespace Servicenear.DataCore.Repository
         }
         #endregion
 
-        public async Task<CurrentUser> LoginAsync(LoginSearchParams parms,string LastUpdateDate)
+        public async Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)
         {
             DynamicParameters LoginParms = new DynamicParameters();
             LoginParms.Add("@UserName", parms.UserName, DbType.String, ParameterDirection.Input, -1);
@@ -47,7 +47,7 @@ namespace Servicenear.DataCore.Repository
                 if (loginUser == null)
                     throw new DomainException("Username/password is incorrect");
                 bool IsnewCustomer = false;
-              //  string LastUpdateDate = ConfigurationManager.AppSettings["LastUpdateDate"];
+                //  string LastUpdateDate = ConfigurationManager.AppSettings["LastUpdateDate"];
                 if (Convert.ToDateTime(LastUpdateDate) < loginUser.RegisteredDate)
                 {
                     IsnewCustomer = true;
@@ -82,8 +82,8 @@ namespace Servicenear.DataCore.Repository
                     Configuration = loginUser.ConfigurationJson,
                     Functionalities = JsonSeralization.DeSeralize<Dictionary<UserFunctionality, bool>>(loginUser.UserPermissionsJson),
                     JobStatusPrivileges = JsonSeralization.DeSeralize<Dictionary<StatusFunctionality, bool>>(loginUser.StatusPrivilegeJson),
-                    CoreUser=loginUser.CoreUser,
-                    WhatsappEnabled=loginUser.WhatsappEnabled,
+                    CoreUser = loginUser.CoreUser,
+                    WhatsappEnabled = loginUser.WhatsappEnabled,
                 };
                 return currentUser;
             }
@@ -108,7 +108,7 @@ namespace Servicenear.DataCore.Repository
                 var result = await Connection.ExecuteScalarAsync("LoginProcess", LoginParms, null, null, CommandType.StoredProcedure);
                 if (result.ToString() == GeneralDTO.SuccessMessage)
                 {
-                    CurrentUser user = await LoginAsync(parms,LastUpdateDate);
+                    CurrentUser user = await LoginAsync(parms, LastUpdateDate);
                     user.AuthKey = GuidString;
                     return user;
                 }
@@ -853,6 +853,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
                 return branchProfile;
             }
         }
+
         #region Get / Update Company Configuration
 
         public async Task<string> SetFeatureConfiguration(FeatureConfigRequest request)
@@ -913,7 +914,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
 
             param.Add("@AdminName", (parm.AdminName), DbType.String, ParameterDirection.Input, -1);
             param.Add("@UpdatedBy", parm.UpdatedBy, DbType.Int32, ParameterDirection.Input, -1);
-            param.Add("@UpdatedOn",DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
+            param.Add("@UpdatedOn", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
 
 
             using (var Connection = GetConnection())
@@ -923,8 +924,23 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
             }
 
         }
+
+
         #endregion
 
+        public async Task<string> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@PhoneNumber", phoneNumber, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@OTP", otp, DbType.String, ParameterDirection.Input, -1);
 
+
+            using (var Connection = GetConnection())
+            {
+                string Result = await Connection.ExecuteScalarAsync<string>("DeactivateStaffFaterOTPVerification", param, null, null, CommandType.StoredProcedure);
+                return Result;
+            }
+
+        }
     }
 }

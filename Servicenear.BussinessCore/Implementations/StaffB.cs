@@ -18,12 +18,12 @@ namespace Servicenear.BussinessCore.Implementations
         }
         public Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)
         {
-            return _staffRepo.LoginAsync(parms,LastUpdateDate);
+            return _staffRepo.LoginAsync(parms, LastUpdateDate);
 
         }
         public Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms, string LastUpdateDate)
         {
-            return _staffRepo.LoginProcessWithKey(parms,LastUpdateDate);
+            return _staffRepo.LoginProcessWithKey(parms, LastUpdateDate);
 
         }
         public Task<IEnumerable<StaffModel>> GetStaffAsync(SearchParms parms)
@@ -155,7 +155,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.CompareOTP(parm);
         }
-
+        public Task<string> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp)
+        {
+            return _staffRepo.DeactivateStaffFaterOTPVerification(phoneNumber, otp);
+        }
 
     }
 }

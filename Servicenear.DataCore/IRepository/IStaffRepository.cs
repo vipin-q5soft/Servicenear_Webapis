@@ -44,5 +44,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> SaveGeneratedOTP(OTPParam parm);
         Task<string> CompareOTP(OTPParam parm);
 
+        Task<string> DeactivateStaffFaterOTPVerification(string PhoneNumber, string OTP);
+
     }
 }
