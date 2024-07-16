@@ -18,7 +18,7 @@ namespace Servicenear.StaffAPI
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
-            
+
         }
         public string ContentRoot { get; }
         public IConfiguration Configuration { get; }
@@ -27,7 +27,7 @@ namespace Servicenear.StaffAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddCors(c => c.AddPolicy("All", h => h.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
-         
+
 
             services.AddControllers().AddNewtonsoftJson(x =>
             {
@@ -35,7 +35,7 @@ namespace Servicenear.StaffAPI
                 x.UseMemberCasing();
 
             });
-         
+
             services.AddMemoryCache();
 
             //Inject services here
@@ -58,7 +58,7 @@ namespace Servicenear.StaffAPI
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
                     Title = "Servicenear Staff Apis",
-                    Version = "Version_1.1(1004202301)",
+                    Version = "Version_1.1.1.1(0207202402)",
                     Description = "API Services For Servicenear User Related Functions",
                 });
             });
@@ -76,24 +76,24 @@ namespace Servicenear.StaffAPI
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-              
+
             }
             app.UseSwagger();
 #if DEBUG
             app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 #else
-                 app.UseSwaggerUI(options => options.SwaggerEndpoint("/staff/swagger/v1/swagger.json", "Servicenear Staff Apis"));
+            app.UseSwaggerUI(options => options.SwaggerEndpoint("/staff/swagger/v1/swagger.json", "Servicenear Staff Apis"));
 #endif
 
             // app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "Servicenear Apis"));
 
             app.UseRouting();
 
-       
-             app.UseCors("All");
-      
+
+            app.UseCors("All");
+
             app.UseAuthorization();
-           
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapDefaultControllerRoute();

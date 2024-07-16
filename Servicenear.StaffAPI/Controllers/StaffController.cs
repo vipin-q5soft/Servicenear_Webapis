@@ -16,6 +16,9 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Hosting;
 using Business.Shared.sms;
+using Razorpay.Api;
+using Org.BouncyCastle.Utilities.Encoders;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Servicenear.StaffAPI.Controllers
 {
@@ -32,12 +35,13 @@ namespace Servicenear.StaffAPI.Controllers
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
         readonly IPasswordB _passwordConfig;
-        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB) : base(config)
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, IPasswordB passwordB) : base(config)
         {
             _workB = workB;
             _staffBusiness = staff;
             configuration = config;
             _smsService = smsService;
+            _passwordConfig = passwordB;
             this.MemoryCacher = memoryCacher;
 
         }
@@ -1703,6 +1707,387 @@ namespace Servicenear.StaffAPI.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
+        }
+
+        [HttpPost]
+
+        public async Task<ActionResult> ResetAdminUserPassword([FromBody] ResetAdminUserParam request)
+        {
+            try
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.SuccessMessage;
+                response.ResponseData = await _passwordConfig.ResetAdminUserPassword(request);
+                return Ok(response);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
+
+
+        [HttpPost]
+        public async Task<ActionResult> InsertSubscriptionPaymentRequest(SubscriptionPaymentRquestParam param)
+        {
+            try
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.SuccessMessage;
+                string result = await _passwordConfig.InsertSubscriptionPaymentRequest(param);
+
+
+                return Ok(response);
+
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> GeneratePaymentLink(BranchParms param)
+        {
+            try
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.SuccessMessage;
+                ServicenearUsageBillModel result = await _passwordConfig.GetBillDetailsByBranch(param);
+
+                if (result != null && result.PendingBillAmount > 0)
+                {
+
+                    string PaymentLink = await generatePayLink(result);
+                    response.ResponseData = PaymentLink;
+                }
+                else
+                {
+
+                    response.ResponseData = "No Payment Amount";
+                }
+                return Ok(response);
+
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+        }
+        private async Task<string> generatePayLink(ServicenearUsageBillModel parm)
+        {
+            string razorPayKeyId = configuration.GetSection("AppSettings").GetValue<string>("RazorPayKeyId");
+            string razorPayKeySecret = configuration.GetSection("AppSettings").GetValue<string>("RazorPayKeySecret");
+            RazorpayClient client = new RazorpayClient(razorPayKeyId, razorPayKeySecret);
+
+            Dictionary<string, object> paymentLinkRequest = new Dictionary<string, object>();
+            paymentLinkRequest.Add("amount", parm.PendingBillAmount * 100);
+            paymentLinkRequest.Add("currency", "INR");
+
+            int expiry = (int)DateTime.UtcNow.AddMinutes(30).Subtract(new DateTime(1970, 1, 1)).TotalSeconds;
+            paymentLinkRequest.Add("expire_by", expiry);
+            string description = "Servicenear Payment of Shop " + parm.BranchName + " Up To " + DateTime.Now.ToString("yyyy") + " " + DateTime.Now.ToString("MMMM");
+            paymentLinkRequest.Add("description", description);
+
+            var branchIdBytes = System.Text.Encoding.UTF8.GetBytes(parm.BranchName + "," + parm.BranchId.ToString());
+            string callbackUrl = configuration.GetSection("AppSettings").GetValue<string>("CallbackUrl");
+            string bas64HashString = Base64UrlEncoder.Encode(branchIdBytes);
+            paymentLinkRequest.Add("callback_url", callbackUrl + bas64HashString);
+            paymentLinkRequest.Add("callback_method", "get");
+
+            PaymentLink paymentlink = client.PaymentLink.Create(paymentLinkRequest);
+            try
+            {
+                object requestObj = new
+                {
+                    amount = (parm.PendingBillAmount * 100),
+                    description = description,
+                    expiry = expiry,
+                    callback_url = callbackUrl + bas64HashString,
+                };
+                object responseObj = new
+                {
+
+                    paymentUrl = paymentlink["short_url"].ToString(),
+                    PaymentReffId = paymentlink["id"].ToString(),
+
+                };
+                _passwordConfig.InsertIncomingApiLog("PaymentLinkCreation", JsonConvert.SerializeObject(requestObj), JsonConvert.SerializeObject(responseObj), "OutGooing");
+                SubscriptionPaymentRquestParam subscriptionParm = new SubscriptionPaymentRquestParam();
+                subscriptionParm.BranchId = parm.BranchId;
+                subscriptionParm.PaymentReffId = paymentlink["id"].ToString();
+                subscriptionParm.PaymentStatus = "Initiated";
+                subscriptionParm.SubscriptionAmount = parm.PendingBillAmount;
+
+                await _passwordConfig.InsertSubscriptionPaymentRequest(subscriptionParm);
+            }
+            catch (Exception)
+            {
+
+
+            }
+            return paymentlink["short_url"].ToString();
+        }
+
+
+
+        [HttpPost]
+
+        public async Task<ActionResult> GetRazorpayPaymentStatusByReffId(PaymentStatusCheckParam parm)
+        {
+
+
+
+            try
+            {
+                PaymentLink payment = getPaymentStatus(parm.PaymentReffId);
+                var paymentStatus = payment["payments"];
+                if (payment != null && paymentStatus[0]["status"] == "captured")
+                {
+
+                    InvoicePaymentParam paymentParam = new InvoicePaymentParam();
+                    paymentParam.BranchId = parm.BranchId;
+                    paymentParam.Amount = paymentStatus[0]["amount"] / 100;
+                    string result = await _workB.UpdatePaymentStatus(paymentParam);
+                    await _passwordConfig.UpdatePaymentVerifiedStatus(parm.PaymentReffId, parm.BranchId);
+                }
+
+
+                ResponseObj response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = payment;
+                return Ok(response);
+
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpGet]
+
+        public async Task<ActionResult> UpdateAllRazorPayPaymentStatus()
+        {
+
+
+
+            try
+            {
+                IEnumerable<PaymentStatusCheckParam> paymentStatusCheckParams = await _passwordConfig.GetAllPaymentsNotVerifies();
+                foreach (var item in paymentStatusCheckParams)
+                {
+                    PaymentLink payment = getPaymentStatus(item.PaymentReffId);
+                    var paymentStatus = payment["payments"];
+                    if (payment != null && paymentStatus[0]["status"] == "captured")
+                    {
+
+                        InvoicePaymentParam paymentParam = new InvoicePaymentParam();
+                        paymentParam.BranchId = item.BranchId;
+                        paymentParam.Amount = paymentStatus[0]["amount"] / 100;
+                        string result = await _workB.UpdatePaymentStatus(paymentParam);
+                        await _passwordConfig.UpdatePaymentVerifiedStatus(item.PaymentReffId, item.BranchId);
+                    }
+                }
+
+
+
+                ResponseObj response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = GeneralDTO.SuccessMessage;
+                return Ok(response);
+
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+
+        public async Task<ActionResult> RazorPayCallback(RazorPayCallBackParam parm)
+        {
+            try
+            {
+                ResponseObj returnObj = new ResponseObj();
+                returnObj.Result = GeneralDTO.SuccessMessage;
+                var base64EncodedBytes = Base64UrlEncoder.DecodeBytes(parm.BranchDetailsHash);
+                string branchIdString = System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
+                _passwordConfig.InsertIncomingApiLog("RazorPayCallback", JsonConvert.SerializeObject(parm), null, "Incoming");
+                if (branchIdString != "" && parm.RazorpayPaymentLinkStatus.ToLower() == "paid")
+                {
+                    int branchId = 0;
+                    int.TryParse(branchIdString.Split(',')[1], out branchId);
+                    if (branchId > 0)
+                    {
+
+
+
+                        PaymentLink payment = getPaymentStatus(parm.RazorpayPaymentLinkId);
+                        var paymentStatus = payment["payments"];
+                        if (payment != null && paymentStatus[0]["status"] == "captured")
+                        {
+
+                            InvoicePaymentParam paymentParam = new InvoicePaymentParam();
+                            paymentParam.BranchId = branchId;
+                            paymentParam.Amount = paymentStatus[0]["amount"] / 100;
+                            string result = await _workB.UpdatePaymentStatus(paymentParam);
+                            await _passwordConfig.UpdatePaymentVerifiedStatus(parm.RazorpayPaymentLinkId, branchId);
+                            returnObj.ResponseData = result;
+                        }
+                        returnObj.ResponseData = "No Branch Details";
+                    }
+                    returnObj.ResponseData = "Payment Failed";
+                    returnObj.Result = GeneralDTO.FailedMessage;
+                }
+                return Ok(returnObj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+        private PaymentLink getPaymentStatus(string RazorpayPaymentId)
+        {
+            string razorPayKeyId = configuration.GetSection("AppSettings").GetValue<string>("RazorPayKeyId");
+            string razorPayKeySecret = configuration.GetSection("AppSettings").GetValue<string>("RazorPayKeySecret");
+            RazorpayClient client = new RazorpayClient(razorPayKeyId, razorPayKeySecret);
+
+            PaymentLink paymentLink = client.PaymentLink.Fetch(RazorpayPaymentId);
+
+
+            return paymentLink;
         }
 
         [HttpGet]

@@ -2,6 +2,7 @@
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Servicenear.BussinessCore.Implementations
@@ -33,13 +34,42 @@ namespace Servicenear.BussinessCore.Implementations
             OTPParam param = new OTPParam();
             param.PhoneNumber = reset.PhoneNumber;
             param.OTP = reset.Otp;
-            
-            var isValidOtp =await staff.CompareOTP(param);
 
-            if (isValidOtp==GeneralDTO.FailedMessage)
+            var isValidOtp = await staff.CompareOTP(param);
+
+            if (isValidOtp == GeneralDTO.FailedMessage)
                 throw new DomainException("Invalid Otp");
 
             return await userRepo.ResetPassword(reset);
+        }
+        public async Task<ResponseObj> ResetAdminUserPassword(ResetAdminUserParam resetRequest)
+        {
+            return await userRepo.ResetAdminUserPassword(resetRequest);
+        }
+
+        public async Task<ServicenearUsageBillModel> GetBillDetailsByBranch(BranchParms parm)
+
+        {
+            return await userRepo.GetBillDetailsByBranch(parm);
+
+        }
+
+        public async Task<string> InsertIncomingApiLog(string callBackUrl, string requestData, string responseData, string apiType)
+        {
+            return await userRepo.InsertIncomingApiLog(callBackUrl, requestData, responseData, apiType);
+        }
+        public async Task<string> InsertSubscriptionPaymentRequest(SubscriptionPaymentRquestParam parm)
+        {
+            return await userRepo.InsertSubscriptionPaymentRequest(parm);
+        }
+        public async Task<ResponseObj> UpdatePaymentVerifiedStatus(string RazorpayPaymentLinkId, int branchId)
+        {
+            return await userRepo.UpdatePaymentVerifiedStatus(RazorpayPaymentLinkId, branchId);
+        }
+
+        public async Task<IEnumerable<PaymentStatusCheckParam>> GetAllPaymentsNotVerifies()
+        {
+            return await userRepo.GetAllPaymentsNotVerifies();
         }
     }
 }
