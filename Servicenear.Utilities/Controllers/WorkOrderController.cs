@@ -62,12 +62,13 @@ namespace Servicenear.UtilitesApi.Controllers
                 {
                     DisableSMS = true;
                 }
-                //else if (!result.PaidUser && result.MonthlyCreditLimit < result.MonthlyUsage)
-                //{
-                //    responseobj.ResponseData = "Usage Limit Exceeded";
-                //    responseobj.Result = GeneralDTO.FailedMessage;
-                //}
-                //else 
+                if (!result.PaidUser && result.MonthlyCreditLimit < result.MonthlyUsage)
+                {
+                    responseobj.ResponseData = "Usage Limit Exceeded";
+                    //  responseobj.ResponseData = GeneralDTO.FailedMessage;
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                else
                 if (!result.IsActive)
                 {
                     responseobj.ResponseData = "Deactivated User";
@@ -127,8 +128,14 @@ namespace Servicenear.UtilitesApi.Controllers
                 {
                     DisableSMS = true;
                 }
-
-                if (!result.IsActive)
+                if (!result.PaidUser && result.MonthlyCreditLimit < result.MonthlyUsage)
+                {
+                    responseobj.ResponseData = "Usage Limit Exceeded";
+                    //  responseobj.ResponseData = GeneralDTO.FailedMessage;
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                else
+              if (!result.IsActive)
                 {
                     responseobj.ResponseData = "Deactivated User";
                     responseobj.Result = GeneralDTO.FailedMessage;
@@ -1574,85 +1581,112 @@ namespace Servicenear.UtilitesApi.Controllers
         {
             try
             {
-                string passCode = UtilitesFunctions.CreateRandomPassword(4);
-                ExpressJobReturnModel result = await _workOrderB.SaveExpressWorkOrderByBranchType(Parms, passCode);
+
+                BranchParms bParam = new BranchParms();
+                bParam.BranchID = Parms.BranchID;
+                BranchValidationModel branchStatus = await _workOrderB.GetBranchCredentials(bParam);
+                //  Parms.BranchName = result.BranchName;
                 ResponseObj responseobj = new ResponseObj();
-                responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = result.JobNo;
-                try
+                bool DisableSMS = false;
+                if (!branchStatus.PaidUser && branchStatus.MonthlyCreditLimit > 0 && branchStatus.MonthlyCreditLimit < branchStatus.MonthlyUsage)
                 {
-
-                    //  NameValueCollection StatusMessages = ConfigurationManager.GetSection("StatusMessages")
-                    //     as NameValueCollection;
-                    bool SMSQueueEnabled = Convert.ToBoolean(configuration.GetSection("AppSettings").GetValue<string>("SMSQueueEnabled"));
-                    if (SMSQueueEnabled)
-                    {
-                        #region For Messaging Using Messaging Queue
-                        var updated = new WorkOrderUpdatedQueue
-                        {
-                            BranchID = Convert.ToInt32(Parms.BranchID),
-                            BranchName = result.BranchName,
-                            Mobile = result.ContactNo,
-                            WorkStatus = "Delivered",
-                            PassCode = result.PassCode,
-                            JobNumber = result.JobNo,
-
-                        };
-                        updated.Validate();
-                        MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderUpdated_Queue, updated);
-                        #endregion
-                    }
-                    else
-                    {
-                        #region old code for messaging
-                        string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-                        string longUrl = UtilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
-                        //List<string> urlProviders = new List<string>
-                        //        {
-                        //        ConfigurationManager.AppSettings["ShortenAPI1"],
-                        //        ConfigurationManager.AppSettings["ShortenAPI2"],
-                        //        ConfigurationManager.AppSettings["ShortenAPI3"],
-
-                        //        };
-                        // ShortUrlService shortUrlService = new ShortUrlService(urlProviders);
-
-                        BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(Parms.BranchID));
-                        string CustomMessage = "";
-                        string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("Delivered");
-                        string DeliveredTemplate = configuration.GetSection("AppSettings").GetValue<string>("DeliveredTemplate");
-                        //if (Parms.BranchType == "Computer")
-                        //{
-                        //    CustomMessage = string.Format(StatusMessages["Type2Delivered"],
-                        //                           result.BranchName, result.JobNo,
-                        //                           CustomerCare.ContactNo, longUrl);
-                        //}
-                        //else
-                        //{
-                        CustomMessage = string.Format(SMSMessage,
-                                                    result.BranchName, result.JobNo,
-                                                    CustomerCare.ContactNo, longUrl);
-
-                        // }
-                        if (CustomerCare.IsSMS)
-                        {
-
-                            try
-                            {
-                                _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
-                                _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
-                            }
-                            catch (Exception ex) { }
-                        }
-                        #endregion
-
-                    }
-
-
+                    DisableSMS = true;
                 }
-                catch (ArgumentException arEx)
+                if (!branchStatus.PaidUser && branchStatus.MonthlyCreditLimit < branchStatus.MonthlyUsage)
                 {
+                    responseobj.ResponseData = "Usage Limit Exceeded";
+                    //  responseobj.ResponseData = GeneralDTO.FailedMessage;
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                else
+                if (!branchStatus.IsActive)
+                {
+                    responseobj.ResponseData = "Deactivated User";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
+                else
+                {
+                    string passCode = UtilitesFunctions.CreateRandomPassword(4);
+                    ExpressJobReturnModel result = await _workOrderB.SaveExpressWorkOrderByBranchType(Parms, passCode);
+                    //  ResponseObj responseobj = new ResponseObj();
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                    responseobj.ResponseData = result.JobNo;
+                    try
+                    {
 
-                    responseobj.ResponseData = arEx;
+                        //  NameValueCollection StatusMessages = ConfigurationManager.GetSection("StatusMessages")
+                        //     as NameValueCollection;
+                        bool SMSQueueEnabled = Convert.ToBoolean(configuration.GetSection("AppSettings").GetValue<string>("SMSQueueEnabled"));
+                        if (SMSQueueEnabled)
+                        {
+                            #region For Messaging Using Messaging Queue
+                            var updated = new WorkOrderUpdatedQueue
+                            {
+                                BranchID = Convert.ToInt32(Parms.BranchID),
+                                BranchName = result.BranchName,
+                                Mobile = result.ContactNo,
+                                WorkStatus = "Delivered",
+                                PassCode = result.PassCode,
+                                JobNumber = result.JobNo,
+
+                            };
+                            updated.Validate();
+                            MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderUpdated_Queue, updated);
+                            #endregion
+                        }
+                        else
+                        {
+                            #region old code for messaging
+                            string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
+                            string longUrl = UtilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
+                            //List<string> urlProviders = new List<string>
+                            //        {
+                            //        ConfigurationManager.AppSettings["ShortenAPI1"],
+                            //        ConfigurationManager.AppSettings["ShortenAPI2"],
+                            //        ConfigurationManager.AppSettings["ShortenAPI3"],
+
+                            //        };
+                            // ShortUrlService shortUrlService = new ShortUrlService(urlProviders);
+
+                            BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(Parms.BranchID));
+                            string CustomMessage = "";
+                            string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("Delivered");
+                            string DeliveredTemplate = configuration.GetSection("AppSettings").GetValue<string>("DeliveredTemplate");
+                            //if (Parms.BranchType == "Computer")
+                            //{
+                            //    CustomMessage = string.Format(StatusMessages["Type2Delivered"],
+                            //                           result.BranchName, result.JobNo,
+                            //                           CustomerCare.ContactNo, longUrl);
+                            //}
+                            //else
+                            //{
+                            CustomMessage = string.Format(SMSMessage,
+                                                        result.BranchName, result.JobNo,
+                                                        CustomerCare.ContactNo, longUrl);
+
+                            // }
+                            if (CustomerCare.IsSMS)
+                            {
+
+                                try
+                                {
+                                    _smsService.NotifySMS(result.ContactNo, CustomMessage, DeliveredTemplate, 1);
+                                    _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), result.ContactNo, CustomMessage, true, result.JobNo, "Express Order");
+                                }
+                                catch (Exception ex) { }
+                            }
+                            #endregion
+
+                        }
+
+
+                    }
+                    catch (ArgumentException arEx)
+                    {
+
+                        responseobj.ResponseData = arEx;
+                    }
+
                 }
                 return Ok(responseobj);
             }
