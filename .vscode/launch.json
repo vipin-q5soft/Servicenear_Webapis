@@ -11,9 +11,9 @@
             "request": "launch",
             "preLaunchTask": "build",
             // If you have changed target frameworks, make sure to update the program path.
-            "program": "${workspaceFolder}/Ecommerse.APICore/bin/Debug/netcoreapp3.1/Ecommerse.APICore.dll",
+            "program": "${workspaceFolder}/Servicenear.Utilities/bin/Debug/netcoreapp3.1/Servicenear.UtilitesApi.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/Ecommerse.APICore",
+            "cwd": "${workspaceFolder}/Servicenear.Utilities",
             "stopAtEntry": false,
             // Enable launching a web browser when ASP.NET Core starts. For more information: https://aka.ms/VSCode-CS-LaunchJson-WebBrowser
             "serverReadyAction": {
