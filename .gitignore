@@ -1,32 +1,34 @@
-﻿Servicenear.StaffAPI/bin
-Servicenear.StaffAPI/obj
-Servicenear.Utilities/bin
-Servicenear.Utilities/obj
-Servicenear.ModelCore/bin
-Servicenear.SMSQueue/bin
-Servicenear.SMSQueue/obj
-Servicenear.ModelCore/obj
-Servicenear.BussinessCore/obj
-Servicenear.DataCore/obj
-Framework.SharedCore/obj
-Servicenear.BussinessCore/bin
-Servicenear.Campaign/bin
-Servicenear.DataCore/bin
-Servicenear.ModelCore/bin
-Servicenear.Campaign/obj
-Servicenear.DataCore/obj
-Servicenear.ModelCore/obj
-Servicenear.BussinessCore/obj
-Business.SharedCore/obj
-Servicenear.Accounts/bin
-Servicenear.Accounts/obj
-Servicenear.MBill/bin
-Servicenear.MBill/obj
-Servicenear.SuperAdmin/bin
-Servicenear.SuperAdmin/obj
-Framework.SharedCore/bin
-Business.SharedCore/bin
-Servicenear.BussinessCore/.DS_Store
+﻿# From .NET Core 3.0 you can use the command: `dotnet new gitignore` to generate a customizable .gitignore file
+
+*.swp
+*.*~
+project.lock.json
 .DS_Store
-.vs
+*.pyc
+
+# Visual Studio Code
 .vscode
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+# Visual Studio 2015
+.vs/
