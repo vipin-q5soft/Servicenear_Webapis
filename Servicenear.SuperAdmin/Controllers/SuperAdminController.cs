@@ -381,6 +381,105 @@ namespace Servicenear.SuperadminAPI.Controllers
 
         }
 
+
+
+        [HttpPost]
+        public async Task<ActionResult> GetTotalCountAndTodaysTotal(BranchTypeModel parm)
+        {
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                if (parm.AccessKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.GetTotalCountAndTodaysTotal(parm.BranchType);
+                    ResponseObj responseobj = new ResponseObj();
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                    responseobj.ResponseData = result;
+                    return Ok(responseobj);
+
+                }
+                else
+                {
+                    return Unauthorized();
+                }
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> GetBranchWorkOrderCount(BranchTypeModel parm)
+        {
+            try
+            {
+                string Q5Pin = configuration.GetSection("AppSettings").GetValue<string>("Q5Pin");
+                if (parm.AccessKey == Q5Pin)
+                {
+
+                    var result = await _workOrderB.GetBranchWorkOrderCount(parm.BranchType);
+                    ResponseObj responseobj = new ResponseObj();
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                    responseobj.ResponseData = result;
+                    return Ok(responseobj);
+                }
+                else
+                {
+                    return Unauthorized();
+                }
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+        }
+
         [HttpPost]
 
         public async Task<ActionResult> SaveRemoteConfig(RemoteConfigParam param)
@@ -791,7 +890,7 @@ namespace Servicenear.SuperadminAPI.Controllers
                 if (param.SecurityKey == Q5Pin)
                 {
 
-                    var result = await _workOrderB.UpdateMonthlyCreditLimit(param.BranchId,param.MonthlyCreditLimit);
+                    var result = await _workOrderB.UpdateMonthlyCreditLimit(param.BranchId, param.MonthlyCreditLimit);
                     responseobj.ResponseData = result;
                     responseobj.Result = GeneralDTO.SuccessMessage;
 
@@ -1100,7 +1199,7 @@ namespace Servicenear.SuperadminAPI.Controllers
                 {
 
                     var result = await _workOrderB.ChangePaymentBanner(param);
-                    
+
                     responseobj.ResponseData = result;
                     responseobj.Result = GeneralDTO.SuccessMessage;
 
