@@ -10,6 +10,9 @@ using Servicenear.BussinessCore.Implementations;
 using MySqlConnector;
 using System.Data.SqlClient;
 using Business.Shared.sms;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace Servicenear.StaffAPI
 {
@@ -29,13 +32,13 @@ namespace Servicenear.StaffAPI
             services.AddCors(c => c.AddPolicy("All", h => h.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
 
 
-            services.AddControllers().AddNewtonsoftJson(x =>
-            {
-                x.SerializerSettings.NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore;
-                x.UseMemberCasing();
+            //services.AddControllers().AddNewtonsoftJson(x =>
+            //{
+            //    x.SerializerSettings.NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore;
+            //    x.UseMemberCasing();
 
-            });
-
+            //});
+            services.AddControllers();
             services.AddMemoryCache();
 
             //Inject services here
@@ -62,6 +65,22 @@ namespace Servicenear.StaffAPI
                     Description = "API Services For Servicenear User Related Functions",
                 });
             });
+            //Added JWT Authentication Configuration 
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidAudience = "Servicenear",
+                    ValidIssuer = "Servicenear",
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(this.Configuration["JWTSignInKey"]))
+
+                };
+            });
+
             // Read the connection string from appsettings.
             string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
 
@@ -92,7 +111,8 @@ namespace Servicenear.StaffAPI
 
             app.UseCors("All");
 
-            app.UseAuthorization();
+            app.UseAuthentication();//this checks the user is valid
+            app.UseAuthorization();//this checks user has valid roles
 
             app.UseEndpoints(endpoints =>
             {

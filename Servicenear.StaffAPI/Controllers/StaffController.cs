@@ -2139,6 +2139,38 @@ namespace Servicenear.StaffAPI.Controllers
             parm.OTP = OTP.ToString();
             return await _staffBusiness.SaveGeneratedOTP(parm);
         }
+
+        /// <summary>
+        /// Setting refresh token to into Cookie
+        /// </summary>
+        /// <param name="refreshToken"></param>
+        private void setTokenCookie(string refreshToken)
+        {
+            // append cookie with refresh token to the http response
+            var cookieOptions = new CookieOptions
+            {
+                SameSite = SameSiteMode.None,
+                HttpOnly = true,
+                Secure = true,
+                Expires = DateTime.UtcNow.AddDays(7)
+            };
+            Response.Cookies.Delete("refreshToken");
+
+            Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
+        }
+
+        /// <summary>
+        /// Getting the Ip Address from the request
+        /// </summary>
+        /// <returns></returns>
+        private string getIpAddress()
+        {
+            // get source ip address for the current request
+            if (Request.Headers.ContainsKey("X-Forwarded-For"))
+                return Request.Headers["X-Forwarded-For"];
+            else
+                return HttpContext.Connection.RemoteIpAddress.MapToIPv4().ToString();
+        }
         #endregion
     }
 }
