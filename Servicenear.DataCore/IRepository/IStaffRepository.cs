@@ -38,6 +38,17 @@ namespace Servicenear.DataCore.IRepository
         Task<string> SetFeatureConfiguration(FeatureConfigRequest request);
         Task<string> GetFeatureConfiguration(int userId);
         Task<string> InsertBranch(BranchParams parm);
+
+        /// <summary>
+        /// A update has done in stored procedure to RETURN THE branch id once it created
+        /// </summary>
+        /// <param name="parm"></param>
+        /// <returns></returns> <summary>
+        /// 
+        /// </summary>
+        /// <param name="parm"></param>
+        /// <returns>BranchId</returns>
+        Task<string> InsertBranch_Subscription(BranchParams parm);
         Task<IEnumerable<BranchMasterModel>> GetAllCompanyBranches(int BranchID);
         Task<BranchProfileModel> GetBranchProfile(int BranchID);
         Task<string> UpdateBranchProfile(BranchProfileEdit parm);

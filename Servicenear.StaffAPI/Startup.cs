@@ -10,6 +10,8 @@ using Servicenear.BussinessCore.Implementations;
 using MySqlConnector;
 using System.Data.SqlClient;
 using Business.Shared.sms;
+using Framework.SharedCore.FeatureFlag;
+using Servicenear.BussinessCore.Implementations.SubscriptionModule;
 
 namespace Servicenear.StaffAPI
 {
@@ -44,6 +46,8 @@ namespace Servicenear.StaffAPI
             services.AddScoped<IPasswordB, PasswordB>();
             services.AddScoped<IWorkOrderB, WorkOrderB>();
             services.AddScoped<INotificationService, SmsService>();
+            services.AddScoped<ISubscriptionService,SubscriptionService>();
+            services.AddScoped<IFeatureFlagManager,FeatureFlagManager>();
 
             //services.AddSwaggerGen(c =>
             //{

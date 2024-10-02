@@ -712,6 +712,44 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             }
 
         }
+        
+        /// <summary>
+        /// A update has done in stored procedure to RETURN THE branch id once it created
+        /// </summary>
+        /// <param name="parm"></param>
+        /// <returns></returns> <summary>
+        /// 
+        /// </summary>
+        /// <param name="parm"></param>
+        /// <returns>BranchId</returns>
+        public async Task<string> InsertBranch_Subscription(BranchParams parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+
+            param.Add("@Id", parm.BranchID);
+            param.Add("@CompanyID", parm.CompanyID);
+            param.Add("@Name", parm.Name);
+            param.Add("@PhoneNumber", parm.PhoneNumber);
+            param.Add("@UserName", parm.Username);
+            param.Add("@Password", parm.Password);
+            param.Add("@PrivilegeJson", GetShopFunctionality().ToJson());
+            param.Add("@StatusPrivilegeJson", GetShopDefaultStatus().ToJson());
+            param.Add("@CreatedBy", parm.CreatedBy);
+            param.Add("@CreatedOn", DateTime.Now);
+            //param.Add("@BranchId", parm.BranchID);
+            param.Add("@ShopName", parm.ShopName);
+            param.Add("@Place", parm.Place);
+            param.Add("@BranchCode", parm.BranchCode);
+            param.Add("@StaffID", parm.StaffID);
+
+
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("InsertBranch_Subscription", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
 
 
         #endregion

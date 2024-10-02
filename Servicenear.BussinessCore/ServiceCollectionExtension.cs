@@ -2,6 +2,8 @@
 using Servicenear.DataCore.Repository;
 using Servicenear.DataCore.IRepository;
 using MySql.Data.MySqlClient;
+using Servicenear.DataCore.Repository.Subscription;
+using Servicenear.DataCore.IRepository.Subscription;
 
 namespace Servicenear.BussinessCore
 {
@@ -20,6 +22,12 @@ namespace Servicenear.BussinessCore
             services.AddTransient(typeof(ISMSCampaignRepository), typeof(SMSCampaignRepository));
             services.AddTransient(typeof(IReportsRepository), typeof(ReportsRepository));
             services.AddTransient(typeof(ISmsRepository), typeof(SmsRepository));
+            
+            //Subscription Services
+            services.AddTransient(typeof(ISubscriptionMasterRepository), typeof(SubscriptionMasterRepository));
+            services.AddTransient(typeof(IBranchSubscriptionRepository), typeof(BranchSubscriptionRepository));
+            
+            
             if (!string.IsNullOrWhiteSpace(dbPath))
                 services.AddTransient<IDeviceLogRepository>(x =>
                         new DeviceLogRepository(new MySqlConnection(dbPath)));

@@ -1,4 +1,6 @@
 ﻿
+using Framework.SharedCore.FeatureFlag;
+using Servicenear.BussinessCore.Implementations.SubscriptionModule;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -11,10 +13,17 @@ namespace Servicenear.BussinessCore.Implementations
     public class StaffB : IStaffB
     {
         readonly IStaffRepository _staffRepo;
+
+        readonly IFeatureFlagManager _featureFlagManager;
+        readonly ISubscriptionService _subscriptionService;
         private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
-        public StaffB(IStaffRepository staffRepository)
+        public StaffB(IStaffRepository staffRepository,
+        ISubscriptionService subscriptionService,
+         IFeatureFlagManager featureFlagManager)
         {
             _staffRepo = staffRepository;
+            _subscriptionService = subscriptionService;
+            _featureFlagManager = featureFlagManager;
         }
         public Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)
         {
@@ -95,9 +104,18 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.InsertVendor(parm);
         }
-        public Task<string> InsertBranch(BranchParams parm)
+        public async Task<string> InsertBranch(BranchParams parm)
         {
-            return _staffRepo.InsertBranch(parm);
+            if (!_featureFlagManager.IsFeatureEnabled(FlagNames.SubScriptionEnabled))
+            {
+                return await _staffRepo.InsertBranch(parm);
+            }
+
+            var branch = await _staffRepo.InsertBranch_Subscription(parm);
+            var branchId = int.Parse(branch);
+            await _subscriptionService.CreateSubscriptionForNewUser(branchId);
+            branch = GeneralDTO.SuccessMessage; 
+            return branch;
         }
         public Task<string> NewCompanyRegistration(NewCompanyModel parm)
         {
