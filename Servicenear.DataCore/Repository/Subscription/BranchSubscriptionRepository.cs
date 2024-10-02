@@ -30,17 +30,31 @@ namespace Servicenear.DataCore.Repository.Subscription
 
             using var db = GetConnection();
             {
-                
-                    try
-                    {
-                        var result = await db.ExecuteAsync(query, subscriptions);
-                        return result == subscriptions.Count();
-                    }
-                    catch
-                    {
-                      
-                        throw;
-                    }
+
+                try
+                {
+                    var result = await db.ExecuteAsync(query, subscriptions);
+                    return result == subscriptions.Count();
+                }
+                catch
+                {
+
+                    throw;
+                }
+            }
+        }
+
+        public async Task<IEnumerable<BranchSubscriptionDto>> GetBranchSubscriptionsByBranchIdAsync(int branchId)
+        {
+            const string sql = @"
+            SELECT ID, BranchID, BzID, FeatureID, ValidityTill, CreatedDatetime, UpdatedDatetime, IsActive
+            FROM BranchSubscription
+            WHERE BranchID = @BranchId";
+
+            using var db = GetConnection();
+            {
+                var parameters = new { BranchId = branchId };
+                return await db.QueryAsync<BranchSubscriptionDto>(sql, parameters);
             }
         }
     }

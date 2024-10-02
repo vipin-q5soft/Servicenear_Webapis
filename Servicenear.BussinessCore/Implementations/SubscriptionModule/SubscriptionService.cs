@@ -11,7 +11,17 @@ namespace Servicenear.BussinessCore.Implementations.SubscriptionModule
 {
     public interface ISubscriptionService
     {
-       Task<bool> CreateSubscriptionForNewUser(int branchID);
+        Task<bool> CreateSubscriptionForNewUser(int branchID);
+
+
+        /// <summary>
+        /// Create monthly branch usage based on subscription data
+        /// </summary>
+        /// <param name="branchID">branch id</param>
+        /// <param name="startOfMonth">start day of month</param>
+        /// <param name="endofMonth">end day of month</param>
+        /// <returns></returns>
+        Task<bool> CreateMonthlySubscriptionForBranch(int branchID, DateTime startOfMonth, DateTime endofMonth);
     }
 
     public class SubscriptionService : ISubscriptionService
@@ -28,6 +38,7 @@ namespace Servicenear.BussinessCore.Implementations.SubscriptionModule
             _branchSubscriptionRepository = branchSubscriptionRepository;
             _featureFlagManager = featureFlagManager;
         }
+
 
         public async Task<bool> CreateSubscriptionForNewUser(int branchID)
         {
@@ -57,6 +68,23 @@ namespace Servicenear.BussinessCore.Implementations.SubscriptionModule
 
             return _subscriptionMasterRepository.GetNewUserSubscription(defaultFeatures);
         }
+
+        public async Task<bool> CreateMonthlySubscriptionForBranch(int branchID, DateTime startOfMonth, DateTime endofMonth)
+        {
+            if (branchID < 1)
+                throw new ArgumentOutOfRangeException(nameof(branchID));
+
+
+            var branchSubscriptions = await _branchSubscriptionRepository.GetBranchSubscriptionsByBranchIdAsync(branchID);
+            if (branchSubscriptions == null || !branchSubscriptions.Any())
+                return false;
+            
+
+
+            
+            return true;
+        }
+
     }
 }
 
