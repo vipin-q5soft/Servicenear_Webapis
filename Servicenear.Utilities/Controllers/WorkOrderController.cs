@@ -2518,7 +2518,10 @@ namespace Servicenear.UtilitesApi.Controllers
                         string CustomMessage = "";
                         CustomMessage = string.Format(SMSMessage,
                                                Parms.BranchName, jobNum,
-                                               ContactNo, longUrl);
+                                               ContactNo, PassCode);
+                        //CustomMessage = string.Format(SMSMessage,
+                        //                    Parms.BranchName, jobNum,
+                        //ContactNo, longUrl);
                         SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(SMSSettings);
                         string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
                         if (IsSMS && smsSettings.Created)

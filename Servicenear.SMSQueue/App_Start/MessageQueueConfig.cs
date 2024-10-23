@@ -278,7 +278,7 @@ namespace Servicenear.SMSQueue.App_Start
 
                 CustomMessage = string.Format(SMSMessage,
                                              CustomerCare.BranchName, order.JobNumber,
-                                             CustomerCare.ContactNo, longUrl);
+                                             CustomerCare.ContactNo, order.PassCode);
                 // }
                 var savedSmsKey = await smsRepo.InsertSms(new SmsModel
                 {
@@ -413,7 +413,7 @@ namespace Servicenear.SMSQueue.App_Start
                 var isSmsSent = smsService.NotifySMS(parms.CustomerMobile, CustomMessage, GReviewMessageTemplate, 2);
                 try
                 {
-                    repo.SaveSMSLog(Convert.ToInt32(parms.BranchId), parms.CustomerMobile, CustomMessage, true, parms.JobNumber,"Google Review - Queue");
+                    repo.SaveSMSLog(Convert.ToInt32(parms.BranchId), parms.CustomerMobile, CustomMessage, true, parms.JobNumber, "Google Review - Queue");
                 }
                 catch (Exception ex) { }
                 await smsRepo.UpdateSmsSentStatus(savedSmsKey, isSmsSent);

@@ -13,7 +13,7 @@ namespace Business.Shared.sms
     public class SmsService : INotificationService
     {
 
-        private static string SMSAPI = "http://thesmsbuddy.com/api/v1/sms/send?key=GCq7MY4b6XLd1E9EOpA1xFrEjm2JaPES&type=1&to=#mobile&sender=QFSOFT&message=#message&flash=0&template_id=#templateId";
+        private static string SMSAPI = "http://thesmsbuddy.com/api/v1/sms/send?key=GCq7MY4b6XLd1E9EOpA1xFrEjm2JaPES&type=1&to=#mobile&sender=QFNEAR&message=#message&flash=0&template_id=#templateId";
         private static string PromotionalSMSAPI = "http://thesmsbuddy.com/api/v1/sms/send?key=GCq7MY4b6XLd1E9EOpA1xFrEjm2JaPES&type=2&to=#mobile&sender=623355&message=#message&flash=0&template_id=#templateId";
 
         public SmsService()
