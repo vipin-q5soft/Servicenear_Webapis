@@ -204,8 +204,8 @@ namespace Servicenear.StaffAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
-        [HttpPost]
 
+        [HttpPost]
         public async Task<ActionResult> DeleteUserByID([FromBody] StaffDeleteModel parms)
         {
             try
@@ -812,6 +812,56 @@ namespace Servicenear.StaffAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
+        [HttpPost]
+
+        public async Task<ActionResult> DeleteShop(BranchIdParam parms)
+        {
+            try
+            {
+
+
+                parms.Validate();
+
+
+                var result = await _staffBusiness.DeleteShop(parms);
+                ResponseObj responseobj = new ResponseObj();
+                if (result.Equals(GeneralDTO.SuccessMessage, StringComparison.OrdinalIgnoreCase))
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                else
+                    responseobj.Result = GeneralDTO.FailedMessage;
+
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
 
         [HttpPost]
 

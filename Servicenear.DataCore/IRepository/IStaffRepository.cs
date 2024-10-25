@@ -33,6 +33,7 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<InsertShop>> GetAllUserShops(int userId);
         Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int BranchID);
         Task<string> NewCompanyRegistration(NewCompanyModel parm);
+        Task<string> DeleteShop(BranchIdParam parm);
         Task<int> UserExistsCheck(string PhoneNumber);
 
         Task<string> SetFeatureConfiguration(FeatureConfigRequest request);

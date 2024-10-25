@@ -27,6 +27,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<SettingsModel>> GetMasterSettingsAsync(BranchModel Shop);
         Task<string> InsertSettingsData(StaffMaster parm);
         Task<string> InsertShop(InsertShop parm);
+        Task<string> DeleteShop(BranchIdParam parm);
         Task<string> InsertVendor(InsertShop parm);
         Task<StaffSettingsModel> GetUserSettingsAsync(UserParams user);
         Task<string> NewCompanyRegistration(NewCompanyModel parm);

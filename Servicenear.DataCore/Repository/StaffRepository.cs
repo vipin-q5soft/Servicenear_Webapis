@@ -628,7 +628,24 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             }
 
         }
+        public async Task<string> DeleteShop(BranchIdParam parm)
+        {
+            DynamicParameters param = new DynamicParameters();
 
+            param.Add("@BranchId", parm.BranchId);
+
+            param.Add("@UpdatedBy", parm.CreatedBy);
+            param.Add("@UpdateOn", DateTime.Now);
+
+
+
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("InsertShop", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
         private IDictionary<StatusFunctionality, bool> GetShopDefaultStatus()
         {
             var status = new Dictionary<StatusFunctionality, bool>();

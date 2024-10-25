@@ -87,6 +87,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.InsertSettingsData(parm);
         }
+        public Task<string> DeleteShop(BranchIdParam parm)
+        {
+            return _staffRepo.DeleteShop(parm);
+        }
         public Task<string> InsertShop(InsertShop parm)
         {
             return _staffRepo.InsertShop(parm);
