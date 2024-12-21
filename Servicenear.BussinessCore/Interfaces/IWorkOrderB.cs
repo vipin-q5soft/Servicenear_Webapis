@@ -42,6 +42,8 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<DeviceTypeMaster>> GetDeviceTypes(string BranchType);
         Task<IEnumerable<StatusModel>> GetShopVisibleStatusesAPI(BranchParms parms);
         Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoices(string FromDate, string ToDate);
+        Task<IEnumerable<BranchPdfModel>> GetBillableBranchesByBillDate(string FromDate, string ToDate);
+        Task<string> GenerateBillBasedOnSubscriptionForInvoice(string FromDate, string ToDate, int BranchId);
         Task<ExpressJobReturnModel> SaveExpressWorkOrder(ExpressJobDTO workOrderModel, string Passcode);
         Task<ExpressJobReturnModel> SaveExpressWorkOrderByBranchType(ExpressJobDTO workOrderModel, string Passcode);
         Task<int> GetBranchIdOfUser(UserIDParam parms);

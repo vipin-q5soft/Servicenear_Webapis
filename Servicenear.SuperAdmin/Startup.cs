@@ -17,7 +17,7 @@ namespace Servicenear.SuperadminAPI
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
-            
+
         }
         public string ContentRoot { get; }
         public IConfiguration Configuration { get; }
@@ -26,7 +26,7 @@ namespace Servicenear.SuperadminAPI
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddCors(c => c.AddPolicy("All", h => h.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
-         
+
 
             services.AddControllers().AddNewtonsoftJson(x =>
             {
@@ -34,14 +34,14 @@ namespace Servicenear.SuperadminAPI
                 x.UseMemberCasing();
 
             });
-         
+
             services.AddMemoryCache();
 
             //Inject services here
 
-                  services.AddScoped<IWorkOrderB, WorkOrderB>();
- 
-        
+            services.AddScoped<IWorkOrderB, WorkOrderB>();
+
+
             services.AddScoped<ISuperAdminB, SuperAdminB>();
 
 
@@ -66,11 +66,11 @@ namespace Servicenear.SuperadminAPI
             // Read the connection string from appsettings.
             string dbConnectionString = this.Configuration.GetConnectionString("AppConnection");
             //string MessageDbConnectionString = this.Configuration.GetConnectionString("MessageDb");
-           // string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
+            // string CampaigndbConnectionString = this.Configuration.GetConnectionString("CampaignDB");
 
-             services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
+            services.AddTransient<IDbConnection>(sql => new SqlConnection(dbConnectionString));
             //.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString))
-          //  services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
+            //  services.AddTransient<IDbConnection>(sql => new SqlConnection(CampaigndbConnectionString));
             services.AddRepositoryDependencies("");
 
         }
@@ -81,7 +81,7 @@ namespace Servicenear.SuperadminAPI
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
-              
+
             }
             app.UseSwagger();
 
@@ -95,11 +95,11 @@ namespace Servicenear.SuperadminAPI
 
             app.UseRouting();
 
-       
-             app.UseCors("All");
-      
+
+            app.UseCors("All");
+
             app.UseAuthorization();
-           
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapDefaultControllerRoute();

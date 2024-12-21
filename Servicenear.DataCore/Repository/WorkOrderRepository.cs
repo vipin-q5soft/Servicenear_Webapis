@@ -7,6 +7,7 @@ using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -305,8 +306,8 @@ namespace Servicenear.DataCore.Repository
             }
 
         }
-      
-        
+
+
         public async Task<string> GetServicePayment(WorkOrderEditParms parms)
         {
             DynamicParameters param = new DynamicParameters();
@@ -399,7 +400,7 @@ namespace Servicenear.DataCore.Repository
             {
                 query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
-          //  string assignedUser = "";
+            //  string assignedUser = "";
 
             if (parms.CreatedUser > 0)
             {
@@ -1109,7 +1110,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@ThisMonthFirstDate", FromDate, DbType.DateTime, ParameterDirection.Input, -1);
-            param.Add("@ThisMonthLastDate", ToDate, DbType.DateTime, ParameterDirection.Input, -1);
+            param.Add("@ThisMonthLastDate", Convert.ToDateTime(ToDate).AddDays(1), DbType.DateTime, ParameterDirection.Input, -1);
 
             using (var Connection = GetConnection())
             {
@@ -1118,6 +1119,30 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID in((select ID f
             }
         }
 
+        public async Task<IEnumerable<BranchPdfModel>> GetBillableBranchesByBillDate(string FromDate, string ToDate)
+        {
+            string query = @"select ID as BranchId,BranchName from BranchMaster where IsActive=1  and IsShop<>1 and BranchName not like '%q5%' and ID in(Select Distinct branchId from WorkOrderTable where CreatedOn between '" + Convert.ToDateTime(FromDate).Date + "' and '" + Convert.ToDateTime(ToDate).AddDays(1).Date + "')";
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.QueryAsync<BranchPdfModel>(query);
+
+                return result;
+            }
+        }
+        public async Task<string> GenerateBillBasedOnSubscriptionForInvoice(string FromDate, string ToDate, int BranchId)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@ThisMonthFirstDate", FromDate, DbType.DateTime, ParameterDirection.Input, -1);
+            param.Add("@ThisMonthLastDate", Convert.ToDateTime(ToDate).AddDays(1), DbType.DateTime, ParameterDirection.Input, -1);
+            param.Add("@BranchId", BranchId, DbType.Int32, ParameterDirection.Input, -1);
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("GenerateBillBasedOnSubscriptionForInvoice", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
         public async Task<ExpressJobReturnModel> SaveExpressWorkOrder(ExpressJobDTO workOrderModel, string PassCode)
         {
             try
@@ -1543,7 +1568,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
-        public async Task<string> UpdateMonthlyCreditLimit(int branchId,int MonthlyCreditLimit)
+        public async Task<string> UpdateMonthlyCreditLimit(int branchId, int MonthlyCreditLimit)
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@BranchId", branchId, DbType.Int32, ParameterDirection.Input, -1);
@@ -1593,10 +1618,10 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
-        public async Task<string> SaveSMSLog(int BranchId, string Mobile ,string Message ,bool Sent ,string JobNumber ,string MessageType)
+        public async Task<string> SaveSMSLog(int BranchId, string Mobile, string Message, bool Sent, string JobNumber, string MessageType)
         {
             DynamicParameters param = new DynamicParameters();
-            param.Add("@BranchId",BranchId, DbType.Int64, ParameterDirection.Input, -1);
+            param.Add("@BranchId", BranchId, DbType.Int64, ParameterDirection.Input, -1);
             param.Add("@Mobile", Mobile, DbType.String, ParameterDirection.Input, -1);
             param.Add("@Message", Message, DbType.String, ParameterDirection.Input, -1);
             param.Add("@Sent", Sent, DbType.Boolean, ParameterDirection.Input, -1);
@@ -1613,7 +1638,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@BranchId", parm.BranchID, DbType.Int32, ParameterDirection.Input, -1);
-         
+
 
             using (var Connection = GetConnection())
             {
@@ -1634,7 +1659,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
                 return result;
             }
         }
-        
+
         public async Task<UserWiseVersionModel> GetBranchStatus(int BranchId)
         {
             using (var db = GetConnection())

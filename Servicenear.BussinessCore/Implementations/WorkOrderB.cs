@@ -80,7 +80,7 @@ namespace Servicenear.BussinessCore.Implementations
             if (workOrder != null && workOrder.Any() && !string.IsNullOrEmpty(cost))
                 workOrder.ToList()[0].ServiceCost = cost;
 
-            return workOrder.OrderByDescending(e=>e.TrackDate);
+            return workOrder.OrderByDescending(e => e.TrackDate);
         }
 
         public Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms)
@@ -252,7 +252,14 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetUsageInvoices(FromDate, ToDate);
         }
-
+        public async Task<IEnumerable<BranchPdfModel>> GetBillableBranchesByBillDate(string FromDate, string ToDate)
+        {
+            return await _workOrderRepo.GetBillableBranchesByBillDate(FromDate, ToDate);
+        }
+        public Task<string> GenerateBillBasedOnSubscriptionForInvoice(string FromDate, string ToDate, int BranchId)
+        {
+            return _workOrderRepo.GenerateBillBasedOnSubscriptionForInvoice(FromDate, ToDate, BranchId);
+        }
         public Task<ExpressJobReturnModel> SaveExpressWorkOrder(ExpressJobDTO workOrderModel, string Passcode)
         {
             return _workOrderRepo.SaveExpressWorkOrder(workOrderModel, Passcode);
@@ -410,17 +417,17 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetUsageInvoicesByBranch(BranchId);
         }
-       public Task<IEnumerable<InvoicePaymentModel>> GetInvoicePayments(int BranchId)
+        public Task<IEnumerable<InvoicePaymentModel>> GetInvoicePayments(int BranchId)
         {
             return _workOrderRepo.GetInvoicePayments(BranchId);
         }
-       public Task<string> UpdatePaymentStatus(InvoicePaymentParam parm)
+        public Task<string> UpdatePaymentStatus(InvoicePaymentParam parm)
         {
             return _workOrderRepo.UpdatePaymentStatus(parm);
         }
-      public  Task<string> UpdateMonthlyCreditLimit(int branchId, int MonthlyCreditLimit)
+        public Task<string> UpdateMonthlyCreditLimit(int branchId, int MonthlyCreditLimit)
         {
-            return _workOrderRepo.UpdateMonthlyCreditLimit(branchId,MonthlyCreditLimit);
+            return _workOrderRepo.UpdateMonthlyCreditLimit(branchId, MonthlyCreditLimit);
         }
         public Task<string> DeleteInvoicePayment(StaffDeleteModel parm)
         {
@@ -626,7 +633,7 @@ namespace Servicenear.BussinessCore.Implementations
 
         }
 
-    
+
         #endregion
 
     }

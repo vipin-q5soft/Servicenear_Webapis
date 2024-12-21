@@ -48,6 +48,8 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<DeviceTypeMaster>> GetDeviceTypes(string BranchType);
         Task<IEnumerable<StatusModel>> GetShopVisibleStatusesAPI(BranchParms parms);
         Task<IEnumerable<UsageInvoiceModel>> GetUsageInvoices(string FromDate, string ToDate);
+        Task<IEnumerable<BranchPdfModel>> GetBillableBranchesByBillDate(string FromDate, string ToDate);
+        Task<string> GenerateBillBasedOnSubscriptionForInvoice(string FromDate, string ToDate, int BranchId);
         Task<ExpressJobReturnModel> SaveExpressWorkOrder(ExpressJobDTO workOrderModel, string PassCode);
         Task<ExpressJobReturnModel> SaveExpressWorkOrderByBranchType(ExpressJobDTO workOrderModel, string PassCode);
         Task<int> GetBranchIdOfUser(UserIDParam parms);
@@ -88,7 +90,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> UpdateUserJobCost(UserJobCostParams parm);
         Task<IEnumerable<BannerImagesModel>> GetBannerImages(BannerParams Params);
         Task<string> UpdateUsageInvoicePaymentStatus(UsageInvoicePaymentParam parm);
-   
+
         #endregion
     }
 }
