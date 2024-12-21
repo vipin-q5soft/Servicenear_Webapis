@@ -12,7 +12,7 @@ namespace Servicenear.UtilitesApi.Utilities
         {
 
 
-            string LongUrl = ApplicationUrl + "?K=" + otp;
+            string LongUrl = ApplicationUrl + "/?" + otp;
             return LongUrl;
 
         }

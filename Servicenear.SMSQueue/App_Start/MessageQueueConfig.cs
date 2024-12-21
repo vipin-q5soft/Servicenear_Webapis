@@ -278,7 +278,7 @@ namespace Servicenear.SMSQueue.App_Start
 
                 CustomMessage = string.Format(SMSMessage,
                                              CustomerCare.BranchName, order.JobNumber,
-                                             CustomerCare.ContactNo, order.PassCode);
+                                             CustomerCare.ContactNo, longUrl);
                 // }
                 var savedSmsKey = await smsRepo.InsertSms(new SmsModel
                 {
@@ -444,7 +444,7 @@ namespace Servicenear.SMSQueue.App_Start
         {
 
             string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-            string LongUrl = ApplicationUrl + "?K=" + otp;
+            string LongUrl = ApplicationUrl + "/?" + otp;
             return LongUrl;
 
         }

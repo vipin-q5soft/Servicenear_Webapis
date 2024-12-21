@@ -641,7 +641,7 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
 
             using (var Connection = GetConnection())
             {
-                string result = await Connection.ExecuteScalarAsync<string>("InsertShop", param, null, null, CommandType.StoredProcedure);
+                string result = await Connection.ExecuteScalarAsync<string>("DeleteShop", param, null, null, CommandType.StoredProcedure);
                 return result;
             }
 
