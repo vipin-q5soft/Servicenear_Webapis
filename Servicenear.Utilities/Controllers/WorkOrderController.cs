@@ -473,7 +473,11 @@ namespace Servicenear.UtilitesApi.Controllers
                                     BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(result.JobBranchID));
                                     CustomMessage = string.Format(SMSMessage,
                                                       result.BranchName, result.JobNo,
-                                                      CustomerCare.ContactNo, longUrl);
+                                                      CustomerCare.ContactNo, result.PassCode);
+
+                                    //CustomMessage = string.Format(SMSMessage,
+                                    //               result.BranchName, result.JobNo,
+                                    //               CustomerCare.ContactNo, longUrl);
 
                                     if (CustomerCare.IsSMS)
                                     {
@@ -1521,9 +1525,13 @@ namespace Servicenear.UtilitesApi.Controllers
                         string DeliveredTemplate = configuration.GetSection("AppSettings").GetValue<string>("DeliveredTemplate");
                         string CustomMessage = "";
 
+                        //CustomMessage = string.Format(configuration.GetSection("AppSettings").GetValue<string>("Delivered"),
+                        //                        result.BranchName, result.JobNo,
+                        //                        CustomerCare.ContactNo, longUrl);
+
                         CustomMessage = string.Format(configuration.GetSection("AppSettings").GetValue<string>("Delivered"),
                                                 result.BranchName, result.JobNo,
-                                                CustomerCare.ContactNo, longUrl);
+                                                CustomerCare.ContactNo, result.PassCode);
 
 
                         if (CustomerCare.IsSMS)
@@ -1661,8 +1669,11 @@ namespace Servicenear.UtilitesApi.Controllers
                             //else
                             //{
                             CustomMessage = string.Format(SMSMessage,
-                                                        result.BranchName, result.JobNo,
-                                                        CustomerCare.ContactNo, longUrl);
+                                                      result.BranchName, result.JobNo,
+                                                      CustomerCare.ContactNo, result.PassCode);
+                            //CustomMessage = string.Format(SMSMessage,
+                            //                            result.BranchName, result.JobNo,
+                            //                            CustomerCare.ContactNo, longUrl);
 
                             // }
                             if (CustomerCare.IsSMS)

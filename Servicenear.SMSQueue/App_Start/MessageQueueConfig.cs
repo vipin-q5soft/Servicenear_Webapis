@@ -275,11 +275,13 @@ namespace Servicenear.SMSQueue.App_Start
                 //}
                 //else
                 //{
-
                 CustomMessage = string.Format(SMSMessage,
-                                             CustomerCare.BranchName, order.JobNumber,
-                                             CustomerCare.ContactNo, longUrl);
-                // }
+                                            CustomerCare.BranchName, order.JobNumber,
+                                            CustomerCare.ContactNo, order.PassCode);
+                //CustomMessage = string.Format(SMSMessage,
+                //                             CustomerCare.BranchName, order.JobNumber,
+                //                             CustomerCare.ContactNo, longUrl);
+                //// }
                 var savedSmsKey = await smsRepo.InsertSms(new SmsModel
                 {
                     BranchId = order.BranchID,
@@ -350,7 +352,10 @@ namespace Servicenear.SMSQueue.App_Start
                 //{
                 CustomMessage = string.Format(SMSMessage,
                                               CustomerCare.BranchName, order.JobNumber,
-                                              CustomerCare.ContactNo, longUrl);
+                                              CustomerCare.ContactNo, order.PassCode);
+                //CustomMessage = string.Format(SMSMessage,
+                //                        CustomerCare.BranchName, order.JobNumber,
+                //                        CustomerCare.ContactNo, longUrl);
                 //}
                 //   File.WriteAllText(ConfigurationManager.AppSettings["LogPath"].ToString() + DateTime.Now.ToString("ddMMyyyy")+".txt", "Message -" + CustomMessage);
                 var savedSmsKey = await smsRepo.InsertSms(new SmsModel
