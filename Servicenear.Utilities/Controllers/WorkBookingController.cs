@@ -21,7 +21,7 @@ using Servicenear.ModelCore.Models;
 
 using Servicenear.UtilitesApi.App_Start;
 using Servicenear.UtilitesApi.Controllers;
-using Servicenear.UtilitesApi.Utilities;
+
 
 namespace Servicenear.UtilitesApi.Controllers
 {
@@ -29,9 +29,9 @@ namespace Servicenear.UtilitesApi.Controllers
     [ApiController]
     public class WorkBookingController : DomainBaseController
     {
-      
 
-      
+
+
 
         #region Ctor
         readonly IBookingB _bookingB;
@@ -41,7 +41,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
 
 
-        public WorkBookingController(IBookingB bookingB, IWorkOrderB workOrderB ,INotificationService smsService,IConfiguration config) : base(config)
+        public WorkBookingController(IBookingB bookingB, IWorkOrderB workOrderB, INotificationService smsService, IConfiguration config) : base(config)
         {
             configuration = config;
             _bookingB = bookingB;
@@ -52,7 +52,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
 
         [HttpPost]
-        
+
         public async Task<ActionResult> SaveWorkOrderBooking(WorkOrderBookingParam Parms)
         {
             string result = await _bookingB.SaveWorkOrderBooking(Parms);
@@ -65,7 +65,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 try
                 {
                     #region old code for messaging
-                
+
 
                     // var ShortnUrl = await shortUrlService.ShortenUrl(longUrl);
                     BranchCustomerCareForSMS CustomerCare = await _WorkOrderB.GetBranchCustomerCare(Convert.ToInt32(Parms.BranchID));
@@ -109,10 +109,10 @@ namespace Servicenear.UtilitesApi.Controllers
 
         }
         [HttpPost]
-        
+
         public async Task<ActionResult> GetWorkBookings(BookingSearchParam Parms)
         {
-            
+
             try
             {
                 var result = await _bookingB.GetWorkBookings(Parms);
@@ -148,10 +148,10 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
         [HttpPost]
-        
+
         public async Task<ActionResult> GetWorkBookingsByID(WorkBookingIDParam Parms)
         {
-            
+
 
             try
             {

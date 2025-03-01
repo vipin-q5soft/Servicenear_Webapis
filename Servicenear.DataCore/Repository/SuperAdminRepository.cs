@@ -15,9 +15,9 @@ using System.Threading.Tasks;
 
 namespace Servicenear.DataCore.Repository
 {
-   public  class SuperAdminRepository : ConnectionBase, ISuperAdminRepository
+    public class SuperAdminRepository : ConnectionBase, ISuperAdminRepository
     {
-      
+
         #region Ctor
         public SuperAdminRepository(string connectionstring) : base(connectionstring)
         {
@@ -49,7 +49,7 @@ namespace Servicenear.DataCore.Repository
                 if (loginUser == null)
                     throw new DomainException("Username/password is incorrect");
                 bool IsnewCustomer = false;
-                
+
                 if (Convert.ToDateTime(LastUpdateDate) < loginUser.RegisteredDate)
                 {
                     IsnewCustomer = true;
@@ -156,5 +156,8 @@ WHERE    dbo.StaffMaster.IsActive=1 ";
                 throw;
             }
         }
+
+
+
     }
 }

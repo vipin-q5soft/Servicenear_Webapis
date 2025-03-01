@@ -10,6 +10,8 @@ using Servicenear.BussinessCore.Implementations;
 using Servicenear.UtilitesApi.App_Start;
 using System.Data.SqlClient;
 using Business.Shared.sms;
+using Servicenear.BussinessCore.UtilitiyFunctions;
+using Framework.SharedCore.UtilitiyFunctions;
 
 namespace Servicenear.UtilitesApi
 {
@@ -52,6 +54,7 @@ namespace Servicenear.UtilitesApi
             services.AddScoped<INotificationService, SmsService>();
             services.AddScoped<IReportB, ReportsB>();
             services.AddScoped<IDeviceLogB, DeviceLogB>();
+            services.AddScoped<IUtilitesFunctions, UtilitesFunctions>();
 
 
             //services.AddSwaggerGen(c =>

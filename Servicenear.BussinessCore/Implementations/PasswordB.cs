@@ -54,9 +54,9 @@ namespace Servicenear.BussinessCore.Implementations
 
         }
 
-        public async Task<string> InsertIncomingApiLog(string callBackUrl, string requestData, string responseData, string apiType)
+        public async Task<string> InsertIncomingApiLog(string callBackUrl, string requestData, string responseData, string apiType, string methodName)
         {
-            return await userRepo.InsertIncomingApiLog(callBackUrl, requestData, responseData, apiType);
+            return await userRepo.InsertIncomingApiLog(callBackUrl, requestData, responseData, apiType, methodName);
         }
         public async Task<string> InsertSubscriptionPaymentRequest(SubscriptionPaymentRquestParam parm)
         {

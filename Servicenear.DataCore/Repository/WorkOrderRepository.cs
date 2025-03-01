@@ -13,6 +13,7 @@ using System.Data;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Servicenear.DataCore.Repository
@@ -1672,6 +1673,9 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
 
         }
 
+
+
+
         #endregion
         #region Usermanagement
         public async Task<string> InsertUserWiseJobCost(UserJobCostParams parm)
@@ -1821,5 +1825,63 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
 
 
         #endregion
+
+        #region Subscription Related
+
+        public async Task<IEnumerable<SubscribedFeaturesModel>> GetSubscriptionDataByBranchId(int branchId)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", branchId);
+            string query = @"select [SubsriptionSettings] from BranchMaster where BranchMaster.ID=@BranchId";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<string>(query, param);
+
+                return JsonConvert.DeserializeObject<IEnumerable<SubscribedFeaturesModel>>(result);
+
+
+            }
+
+
+        }
+
+        public async Task<string> UpdateUsageForSubscription(UsageParam usageParm)
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+                param.Add("@BranchId", usageParm.BranchId);
+
+                param.Add("@SubscriptionName", usageParm.SubscriptionName);
+                param.Add("@CreatedBy", usageParm.CreatedBy);
+                var result = await db.QueryFirstOrDefaultAsync<string>("UpdateUsageForSubscription", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
+        public async Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", branchId);
+            string query = @"select BranchId,ProductId,UsedCount from SubscriptionDetails where SubscriptionDetails.BranchId=" + branchId + " And SubscriptionDetails.SubscriptionForMonth='" + subscriptionForMonth + "'";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<UsageDetailsParmForThirdPartyBilling>(query, param);
+
+                return result;
+
+
+            }
+
+
+        }
+
+
+
+
+        #endregion
     }
+
 }

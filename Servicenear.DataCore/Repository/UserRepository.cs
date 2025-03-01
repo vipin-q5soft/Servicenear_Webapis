@@ -76,13 +76,14 @@ namespace Servicenear.DataCore.Repository
             }
         }
 
-        public async Task<string> InsertIncomingApiLog(string callBackUrl, string requestData, string responseData, string apiType)
+        public async Task<string> InsertIncomingApiLog(string callBackUrl, string requestData, string responseData, string apiType, string methodName)
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@CallBackUrl", callBackUrl, DbType.String, ParameterDirection.Input, -1);
             param.Add("@RequestData", requestData, DbType.String, ParameterDirection.Input, -1);
             param.Add("@ResponseData", responseData, DbType.String, ParameterDirection.Input, -1);
             param.Add("@ApiType", apiType, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@MethodName", methodName, DbType.String, ParameterDirection.Input, -1);
 
             using (var Connection = GetConnection())
             {

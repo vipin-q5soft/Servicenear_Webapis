@@ -13,5 +13,6 @@ namespace Servicenear.DataCore.IRepository
         Task<CurrentUser> SuperAdminLoginAsync(LoginSearchParams parms, string LastUpdateDate);
         Task<IEnumerable<BranchUserModel>> GetUsersForSuperAdmin(BranchModel branch);
         Task<string> MakeSuperAdmin(SuperAdminModel StaffMasterModel);
+
     }
 }

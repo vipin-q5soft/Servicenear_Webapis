@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -636,5 +637,29 @@ namespace Servicenear.BussinessCore.Implementations
 
         #endregion
 
+        #region Subscription Related
+        public async Task<IEnumerable<SubscribedFeaturesModel>> GetSubscriptionDataByBranchId(int branchId)
+        {
+            return await _workOrderRepo.GetSubscriptionDataByBranchId(branchId);
+        }
+        public async Task<string> UpdateUsageForSubscription(UsageParam usageParm)
+        {
+
+            IEnumerable<SubscribedFeaturesModel> subscribedFeaturesModels = await _workOrderRepo.GetSubscriptionDataByBranchId(usageParm.BranchId);
+            SubscribedFeaturesModel subscribedFeaturesModel = subscribedFeaturesModels.Where(e => e.feature == usageParm.SubscriptionName).FirstOrDefault();
+            if (subscribedFeaturesModel.value)
+            {
+                return await _workOrderRepo.UpdateUsageForSubscription(usageParm);
+            }
+            else
+            {
+                return GeneralDTO.FailedMessage;
+            }
+        }
+        public async Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth)
+        {
+            return await _workOrderRepo.GetUsageDetailsBranchId(branchId, subscriptionForMonth);
+        }
+        #endregion region
     }
 }

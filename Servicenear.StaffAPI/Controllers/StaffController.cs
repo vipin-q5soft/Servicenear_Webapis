@@ -19,6 +19,7 @@ using Business.Shared.sms;
 using Razorpay.Api;
 using Org.BouncyCastle.Utilities.Encoders;
 using Microsoft.IdentityModel.Tokens;
+using Servicenear.BussinessCore.UtilitiyFunctions;
 
 namespace Servicenear.StaffAPI.Controllers
 {
@@ -35,13 +36,15 @@ namespace Servicenear.StaffAPI.Controllers
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
         readonly IPasswordB _passwordConfig;
-        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, IPasswordB passwordB) : base(config)
+        readonly IUtilitesFunctions _utilitesFunctions;
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, IPasswordB passwordB, IUtilitesFunctions utilitesFunctions) : base(config)
         {
             _workB = workB;
             _staffBusiness = staff;
             configuration = config;
             _smsService = smsService;
             _passwordConfig = passwordB;
+            _utilitesFunctions = utilitesFunctions;
             this.MemoryCacher = memoryCacher;
 
         }
@@ -1135,6 +1138,13 @@ namespace Servicenear.StaffAPI.Controllers
                     responseobj.Result = GeneralDTO.SuccessMessage;
                     responseobj.ResponseData = loginStatus;
 
+                    try
+                    {
+                        RegisterUserForIntegration(parms.ShopName, parms.PhoneNumber, Convert.ToInt32(loginStatus.BranchID));
+                    }
+                    catch
+                    {
+                    }
                 }
                 else
                 {
@@ -1929,7 +1939,7 @@ namespace Servicenear.StaffAPI.Controllers
                     PaymentReffId = paymentlink["id"].ToString(),
 
                 };
-                _passwordConfig.InsertIncomingApiLog("PaymentLinkCreation", JsonConvert.SerializeObject(requestObj), JsonConvert.SerializeObject(responseObj), "OutGooing");
+                _passwordConfig.InsertIncomingApiLog("PaymentLinkCreation", JsonConvert.SerializeObject(requestObj), JsonConvert.SerializeObject(responseObj), "OutGooing", "generatePayLink");
                 SubscriptionPaymentRquestParam subscriptionParm = new SubscriptionPaymentRquestParam();
                 subscriptionParm.BranchId = parm.BranchId;
                 subscriptionParm.PaymentReffId = paymentlink["id"].ToString();
@@ -2073,7 +2083,7 @@ namespace Servicenear.StaffAPI.Controllers
                 returnObj.Result = GeneralDTO.SuccessMessage;
                 var base64EncodedBytes = Base64UrlEncoder.DecodeBytes(parm.BranchDetailsHash);
                 string branchIdString = System.Text.Encoding.UTF8.GetString(base64EncodedBytes);
-                _passwordConfig.InsertIncomingApiLog("RazorPayCallback", JsonConvert.SerializeObject(parm), null, "Incoming");
+                _passwordConfig.InsertIncomingApiLog("RazorPayCallback", JsonConvert.SerializeObject(parm), null, "Incoming", "RazorPayCallback");
                 if (branchIdString != "" && parm.RazorpayPaymentLinkStatus.ToLower() == "paid")
                 {
                     int branchId = 0;
@@ -2188,6 +2198,79 @@ namespace Servicenear.StaffAPI.Controllers
             parm.PhoneNumber = PhoneNumber;
             parm.OTP = OTP.ToString();
             return await _staffBusiness.SaveGeneratedOTP(parm);
+        }
+
+
+        [HttpPost]
+
+        public async Task<ActionResult> RegisterBranchForThirdPartyIntegration(string ShopName, string PhoneNumber, int BranchId)
+        {
+            try
+            {
+
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = RegisterUserForIntegration(ShopName, PhoneNumber, BranchId); ;
+
+
+
+
+
+
+                return Ok(response);
+            }
+
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
+        private async Task<string> RegisterUserForIntegration(string customerName, string customerContact, int branchId)
+        {
+            UserParamForIntegration parm = new UserParamForIntegration();
+            parm.FirstName = customerName;
+            parm.MobileNo = customerContact;
+            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
+            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
+            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
+            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
+            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterUserForIntegration");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "RegisterUserForIntegration";
+            thirdPartyApiCallParam.CreatedBy = parm.CreatedBy;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            return GeneralDTO.SuccessMessage;
         }
         #endregion
     }

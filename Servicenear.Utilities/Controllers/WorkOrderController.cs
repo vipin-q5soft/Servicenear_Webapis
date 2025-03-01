@@ -18,12 +18,13 @@ using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Servicenear.BussinessCore.Interfaces;
+using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 
 using Servicenear.UtilitesApi.App_Start;
 using Servicenear.UtilitesApi.Controllers;
-using Servicenear.UtilitesApi.Utilities;
+
 
 namespace Servicenear.UtilitesApi.Controllers
 {
@@ -37,11 +38,13 @@ namespace Servicenear.UtilitesApi.Controllers
         readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
         readonly IWebHostEnvironment env;
-        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config) : base(config)
+        readonly IUtilitesFunctions _utilitesFunctions;
+        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IUtilitesFunctions utilitesFunctions) : base(config)
         {
             _workOrderB = workOrderB;
             _smsService = smsService;
             configuration = config;
+            _utilitesFunctions = utilitesFunctions;
             //smsRepo = smsrepo;
             this.MemoryCacher = memoryCacher;
         }
@@ -77,7 +80,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
                 else
                 {
-                    string PassCode = result.MbillCode + UtilitesFunctions.CreateRandomPassword(4);
+                    string PassCode = result.MbillCode + _utilitesFunctions.CreateRandomPassword(4);
                     responseobj = await saveWorkOrderJob(Parms, result.IsSMS, result.ContactNo, PassCode, result.SMSSettings, DisableSMS);
 
                 }
@@ -143,7 +146,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
                 else
                 {
-                    string PassCode = result.MbillCode + UtilitesFunctions.CreateRandomPassword(4);
+                    string PassCode = result.MbillCode + _utilitesFunctions.CreateRandomPassword(4);
                     responseobj = await saveWorkOrderJob(Parms, result.IsSMS, result.ContactNo, PassCode, result.SMSSettings, DisableSMS);
                     string JobNumber = responseobj.ResponseData.ToString();
 
@@ -154,7 +157,7 @@ namespace Servicenear.UtilitesApi.Controllers
                     if (Parms.IsWhatsappEnabled)
                     {
                         string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-                        string longUrl = UtilitesFunctions.GetLongUrl(PassCode, ApplicationUrl);
+                        string longUrl = _utilitesFunctions.GetLongUrl(PassCode, ApplicationUrl);
                         string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("Accepted");
                         //BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(Parms.BranchID));
 
@@ -466,7 +469,7 @@ namespace Servicenear.UtilitesApi.Controllers
                                 {
                                     #region old code for messaging
                                     string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-                                    string longUrl = UtilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
+                                    string longUrl = _utilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
                                     string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>(Parms.WorkStatus);
                                     string TemplateId = configuration.GetSection("AppSettings").GetValue<string>(Parms.WorkStatus + "Template");
                                     string CustomMessage = "";
@@ -487,9 +490,14 @@ namespace Servicenear.UtilitesApi.Controllers
                                         {
                                             _smsService.NotifySMS(result.ContactNo, CustomMessage, TemplateId, 1);
                                             _workOrderB.SaveSMSLog(result.JobBranchID, result.ContactNo, CustomMessage, true, result.JobNo, "Update Order");
+                                            UsageParam usageParam = new UsageParam();
+                                            usageParam.BranchId = Convert.ToInt32(Parms.BranchID);
+                                            usageParam.CreatedBy = Convert.ToInt32(Parms.CreatedBy);
+                                            usageParam.SubscriptionName = Parms.WorkStatus + " SMS";
+                                            await _workOrderB.UpdateUsageForSubscription(usageParam);
                                         }
                                         catch (Exception ex) { }
-                                        string remoteConfigDataString = await getRemoteConfigData();
+                                        // string remoteConfigDataString = await getRemoteConfigData();
                                         //var RemoteConfigData = JObject.Parse(remoteConfigDataString);
                                         //string GReviewEnabled = Convert.ToString(RemoteConfigData["GReviewEnabled"]);
                                         //string r = GReviewEnabled.Replace(System.Environment.NewLine, string.Empty).Replace("[", "").Replace(" ", "").Replace("]", "");
@@ -510,7 +518,11 @@ namespace Servicenear.UtilitesApi.Controllers
                                             {
                                                 _smsService.NotifySMS(result.ContactNo, CustomMessage, GReviewMessageTemplate, 2);
                                                 _workOrderB.SaveSMSLog(result.JobBranchID, result.ContactNo, CustomMessage, true, result.JobNo, "Google Review");
-
+                                                UsageParam usageParam = new UsageParam();
+                                                usageParam.BranchId = Convert.ToInt32(Parms.BranchID);
+                                                usageParam.CreatedBy = Convert.ToInt32(Parms.CreatedBy);
+                                                usageParam.SubscriptionName = "Google Review";
+                                                await _workOrderB.UpdateUsageForSubscription(usageParam);
                                             }
                                             catch (Exception ex) { }
 
@@ -1312,7 +1324,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 if (param != null)
                 {
                     string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-                    string longUrl = UtilitesFunctions.GetLongUrl(param.PassCode, ApplicationUrl);
+                    string longUrl = _utilitesFunctions.GetLongUrl(param.PassCode, ApplicationUrl);
                     string CustomMessage = string.Format(SMSMessage,
                                                           param.BranchName, param.WorkCode,
                                                            param.ContactNo, longUrl, param.WorkStatus);
@@ -1481,7 +1493,7 @@ namespace Servicenear.UtilitesApi.Controllers
         {
             try
             {
-                string passCode = UtilitesFunctions.CreateRandomPassword(4);
+                string passCode = _utilitesFunctions.CreateRandomPassword(4);
                 ExpressJobReturnModel result = await _workOrderB.SaveExpressWorkOrder(Parms, passCode);
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
@@ -1518,7 +1530,7 @@ namespace Servicenear.UtilitesApi.Controllers
                     {
                         #region old code for messaging
                         string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-                        string longUrl = UtilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
+                        string longUrl = _utilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
 
 
                         BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(Parms.BranchID));
@@ -1614,7 +1626,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 }
                 else
                 {
-                    string passCode = UtilitesFunctions.CreateRandomPassword(4);
+                    string passCode = _utilitesFunctions.CreateRandomPassword(4);
                     ExpressJobReturnModel result = await _workOrderB.SaveExpressWorkOrderByBranchType(Parms, passCode);
                     //  ResponseObj responseobj = new ResponseObj();
                     responseobj.Result = GeneralDTO.SuccessMessage;
@@ -1646,7 +1658,7 @@ namespace Servicenear.UtilitesApi.Controllers
                         {
                             #region old code for messaging
                             string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-                            string longUrl = UtilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
+                            string longUrl = _utilitesFunctions.GetLongUrl(result.PassCode, ApplicationUrl);
                             //List<string> urlProviders = new List<string>
                             //        {
                             //        ConfigurationManager.AppSettings["ShortenAPI1"],
@@ -2496,6 +2508,12 @@ namespace Servicenear.UtilitesApi.Controllers
             //}
             ResponseObj responseobj = new ResponseObj();
 
+            UsageParam usageParam = new UsageParam();
+            usageParam.BranchId = Convert.ToInt32(Parms.BranchID);
+            usageParam.CreatedBy = Convert.ToInt32(Parms.CreatedBy);
+            usageParam.SubscriptionName = "Platform Charge";
+            await _workOrderB.UpdateUsageForSubscription(usageParam);
+
             if (Convert.ToBoolean(Parms.ISSMS) && !DisableSMS)
             {
                 bool SMSQueueEnabled = Convert.ToBoolean(configuration.GetSection("AppSettings").GetValue<string>("SMSQueueEnabled"));
@@ -2523,7 +2541,7 @@ namespace Servicenear.UtilitesApi.Controllers
                     {
                         #region old code for messaging
                         string ApplicationUrl = configuration.GetSection("AppSettings").GetValue<string>("ApplicationUrl");
-                        string longUrl = UtilitesFunctions.GetLongUrl(PassCode, ApplicationUrl);
+                        string longUrl = _utilitesFunctions.GetLongUrl(PassCode, ApplicationUrl);
                         string SMSMessage = configuration.GetSection("AppSettings").GetValue<string>("Accepted");
                         //BranchCustomerCareForSMS CustomerCare = await _workOrderB.GetBranchCustomerCare(Convert.ToInt32(Parms.BranchID));
                         string CustomMessage = "";
@@ -2535,6 +2553,7 @@ namespace Servicenear.UtilitesApi.Controllers
                         //ContactNo, longUrl);
                         SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(SMSSettings);
                         string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
+
                         if (IsSMS && smsSettings.Created)
                         {
 
@@ -2542,6 +2561,12 @@ namespace Servicenear.UtilitesApi.Controllers
                             {
                                 _smsService.NotifySMS(Parms.ContactNo, CustomMessage, AcceptedTemplate, 1);
                                 _workOrderB.SaveSMSLog(Convert.ToInt32(Parms.BranchID), Parms.ContactNo, CustomMessage, true, jobNumber, "Create Order");
+                                usageParam = new UsageParam();
+                                usageParam.BranchId = Convert.ToInt32(Parms.BranchID);
+                                usageParam.CreatedBy = Convert.ToInt32(Parms.CreatedBy);
+                                usageParam.SubscriptionName = "Created SMS";
+                                await _workOrderB.UpdateUsageForSubscription(usageParam);
+
                             }
                             catch (Exception ex) { }
                         }
@@ -2664,5 +2689,47 @@ namespace Servicenear.UtilitesApi.Controllers
             });
         }
         #endregion
+
+
+        [HttpPost]
+        public async Task<ActionResult> GetSubscriptionData(BranchIdParam parm)
+        {
+            try
+            {
+
+                var result = await _workOrderB.GetSubscriptionDataByBranchId(parm.BranchId);
+
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
     }
 }

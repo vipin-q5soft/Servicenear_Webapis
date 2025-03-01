@@ -1,0 +1,144 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Net.Http.Headers;
+using System.Net.Http;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Servicenear.ModelCore.Models;
+using Servicenear.BussinessCore.UtilitiyFunctions;
+using Servicenear.DataCore.IRepository;
+
+
+namespace Framework.SharedCore.UtilitiyFunctions
+{
+    public class UtilitesFunctions : IUtilitesFunctions
+    {
+        readonly IUserRepository _userRepository;
+        public UtilitesFunctions(IUserRepository userRepository)
+        {
+
+            _userRepository = userRepository;
+        }
+        #region UtilityMethods
+        public string GetLongUrl(string otp, string ApplicationUrl)
+        {
+
+
+            string LongUrl = ApplicationUrl + "/?" + otp;
+            return LongUrl;
+
+        }
+        public string GenerateAuthParams(string sellerName, string sellerUnique, string sellerContact, string sellerSalt)
+        {
+
+            string stringForSha = sellerName + "|" + sellerUnique + "|" + sellerContact + "|" + sellerSalt;
+            string generatedSha256 = GenerateSHA256Hash(stringForSha);
+
+            return generatedSha256;
+
+        }
+        public string GenerateSHA256Hash(string input)
+        {
+            using (SHA256 sha256 = SHA256.Create())
+            {
+                // Convert the input string to a byte array
+                byte[] inputBytes = Encoding.UTF8.GetBytes(input);
+
+                // Compute the hash
+                byte[] hashBytes = sha256.ComputeHash(inputBytes);
+
+                // Convert the hash byte array to a hexadecimal string
+                StringBuilder hashStringBuilder = new StringBuilder();
+                foreach (byte b in hashBytes)
+                {
+                    hashStringBuilder.Append(b.ToString("x2"));
+                }
+
+                return hashStringBuilder.ToString();
+            }
+        }
+
+        public string CreateRandomPassword(int passwordLength)
+        {
+            string allowedChars = "AB0CD1EF2GH3IJ4KL5MN6OP7QR8ST9UVWXYZ";
+            char[] chars = new char[passwordLength];
+            Random rd = new Random();
+
+            for (int i = 0; i < passwordLength; i++)
+            {
+                chars[i] = allowedChars[rd.Next(0, allowedChars.Length)];
+            }
+
+            return new string(chars);
+        }
+        public async Task<object> CallThirdPartyApis(ThirdPartyApiCallParam thirdPartyApiCallParam)
+        {
+            //Setting TLS 1.2 protocol
+            ServicePointManager.Expect100Continue = true;
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            //Fetch the JSON string from URL.
+
+            var requestData = JsonConvert.SerializeObject(thirdPartyApiCallParam.RequestObject);
+
+            requestData = thirdPartyApiCallParam.extraFormatStart + requestData + thirdPartyApiCallParam.extraFormatEnd;
+
+            var requestContent = new StringContent(requestData, Encoding.UTF8, "application/json");
+
+            HttpClient client = new HttpClient();
+            object res = new object();
+            HttpResponseMessage response = new HttpResponseMessage();
+            if (thirdPartyApiCallParam.auth)
+            {
+                client.DefaultRequestHeaders.Authorization
+                                  = new AuthenticationHeaderValue("Token", thirdPartyApiCallParam.token.Trim());
+            }
+            if (thirdPartyApiCallParam.MethodType == "Post")
+            {
+                if (thirdPartyApiCallParam.RequestObject != null)
+                    response = await client.PostAsync(thirdPartyApiCallParam.ApiUrl.Trim(), requestContent);
+                else
+                    response = await client.PostAsync(thirdPartyApiCallParam.ApiUrl, null);
+            }
+            else if (thirdPartyApiCallParam.MethodType == "Get")
+            {
+                response = await client.GetAsync(thirdPartyApiCallParam.ApiUrl);
+            }
+            else
+            {
+                res = GeneralDTO.FailedMessage;
+                return res;
+            }
+
+            await _userRepository.InsertIncomingApiLog(thirdPartyApiCallParam.ApiUrl, requestData, response.Content.ReadAsStringAsync().Result, "OutGoing", thirdPartyApiCallParam.requestCallFrom);
+
+
+
+            if (response.IsSuccessStatusCode)
+            {
+                //res = JsonConvert.DeserializeObject<ResponseObj>(response.Content.ReadAsStringAsync().Result).ResponseData;
+                //if (res == null)
+                //{
+                if (response.Content.Headers.ContentType.MediaType == "application/xml")
+                {
+                    res = response.ReasonPhrase;
+                }
+                else
+                {
+                    res = JsonConvert.DeserializeObject<object>(response.Content.ReadAsStringAsync().Result);
+                }
+                //}
+            }
+            else
+            {
+                res = GeneralDTO.FailedMessage;
+            }
+            return res;
+        }
+
+        #endregion
+    }
+}
