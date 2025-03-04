@@ -138,7 +138,10 @@ namespace Framework.SharedCore.UtilitiyFunctions
             }
             return res;
         }
-
+        public async Task<int> GetThirdPartyIdForPayment(int branchId)
+        {
+            return await _userRepository.GetThirdPartyIdForPayment(branchId);
+        }
         #endregion
     }
 }

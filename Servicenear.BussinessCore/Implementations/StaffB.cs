@@ -163,6 +163,11 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.DeactivateStaffFaterOTPVerification(phoneNumber, otp);
         }
+        public Task<int> UpdateThirdPartIdOnBranch(int thirdPartyId, int branchId)
+        {
+            return _staffRepo.UpdateThirdPartIdOnBranch(thirdPartyId, branchId);
+
+        }
 
     }
 }

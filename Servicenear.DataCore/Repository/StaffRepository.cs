@@ -942,7 +942,14 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
 
         }
 
-
+        public async Task<int> UpdateThirdPartIdOnBranch(int thirdPartyId, int branchId)
+        {
+            string query = @"update BranchMaster set PaymentThirdPartyId=" + thirdPartyId + " where id=" + branchId;
+            using (var Connection = GetConnection())
+            {
+                return await Connection.ExecuteAsync(query);
+            }
+        }
         #endregion
 
         public async Task<string> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp)

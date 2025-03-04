@@ -2210,7 +2210,7 @@ namespace Servicenear.StaffAPI.Controllers
 
                 var response = new ResponseObj();
                 response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = RegisterUserForIntegration(ShopName, PhoneNumber, BranchId); ;
+                response.ResponseData = await RegisterUserForIntegration(ShopName, PhoneNumber, BranchId); ;
 
 
 
@@ -2270,6 +2270,15 @@ namespace Servicenear.StaffAPI.Controllers
             thirdPartyApiCallParam.extraFormatStart = "";
             thirdPartyApiCallParam.extraFormatEnd = "";
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+
+            ResponseObj responseObj = JsonConvert.DeserializeObject<ResponseObj>(result.ToString());
+            int thirdPartyUserId = 0;
+            string re = responseObj.ResponseData.ToString();
+            int.TryParse(re, out thirdPartyUserId);
+            if (thirdPartyUserId > 0)
+            {
+                await _staffBusiness.UpdateThirdPartIdOnBranch(thirdPartyUserId, branchId);
+            }
             return GeneralDTO.SuccessMessage;
         }
         #endregion

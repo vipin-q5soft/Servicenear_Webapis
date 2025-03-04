@@ -152,6 +152,7 @@ namespace Servicenear.UtilitesApi.Controllers
             //orderHeader.CustomerName = branchParamForThirdPartyBilling.BranchName;
             //orderHeader.PaymentPartnerID = "Razorpay";
             //parm.orderHeader = orderHeader;
+            int paymentThirdPartyId = await _utilitesFunctions.GetThirdPartyIdForPayment(branchParamForThirdPartyBilling.BranchId);
             parm.CreatedBy = branchParamForThirdPartyBilling.UserId;
             List<CartParamThirdPartyBilling> orderDetails = new List<CartParamThirdPartyBilling>();
 
@@ -161,7 +162,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 CartParamThirdPartyBilling cartParamThirdPartyBilling = new CartParamThirdPartyBilling();
                 cartParamThirdPartyBilling.ProductID = item.ProductId;
                 cartParamThirdPartyBilling.Quantity = item.UsedCount;
-                cartParamThirdPartyBilling.UserID = branchParamForThirdPartyBilling.BranchId;
+                cartParamThirdPartyBilling.UserID = paymentThirdPartyId;
                 orderDetails.Add(cartParamThirdPartyBilling);
             }
 

@@ -15,5 +15,6 @@ namespace Servicenear.DataCore.IRepository
         Task<ResponseObj> UpdatePaymentVerifiedStatus(string RazorpayPaymentLinkId, int branchId);
 
         Task<IEnumerable<PaymentStatusCheckParam>> GetAllPaymentsNotVerifies();
+        Task<int> GetThirdPartyIdForPayment(int branchId);
     }
 }

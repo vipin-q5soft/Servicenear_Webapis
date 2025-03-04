@@ -14,6 +14,7 @@ namespace Servicenear.BussinessCore.UtilitiyFunctions
         string GenerateSHA256Hash(string input);
         string CreateRandomPassword(int passwordLength);
         Task<object> CallThirdPartyApis(ThirdPartyApiCallParam thirdPartyApiCallParam);
+        Task<int> GetThirdPartyIdForPayment(int branchId);
         #endregion
     }
 }
