@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Servicenear.ModelCore.Models
 {
-    public class CartParamThirdPartyBilling
+    public class ThirdPartyBillingCartParam
     {
         public int UserID { get; set; }
         public int ProductID { get; set; }

@@ -2201,23 +2201,34 @@ namespace Servicenear.StaffAPI.Controllers
         }
 
 
-        [HttpPost]
+        [HttpGet]
 
-        public async Task<ActionResult> RegisterBranchForThirdPartyIntegration(string ShopName, string PhoneNumber, int BranchId)
+        public async Task<ActionResult> RegisterBranchForThirdPartyIntegration(string BranchName, string PhoneNumber, int BranchId, bool ForAll)
         {
             try
             {
 
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = await RegisterUserForIntegration(ShopName, PhoneNumber, BranchId); ;
+                if (ForAll)
+                {
+                    IEnumerable<ThirdPartyBillingUserParam> branchUsers = await _staffBusiness.GetBranchUserForPaymentThirdPartyIntegration();
+                    foreach (var item in branchUsers)
+                    {
+                        await RegisterUserForIntegration(item.BranchName, item.ContactNo, item.Id);
+                    }
+                    //await RegisterUserForIntegration(BranchName, PhoneNumber, BranchId); ;
 
-
-
-
-
-
-                return Ok(response);
+                    var response = new ResponseObj();
+                    response.Result = GeneralDTO.SuccessMessage;
+                    response.ResponseData = GeneralDTO.SuccessMessage;
+                    return Ok(response);
+                }
+                else
+                {
+                    var response = new ResponseObj();
+                    response.Result = GeneralDTO.SuccessMessage;
+                    response.ResponseData = await RegisterUserForIntegration(BranchName, PhoneNumber, BranchId); ;
+                    return Ok(response);
+                }
             }
 
             catch (ValidationException ex)

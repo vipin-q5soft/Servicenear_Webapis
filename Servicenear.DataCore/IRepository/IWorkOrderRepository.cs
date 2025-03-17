@@ -95,7 +95,7 @@ namespace Servicenear.DataCore.IRepository
         #region Subscription Related
         Task<IEnumerable<SubscribedFeaturesModel>> GetSubscriptionDataByBranchId(int branchId);
         Task<string> UpdateUsageForSubscription(UsageParam usageParm);
-        Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
+        Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         #endregion region
 
 

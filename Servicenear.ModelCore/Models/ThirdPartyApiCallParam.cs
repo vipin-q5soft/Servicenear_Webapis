@@ -16,5 +16,6 @@ namespace Servicenear.ModelCore.Models
         public string token { get; set; }
         public string extraFormatStart { get; set; }
         public string extraFormatEnd { get; set; }
+        public Dictionary<string, string> headers { get; set; }
     }
 }

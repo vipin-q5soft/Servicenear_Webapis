@@ -1860,7 +1860,7 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
             }
 
         }
-        public async Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth)
+        public async Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth)
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@BranchId", branchId);
@@ -1868,7 +1868,7 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
 
             using (var db = GetConnection())
             {
-                var result = await db.QueryAsync<UsageDetailsParmForThirdPartyBilling>(query, param);
+                var result = await db.QueryAsync<ThirdPartyBillingUsageDetailsParm>(query, param);
 
                 return result;
 

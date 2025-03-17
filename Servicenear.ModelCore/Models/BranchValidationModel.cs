@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Servicenear.ModelCore.Models
 {
-  public  class BranchValidationModel
+    public class BranchValidationModel
     {
         public bool IsActive { get; set; }
         public string MbillCode { get; set; }
@@ -21,5 +21,6 @@ namespace Servicenear.ModelCore.Models
         public string GReviewApi { get; set; }
         public string BranchAddress { get; set; }
         public bool GReviewEnabled { get; set; }
+        public bool WhatsAppApiEnabled { get; set; }
     }
 }

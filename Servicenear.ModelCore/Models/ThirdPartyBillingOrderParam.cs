@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Servicenear.ModelCore.Models
 {
-    public class OrderParamForThirdPartyBilling
+    public class ThirdPartyBillingOrderParam
 
     {
 

@@ -168,6 +168,9 @@ namespace Servicenear.BussinessCore.Implementations
             return _staffRepo.UpdateThirdPartIdOnBranch(thirdPartyId, branchId);
 
         }
-
+        public Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration()
+        {
+            return _staffRepo.GetBranchUserForPaymentThirdPartyIntegration();
+        }
     }
 }

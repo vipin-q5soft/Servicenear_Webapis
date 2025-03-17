@@ -96,6 +96,14 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 client.DefaultRequestHeaders.Authorization
                                   = new AuthenticationHeaderValue("Token", thirdPartyApiCallParam.token.Trim());
             }
+            if (thirdPartyApiCallParam.headers.Count > 0)
+            {
+                client.DefaultRequestHeaders.Add("apiKey", thirdPartyApiCallParam.headers["apiKey"]);
+                client.DefaultRequestHeaders.Add("apiSecret", thirdPartyApiCallParam.headers["apiSecret"]);
+
+
+            }
+
             if (thirdPartyApiCallParam.MethodType == "Post")
             {
                 if (thirdPartyApiCallParam.RequestObject != null)
@@ -138,7 +146,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
             }
             return res;
         }
-        public async Task<int> GetThirdPartyIdForPayment(int branchId)
+        public async Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId)
         {
             return await _userRepository.GetThirdPartyIdForPayment(branchId);
         }

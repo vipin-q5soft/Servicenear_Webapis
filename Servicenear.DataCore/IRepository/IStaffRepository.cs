@@ -46,6 +46,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> CompareOTP(OTPParam parm);
         Task<int> UpdateThirdPartIdOnBranch(int thirdPartyId, int branchId);
         Task<string> DeactivateStaffFaterOTPVerification(string PhoneNumber, string OTP);
+        Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration();
 
     }
 }

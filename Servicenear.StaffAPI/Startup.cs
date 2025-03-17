@@ -62,7 +62,7 @@ namespace Servicenear.StaffAPI
                 options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
                 {
                     Title = "Servicenear Staff Apis",
-                    Version = "Version_1.1.1.3(0403202501)",
+                    Version = "Version_1.1.1.4(1303202501)",
                     Description = "API Services For Servicenear User Related Functions",
                 });
             });

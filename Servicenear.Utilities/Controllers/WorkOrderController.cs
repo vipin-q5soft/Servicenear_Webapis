@@ -81,7 +81,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 else
                 {
                     string PassCode = result.MbillCode + _utilitesFunctions.CreateRandomPassword(4);
-                    responseobj = await saveWorkOrderJob(Parms, result.IsSMS, result.ContactNo, PassCode, result.SMSSettings, DisableSMS);
+                    responseobj = await saveWorkOrderJob(Parms, result, PassCode, DisableSMS);
 
                 }
                 return Ok(responseobj);
@@ -147,7 +147,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 else
                 {
                     string PassCode = result.MbillCode + _utilitesFunctions.CreateRandomPassword(4);
-                    responseobj = await saveWorkOrderJob(Parms, result.IsSMS, result.ContactNo, PassCode, result.SMSSettings, DisableSMS);
+                    responseobj = await saveWorkOrderJob(Parms, result, PassCode, DisableSMS);
                     string JobNumber = responseobj.ResponseData.ToString();
 
                     string JobNum = JobNumber.Split(',')[0];
@@ -403,7 +403,20 @@ namespace Servicenear.UtilitesApi.Controllers
                         if ((Parms.WorkStatus == "Delivered" && smsSettings.Delivered) || (Parms.WorkStatus == "Completed" && smsSettings.Completed))
                         {
 
+                            try
+                            {
+                                if (branchValidationModel.WhatsAppApiEnabled)
+                                {
+                                    CallWhatsAppApi(result.ContactPerson, result.ContactNo, result.JobNo,
+                                        Parms.WorkStatus, result.ContactNo, result.PassCode, branchValidationModel.BranchName,
+                                        Convert.ToInt32(Parms.CreatedBy), "servicenear_job_update");
+                                }
+                            }
+                            catch (Exception)
+                            {
 
+
+                            }
                             if (Parms.ISSMS && (result.ContactNo != null ? result.ContactNo.Length : 0) == 10)
                             {
 
@@ -462,6 +475,7 @@ namespace Servicenear.UtilitesApi.Controllers
                                         MessageQueueConfig.Publish(MessageQueueConfig.GReviewMessage_Queue, reviewParm);
 
 
+
                                     }
                                     #endregion
                                 }
@@ -495,6 +509,9 @@ namespace Servicenear.UtilitesApi.Controllers
                                             usageParam.CreatedBy = Convert.ToInt32(Parms.CreatedBy);
                                             usageParam.SubscriptionName = Parms.WorkStatus + " SMS";
                                             await _workOrderB.UpdateUsageForSubscription(usageParam);
+
+
+
                                         }
                                         catch (Exception ex) { }
                                         // string remoteConfigDataString = await getRemoteConfigData();
@@ -2497,7 +2514,8 @@ namespace Servicenear.UtilitesApi.Controllers
         #endregion
 
         #region Methods
-        private async Task<ResponseObj> saveWorkOrderJob(WorkOrderParms Parms, bool IsSMS, string ContactNo, string PassCode, string SMSSettings, bool DisableSMS)
+        private async Task<ResponseObj> saveWorkOrderJob(WorkOrderParms Parms, BranchValidationModel branchParam,
+             string PassCode, bool DisableSMS)
         {
 
             var jobNumber = await _workOrderB.InsertWorkOrderWithBranchType(Parms, PassCode);
@@ -2514,24 +2532,52 @@ namespace Servicenear.UtilitesApi.Controllers
             usageParam.SubscriptionName = "Platform Charge";
             await _workOrderB.UpdateUsageForSubscription(usageParam);
 
+            try
+            {
+                if (branchParam.WhatsAppApiEnabled)
+                {
+                    CallWhatsAppApi(Parms.ContactPerson, Parms.ContactNo, jobNum, "Created"
+                        , branchParam.ContactNo, PassCode, branchParam.BranchName,
+                        Convert.ToInt32(Parms.CreatedBy), "servicenear_job_update");
+                    usageParam = new UsageParam();
+                    usageParam.BranchId = Convert.ToInt32(Parms.BranchID);
+                    usageParam.CreatedBy = Convert.ToInt32(Parms.CreatedBy);
+                    usageParam.SubscriptionName = "Whatsapp Message";
+                    await _workOrderB.UpdateUsageForSubscription(usageParam);
+                }
+            }
+            catch (Exception)
+            {
+
+
+            }
+
             if (Convert.ToBoolean(Parms.ISSMS) && !DisableSMS)
             {
                 bool SMSQueueEnabled = Convert.ToBoolean(configuration.GetSection("AppSettings").GetValue<string>("SMSQueueEnabled"));
                 if (SMSQueueEnabled)
                 {
                     #region New Messagin using MessageQueue///
-                    var workOrderCreatedMsg = new InsertWorkOrderQueue
-                    {
-                        JobNumber = jobNum,
-                        PassCode = PassCode,
-                        Mobile = Parms.ContactNo,
-                        BranchID = Convert.ToInt32(Parms.BranchID),
-                        BranchType = Parms.BranchType,
-                    };
 
-                    if (workOrderCreatedMsg.IsValid())
+                    SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(branchParam.SMSSettings);
+                    string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
+
+                    if (branchParam.IsSMS && smsSettings.Created)
                     {
-                        MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderCreated_Queue, workOrderCreatedMsg);
+                        var workOrderCreatedMsg = new InsertWorkOrderQueue
+                        {
+                            JobNumber = jobNum,
+                            PassCode = PassCode,
+                            Mobile = Parms.ContactNo,
+                            BranchID = Convert.ToInt32(Parms.BranchID),
+                            BranchType = Parms.BranchType,
+                        };
+
+                        if (workOrderCreatedMsg.IsValid())
+                        {
+                            MessageQueueConfig.Publish(MessageQueueConfig.WorkOrderCreated_Queue, workOrderCreatedMsg);
+                        }
+
                     }
                     #endregion
                 }
@@ -2547,14 +2593,14 @@ namespace Servicenear.UtilitesApi.Controllers
                         string CustomMessage = "";
                         CustomMessage = string.Format(SMSMessage,
                                                Parms.BranchName, jobNum,
-                                               ContactNo, PassCode);
+                                               branchParam.ContactNo, PassCode);
                         //CustomMessage = string.Format(SMSMessage,
                         //                    Parms.BranchName, jobNum,
                         //ContactNo, longUrl);
-                        SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(SMSSettings);
+                        SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(branchParam.SMSSettings);
                         string AcceptedTemplate = configuration.GetSection("AppSettings").GetValue<string>("AcceptedTemplate");
 
-                        if (IsSMS && smsSettings.Created)
+                        if (branchParam.IsSMS && smsSettings.Created)
                         {
 
                             try
@@ -2567,9 +2613,13 @@ namespace Servicenear.UtilitesApi.Controllers
                                 usageParam.SubscriptionName = "Created SMS";
                                 await _workOrderB.UpdateUsageForSubscription(usageParam);
 
+
+
+
                             }
                             catch (Exception ex) { }
                         }
+
                         #endregion
                     }
                     catch (Exception)
@@ -2600,6 +2650,52 @@ namespace Servicenear.UtilitesApi.Controllers
             string result = await reader.ReadToEndAsync();
             return result;
         }
+        private async Task<object> CallWhatsAppApi(string customerName, string customerContact, string jobNumber
+            , string jobStatus, string branchContact, string passCode, string shopName, int userID, string templateName)
+        {
+            string apiUrl = configuration.GetSection("WhatsappCredentials").GetValue<string>("BaseUrl");
+
+            WhatsappMessageStatusPayloadParam whatsappMessageStatusPayloadParam = new WhatsappMessageStatusPayloadParam();
+            whatsappMessageStatusPayloadParam.channelId = configuration.GetSection("WhatsappCredentials").GetValue<string>("ChannelId");
+            whatsappMessageStatusPayloadParam.channelType = "whatsapp";
+            WhatsappRecipient whatsappRecipient = new WhatsappRecipient();
+            whatsappRecipient.name = customerName;
+            whatsappRecipient.phone = "91" + customerContact;
+            whatsappMessageStatusPayloadParam.recipient = whatsappRecipient;
+            WhatsappMessageType whatsappMessageType = new WhatsappMessageType();
+            whatsappMessageType.type = "template";
+            WhatsappTemplate whatsappTemplate = new WhatsappTemplate();
+            whatsappTemplate.templateName = templateName;
+            WhatsappBodyValues whatsappBodyValues = new WhatsappBodyValues();
+            whatsappBodyValues.name = customerName;
+            whatsappBodyValues.variable_3 = jobNumber;
+            whatsappBodyValues.variable_4 = jobStatus;
+            whatsappBodyValues.phone = branchContact;
+            whatsappBodyValues.variable_6 = passCode;
+            whatsappBodyValues.shop_name = shopName;
+            whatsappTemplate.bodyValues = whatsappBodyValues;
+            whatsappMessageType.template = whatsappTemplate;
+            whatsappMessageStatusPayloadParam.whatsapp = whatsappMessageType;
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = whatsappMessageStatusPayloadParam;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetOrderPaymentList";
+            thirdPartyApiCallParam.CreatedBy = userID;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+
+            // Adding key-value pairs
+            headers["apiSecret"] = configuration.GetSection("WhatsappCredentials").GetValue<string>("ApiSecret");
+            headers["apiKey"] = configuration.GetSection("WhatsappCredentials").GetValue<string>("ApiKey");
+            thirdPartyApiCallParam.headers = headers;
+            object responseObj = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            return responseObj;
+        }
+
         #endregion
 
         #region pdf Generation Methods

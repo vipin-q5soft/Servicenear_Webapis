@@ -656,7 +656,7 @@ namespace Servicenear.BussinessCore.Implementations
                 return GeneralDTO.FailedMessage;
             }
         }
-        public async Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth)
+        public async Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth)
         {
             return await _workOrderRepo.GetUsageDetailsBranchId(branchId, subscriptionForMonth);
         }

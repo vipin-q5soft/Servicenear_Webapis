@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Servicenear.ModelCore.Models
 {
-    public class PaymentSearchParamForThirdPartyBilling : SellerAuthParam
+    public class ThirdPartyBillingPaymentSearchParam : SellerAuthParam
     {
         public int SellerId { get; set; }
         public string OrderNumber { get; set; }

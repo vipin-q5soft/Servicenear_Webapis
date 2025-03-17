@@ -967,6 +967,14 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
 
         }
 
-
+        public async Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration()
+        {
+            using (var Connection = GetConnection())
+            {
+                string Query = @"SELECT ID,BranchName, ContactNo FROM BranchMaster  Where IsShop=0 and PaymentThirdPartyId is null ";
+                var branchUsers = await Connection.QueryAsync<ThirdPartyBillingUserParam>(Query);
+                return branchUsers;
+            }
+        }
     }
 }

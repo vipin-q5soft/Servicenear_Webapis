@@ -142,12 +142,12 @@ namespace Servicenear.DataCore.Repository
                 return result;
             }
         }
-        public async Task<int> GetThirdPartyIdForPayment(int branchId)
+        public async Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId)
         {
             using (var Connection = GetConnection())
             {
-                string query = @"Select PaymentThirdPartyId from BranchMaster where Id=" + branchId;
-                return await Connection.QueryFirstOrDefaultAsync<int>(query);
+                string query = @"Select PaymentThirdPartyId,BranchName,ContactNo from BranchMaster where Id=" + branchId;
+                return await Connection.QueryFirstOrDefaultAsync<ThirdPartyBranchDetailsModel>(query);
 
             }
         }
