@@ -15,6 +15,11 @@ namespace Servicenear.BussinessCore.UtilitiyFunctions
         string CreateRandomPassword(int passwordLength);
         Task<object> CallThirdPartyApis(ThirdPartyApiCallParam thirdPartyApiCallParam);
         Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId);
+
+        //Task<object> CallWhatsAppApi(string baseUrl, int BranchId, string templateFor, dynamic whatsAppApiParams,
+        //  int userID, string customerName, string customerContact);
+
+
         #endregion
     }
 }

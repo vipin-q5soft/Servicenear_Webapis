@@ -28,17 +28,18 @@ namespace Servicenear.ModelCore.Models
     public class WhatsappTemplate
     {
         public string templateName { get; set; }
-        public WhatsappBodyValues bodyValues { get; set; }
+        public object bodyValues { get; set; }
     }
 
-    public class WhatsappBodyValues
+    public class WhatsappJobUpateTemplateBodyValues
     {
         public string name { get; set; }
-        public string variable_3 { get; set; }
-        public string variable_4 { get; set; }
+        public string job_number { get; set; }
+        public string job_status { get; set; }
         public string phone { get; set; }
-        public string variable_6 { get; set; }
-        public string shop_name { get; set; }
+        public string passcode { get; set; }
+        public string branch_name { get; set; }
+        public string branch_place { get; set; }
     }
 
 }

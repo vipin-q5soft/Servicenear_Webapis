@@ -55,7 +55,7 @@ namespace Servicenear.UtilitesApi
             services.AddScoped<IReportB, ReportsB>();
             services.AddScoped<IDeviceLogB, DeviceLogB>();
             services.AddScoped<IUtilitesFunctions, UtilitesFunctions>();
-
+            services.AddScoped<IWhatsAppApiB, WhatsAppApiB>();
 
             //services.AddSwaggerGen(c =>
             //{

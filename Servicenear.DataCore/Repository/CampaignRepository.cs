@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -10,15 +11,19 @@ namespace Servicenear.DataCore.Repository
 {
     public class CampaignRepository : ConnectionBase, ICampaignRepository
     {
+        public CampaignRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public CampaignRepository(string connection) :
             base(connection)
         {
 
         }
-        public CampaignRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public CampaignRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         public async Task<int> UpdateCampaignID(SMSReturnData responseData, string Ids)
         {
             try

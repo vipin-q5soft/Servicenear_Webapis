@@ -11,6 +11,9 @@ using Newtonsoft.Json;
 using Servicenear.ModelCore.Models;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
+using System.Configuration;
+using System.Dynamic;
+using System.Linq;
 
 
 namespace Framework.SharedCore.UtilitiyFunctions
@@ -18,6 +21,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
     public class UtilitesFunctions : IUtilitesFunctions
     {
         readonly IUserRepository _userRepository;
+
         public UtilitesFunctions(IUserRepository userRepository)
         {
 
@@ -75,6 +79,76 @@ namespace Framework.SharedCore.UtilitiyFunctions
 
             return new string(chars);
         }
+
+        public async Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId)
+        {
+            return await _userRepository.GetThirdPartyIdForPayment(branchId);
+        }
+
+        //public async Task<object> CallWhatsAppApi(string baseUrl, int BranchId, string templateFor, dynamic whatsAppApiParams,
+        //  int userID, string customerName, string customerContact)
+        //{
+        //    ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+
+
+        //    WhatsAppApiTemplateParams whatsAppApiTemplateParams = await _workOrderRepository.GetWhatsAppSettings(BranchId);
+        //    WhatsAppApiTemplate whatsAppApiTemplate = whatsAppApiTemplateParams.templates.Where(e => e.templateFor == templateFor).FirstOrDefault();
+        //    if (whatsAppApiTemplate != null)
+        //    {
+
+        //        WhatsappMessageStatusPayloadParam whatsappMessageStatusPayloadParam = new WhatsappMessageStatusPayloadParam();
+        //        whatsappMessageStatusPayloadParam.channelId = whatsAppApiTemplateParams.channelId;
+        //        whatsappMessageStatusPayloadParam.channelType = "whatsapp";
+        //        WhatsappRecipient whatsappRecipient = new WhatsappRecipient();
+        //        whatsappRecipient.name = customerName;
+        //        whatsappRecipient.phone = "91" + customerContact;
+        //        whatsappMessageStatusPayloadParam.recipient = whatsappRecipient;
+        //        WhatsappMessageType whatsappMessageType = new WhatsappMessageType();
+        //        whatsappMessageType.type = "template";
+        //        WhatsappTemplate whatsappTemplate = new WhatsappTemplate();
+
+
+        //        string templateBodyParams = whatsAppApiTemplate.bodyParams;
+        //        whatsappTemplate.templateName = whatsAppApiTemplate.templateName;
+
+
+        //        whatsappTemplate.bodyValues = generateBodyParameterValuesForWhatsAppTemplate(templateBodyParams, whatsAppApiParams);
+
+        //        //generateWhatsappBodyValues(customerName, jobNumber
+        //        //, jobStatus, branchContact, branchPlace, passCode, shopName, templateName);
+
+
+
+        //        whatsappMessageType.template = whatsappTemplate;
+        //        whatsappMessageStatusPayloadParam.whatsapp = whatsappMessageType;
+        //        thirdPartyApiCallParam.RequestObject = whatsappMessageStatusPayloadParam;
+        //        Dictionary<string, string> headers = new Dictionary<string, string>();
+
+        //        // Adding key-value pairs
+        //        headers["apiSecret"] = whatsAppApiTemplateParams.apiSecret;
+        //        headers["apiKey"] = whatsAppApiTemplateParams.apiKey;
+        //        thirdPartyApiCallParam.headers = headers;
+
+        //        thirdPartyApiCallParam.ApiUrl = baseUrl;
+        //        thirdPartyApiCallParam.MethodType = "Post";
+        //        thirdPartyApiCallParam.requestCallFrom = "CallWhatsAppApi-" + templateFor;
+        //        thirdPartyApiCallParam.CreatedBy = userID;
+        //        thirdPartyApiCallParam.auth = false;
+        //        thirdPartyApiCallParam.token = "";
+        //        thirdPartyApiCallParam.extraFormatStart = "";
+        //        thirdPartyApiCallParam.extraFormatEnd = "";
+
+
+
+        //        object responseObj = await CallThirdPartyApis(thirdPartyApiCallParam);
+        //        return responseObj;
+        //    }
+        //    return null;
+        //}
+
+
+
+
         public async Task<object> CallThirdPartyApis(ThirdPartyApiCallParam thirdPartyApiCallParam)
         {
             //Setting TLS 1.2 protocol
@@ -96,7 +170,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 client.DefaultRequestHeaders.Authorization
                                   = new AuthenticationHeaderValue("Token", thirdPartyApiCallParam.token.Trim());
             }
-            if (thirdPartyApiCallParam.headers.Count > 0)
+            if (thirdPartyApiCallParam.headers != null && thirdPartyApiCallParam.headers.Count > 0)
             {
                 client.DefaultRequestHeaders.Add("apiKey", thirdPartyApiCallParam.headers["apiKey"]);
                 client.DefaultRequestHeaders.Add("apiSecret", thirdPartyApiCallParam.headers["apiSecret"]);
@@ -121,7 +195,9 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 return res;
             }
 
-            await _userRepository.InsertIncomingApiLog(thirdPartyApiCallParam.ApiUrl, requestData, response.Content.ReadAsStringAsync().Result, "OutGoing", thirdPartyApiCallParam.requestCallFrom);
+            var data = await response.Content.ReadAsStringAsync();
+
+            await _userRepository.InsertIncomingApiLog(thirdPartyApiCallParam.ApiUrl, requestData, data, "OutGoing", thirdPartyApiCallParam.requestCallFrom);
 
 
 
@@ -146,10 +222,25 @@ namespace Framework.SharedCore.UtilitiyFunctions
             }
             return res;
         }
-        public async Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId)
+        private static object generateBodyParameterValuesForWhatsAppTemplate(string bodyParameter, dynamic bodyParameterValues)
+
         {
-            return await _userRepository.GetThirdPartyIdForPayment(branchId);
+            var expando = new ExpandoObject();
+            string[] bodyParameters = bodyParameter.Split(',');
+
+            var expandoDict = (IDictionary<string, object>)expando;
+
+            foreach (string bParam in bodyParameters)
+            {
+                expandoDict[bParam] = bodyParameterValues.bParam;
+            }
+
+            return expando;
         }
+
+
+
+
         #endregion
     }
 }

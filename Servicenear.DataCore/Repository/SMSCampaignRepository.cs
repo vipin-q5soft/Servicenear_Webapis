@@ -2,6 +2,7 @@
 using Business.Shared.Serialization;
 using Dapper;
 using Framework.Shared;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -15,16 +16,20 @@ namespace Servicenear.DataCore.Repository
 {
     public class SMSCampaignRepository : ConnectionBase, ISMSCampaignRepository
     {
-     
+
         #region Ctor
+        public SMSCampaignRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public SMSCampaignRepository(string connectionstring) : base(connectionstring)
         {
 
         }
-        public SMSCampaignRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public SMSCampaignRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         #endregion
 
         public async Task<IEnumerable<SMSCampaignModel>> GetSMSCampaigns(BranchParms BranchParms)

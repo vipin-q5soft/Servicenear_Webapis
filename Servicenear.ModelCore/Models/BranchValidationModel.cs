@@ -22,5 +22,6 @@ namespace Servicenear.ModelCore.Models
         public string BranchAddress { get; set; }
         public bool GReviewEnabled { get; set; }
         public bool WhatsAppApiEnabled { get; set; }
+        public string Place { get; set; }
     }
 }

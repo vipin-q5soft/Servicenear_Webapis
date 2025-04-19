@@ -98,6 +98,8 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         #endregion region
 
-
+        #region Whatsapp Api Integration
+        Task<WhatsAppApiTemplateParams> GetWhatsAppSettings(int BranchId);
+        #endregion
     }
 }

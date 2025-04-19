@@ -2,6 +2,7 @@
 using Business.Shared.Serialization;
 using Dapper;
 using Framework.Shared;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -19,14 +20,18 @@ namespace Servicenear.DataCore.Repository
     {
 
         #region Ctor
+        public SuperAdminRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public SuperAdminRepository(string connectionstring) : base(connectionstring)
         {
 
         }
-        public SuperAdminRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public SuperAdminRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         #endregion
 
         public async Task<CurrentUser> SuperAdminLoginAsync(LoginSearchParams parms, string LastUpdateDate)

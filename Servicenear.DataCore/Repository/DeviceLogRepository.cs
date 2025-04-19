@@ -2,6 +2,7 @@ using System;
 using System.Data;
 using System.Threading.Tasks;
 using Dapper;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
@@ -11,15 +12,19 @@ namespace Servicenear.DataCore.Repository
 {
     public class DeviceLogRepository : ConnectionBase, IDeviceLogRepository
     {
+        public DeviceLogRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public DeviceLogRepository(string connection) :
             base(connection)
         {
 
         }
 
-        public DeviceLogRepository(IDbConnection Connection) : base(Connection)
-        {
-        }
+        //public DeviceLogRepository(IDbConnection Connection) : base(Connection)
+        //{
+        //}
 
         public async Task<string> CreateDeviceLog(DeviceLogParam deviceLog)
         {

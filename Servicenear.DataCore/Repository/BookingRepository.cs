@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -13,16 +14,19 @@ namespace Servicenear.DataCore.Repository
     public class BookingRepository : ConnectionBase, IBookingRepository
     {
 
+        public BookingRepository(IConfiguration configuration) : base(configuration)
+        {
 
+        }
         public BookingRepository(string connectionString) : base(connectionString)
         {
 
         }
 
-        public BookingRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public BookingRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
 
         public async Task<string> SaveWorkOrderBooking(WorkOrderBookingParam Param)
         {

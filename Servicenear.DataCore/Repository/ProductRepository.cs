@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -12,17 +13,20 @@ namespace Servicenear.DataCore.Repository
 {
     public class ProductRepository : ConnectionBase, IProductRepository
     {
-       
+        public ProductRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public ProductRepository(string connection) :
            base(connection)
         {
 
         }
 
-        public ProductRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public ProductRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
 
         //#region Products
         //public async Task<string> AddCategory(CategoryInsertParam parm)
@@ -161,7 +165,7 @@ namespace Servicenear.DataCore.Repository
         //        return result;
         //    }
         //}
-    
+
         //public async Task<string> DeleteCategory(DeleteParam parm)
         //{
         //    DynamicParameters param = new DynamicParameters();

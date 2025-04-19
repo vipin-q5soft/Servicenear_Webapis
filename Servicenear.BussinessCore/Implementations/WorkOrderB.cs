@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Dapper;
+using Newtonsoft.Json;
 using Org.BouncyCastle.Bcpg.Sig;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.DataCore.IRepository;
@@ -647,7 +648,7 @@ namespace Servicenear.BussinessCore.Implementations
 
             IEnumerable<SubscribedFeaturesModel> subscribedFeaturesModels = await _workOrderRepo.GetSubscriptionDataByBranchId(usageParm.BranchId);
             SubscribedFeaturesModel subscribedFeaturesModel = subscribedFeaturesModels.Where(e => e.feature == usageParm.SubscriptionName).FirstOrDefault();
-            if (subscribedFeaturesModel.value)
+            if (subscribedFeaturesModel.value != null && subscribedFeaturesModel.value)
             {
                 return await _workOrderRepo.UpdateUsageForSubscription(usageParm);
             }
@@ -661,5 +662,14 @@ namespace Servicenear.BussinessCore.Implementations
             return await _workOrderRepo.GetUsageDetailsBranchId(branchId, subscriptionForMonth);
         }
         #endregion region
+
+        #region Whatsapp Api Integration
+        public async Task<WhatsAppApiTemplateParams> GetWhatsAppSettings(int BranchId)
+        {
+            return await _workOrderRepo.GetWhatsAppSettings(BranchId);
+        }
+
+
+        #endregion
     }
 }

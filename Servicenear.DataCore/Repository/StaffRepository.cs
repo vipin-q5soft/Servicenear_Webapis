@@ -2,6 +2,7 @@
 using Business.Shared.Serialization;
 using Dapper;
 using Framework.Shared;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -17,14 +18,18 @@ namespace Servicenear.DataCore.Repository
     {
 
         #region Ctor
+        public StaffRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public StaffRepository(string connectionstring) : base(connectionstring)
         {
 
         }
-        public StaffRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public StaffRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         #endregion
 
         public async Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)

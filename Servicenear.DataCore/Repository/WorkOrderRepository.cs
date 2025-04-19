@@ -2,6 +2,7 @@
 using Business.Shared.Serialization;
 using Dapper;
 using Framework.Shared;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
@@ -21,16 +22,20 @@ namespace Servicenear.DataCore.Repository
     public class WorkOrderRepository : ConnectionBase, IWorkOrderRepository
     {
 
+        public WorkOrderRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public WorkOrderRepository(string connection) :
          base(connection)
         {
 
         }
 
-        public WorkOrderRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public WorkOrderRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
 
         #region Job Related Methods
         public async Task<string> InsertWorkOrderWithBranchType(WorkOrderParms workOrderModel, string PassCode)
@@ -1879,7 +1884,18 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
         }
 
 
+        public async Task<WhatsAppApiTemplateParams> GetWhatsAppSettings(int BranchId)
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+                param.Add("@BranchId", BranchId);
+                var result = await db.QueryFirstOrDefaultAsync<string>("GetWhatsAppSettings", param, null, null, CommandType.StoredProcedure);
+                WhatsAppApiTemplateParams whatsAppApiTemplateParams = JsonConvert.DeserializeObject<WhatsAppApiTemplateParams>(result);
+                return whatsAppApiTemplateParams;
+            }
 
+        }
 
         #endregion
     }

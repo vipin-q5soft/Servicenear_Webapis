@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -11,15 +12,20 @@ namespace Servicenear.DataCore.Repository
 {
     public class SmsRepository : ConnectionBase, ISmsRepository
     {
+
+        public SmsRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public SmsRepository(string connection) :
             base(connection)
         {
 
         }
-        public SmsRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public SmsRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         public async Task<IEnumerable<SentSms>> GetMessages(int branchId)
         {
             if (branchId < 1)

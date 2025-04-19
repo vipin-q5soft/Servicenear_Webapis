@@ -4,30 +4,35 @@ using System.Data;
 using System.Text;
 using System.Threading.Tasks;
 using Dapper;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 
 namespace Servicenear.DataCore.Repository
 {
-   public  class ReportsRepository : ConnectionBase, IReportsRepository
+    public class ReportsRepository : ConnectionBase, IReportsRepository
     {
+        public ReportsRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public ReportsRepository(string connectionString) : base(connectionString)
         {
 
         }
-        public ReportsRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public ReportsRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
 
-       
+
         public async Task<IEnumerable<TopWorkOrderModel>> TopcountWorkOrderReport(TopWorkOrderParam parm)
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@startdate", parm.start_time);
             param.Add("@enddate", parm.end_time);
-            
+
             using (var db = GetConnection())
             {
                 IEnumerable<TopWorkOrderModel> Result = await db.QueryAsync<TopWorkOrderModel>("rpt_datewiseWorkOrderTableSearchHelper-unix", param, null, null, CommandType.StoredProcedure);

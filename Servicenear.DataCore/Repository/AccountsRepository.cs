@@ -1,5 +1,6 @@
 ﻿
 using Dapper;
+using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
@@ -14,16 +15,19 @@ namespace Servicenear.DataCore.Repository
     public class AccountsRepository : ConnectionBase, IAccountRepositroy
     {
 
+        public AccountsRepository(IConfiguration configuration) : base(configuration)
+        {
 
+        }
 
         public AccountsRepository(string connectionString) : base(connectionString)
         {
 
         }
-        public AccountsRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public AccountsRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         public async Task<IEnumerable<NotPaidWorkOrderModel>> GetNotPaidWorkOrders(int BranchID)
         {
             DynamicParameters param = new DynamicParameters();

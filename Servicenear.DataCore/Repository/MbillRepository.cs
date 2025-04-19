@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -12,17 +13,20 @@ namespace Servicenear.DataCore.Repository
 {
     public class MbillRepository : ConnectionBase, IMbillRepository
     {
-       
+        public MbillRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public MbillRepository(string connection) :
           base(connection)
         {
 
         }
 
-        public MbillRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public MbillRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         public async Task<BillTypeModel> CheckCustomerPasscode(PasscodeParms parms)
         {
             DynamicParameters param = new DynamicParameters();

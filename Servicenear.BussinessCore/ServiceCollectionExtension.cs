@@ -22,7 +22,7 @@ namespace Servicenear.BussinessCore
             services.AddTransient(typeof(ISmsRepository), typeof(SmsRepository));
             if (!string.IsNullOrWhiteSpace(dbPath))
                 services.AddTransient<IDeviceLogRepository>(x =>
-                        new DeviceLogRepository(new MySqlConnection(dbPath)));
+                        new DeviceLogRepository(dbPath));
 
             return services;
         }

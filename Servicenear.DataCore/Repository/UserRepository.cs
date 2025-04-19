@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -12,15 +13,19 @@ namespace Servicenear.DataCore.Repository
 {
     public class UserRepository : ConnectionBase, IUserRepository
     {
+        public UserRepository(IConfiguration configuration) : base(configuration)
+        {
+
+        }
         public UserRepository(string connection) :
             base(connection)
         {
 
         }
-        public UserRepository(IDbConnection Connection) : base(Connection)
-        {
+        //public UserRepository(IDbConnection Connection) : base(Connection)
+        //{
 
-        }
+        //}
         public async Task<ResponseObj> ResetPassword(ResetPassword resetRequest)
         {
             resetRequest.Validate();

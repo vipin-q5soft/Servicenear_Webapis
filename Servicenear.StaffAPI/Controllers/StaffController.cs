@@ -20,6 +20,8 @@ using Razorpay.Api;
 using Org.BouncyCastle.Utilities.Encoders;
 using Microsoft.IdentityModel.Tokens;
 using Servicenear.BussinessCore.UtilitiyFunctions;
+using System.Dynamic;
+using static System.Net.WebRequestMethods;
 
 namespace Servicenear.StaffAPI.Controllers
 {
@@ -37,7 +39,8 @@ namespace Servicenear.StaffAPI.Controllers
         readonly IWebHostEnvironment env;
         readonly IPasswordB _passwordConfig;
         readonly IUtilitesFunctions _utilitesFunctions;
-        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, IPasswordB passwordB, IUtilitesFunctions utilitesFunctions) : base(config)
+        readonly IWhatsAppApiB _whatsAppApiB;
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, IPasswordB passwordB, IUtilitesFunctions utilitesFunctions, IWhatsAppApiB whatsAppApiB) : base(config)
         {
             _workB = workB;
             _staffBusiness = staff;
@@ -46,7 +49,7 @@ namespace Servicenear.StaffAPI.Controllers
             _passwordConfig = passwordB;
             _utilitesFunctions = utilitesFunctions;
             this.MemoryCacher = memoryCacher;
-
+            _whatsAppApiB = whatsAppApiB;
         }
 
 
@@ -1285,7 +1288,17 @@ namespace Servicenear.StaffAPI.Controllers
                     otpParam.BranchName = "Servicenear";
                     otpParam.OTP = OTP;
                     _staffBusiness.SaveGeneratedOTP(otpParam);
-                    SaveOTP(PhoneNumber, OTP);
+                    //SaveOTP(PhoneNumber, OTP);
+                    try
+                    {
+                        callWhatsAppThirdPartyApi(PhoneNumber, OTP, "_registration");
+                    }
+                    catch (Exception)
+                    {
+
+
+                    }
+
                     responseobj.ResponseData = "OTP Sent";
                 }
                 else
@@ -1325,6 +1338,37 @@ namespace Servicenear.StaffAPI.Controllers
             }
         }
 
+
+        private async void callWhatsAppThirdPartyApi(string ContactNo, string otp, string otpFor)
+        {
+
+            dynamic whatsAppApiParm = new ExpandoObject();
+            whatsAppApiParm.otp = otp;
+            string baseUrl = configuration.GetSection("AppSettings").GetValue<string>("WhatsappIntegrationApi");
+
+            WhatsappApiCallOutgoingModel whatsappApiCallOutgoingModel = new WhatsappApiCallOutgoingModel();
+            string SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
+            whatsappApiCallOutgoingModel.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
+            whatsappApiCallOutgoingModel.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
+            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
+            whatsappApiCallOutgoingModel.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(whatsappApiCallOutgoingModel.SellerName, whatsappApiCallOutgoingModel.SellerUnique, whatsappApiCallOutgoingModel.SellerContact, SellerSalt);
+
+            whatsappApiCallOutgoingModel.customerName = "";
+            whatsappApiCallOutgoingModel.customerContact = ContactNo;
+            whatsappApiCallOutgoingModel.userID = Convert.ToInt32(0);
+            whatsappApiCallOutgoingModel.templateProvider = "Gallabox";
+            whatsappApiCallOutgoingModel.requestCallFrom = "GenerateOTP" + otpFor;
+
+            whatsappApiCallOutgoingModel.bodyParameterValues = JsonConvert.SerializeObject(whatsAppApiParm);
+            whatsappApiCallOutgoingModel.bodyParameterValuesDynamicObject = whatsAppApiParm;
+
+
+            ThirdPartyApiCallParam thirdPartyApiCallParam = await _whatsAppApiB.CallWhatsAppApiThirdParty(whatsappApiCallOutgoingModel, 1, "otp", baseUrl);
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+
+        }
+
+
         [HttpGet]
 
         public async Task<ActionResult> GenerateOTPForView(string PhoneNumber)
@@ -1339,6 +1383,19 @@ namespace Servicenear.StaffAPI.Controllers
                 string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, false, "Servicenear", OTPMessage, OTPTemplate);
                 responseobj.ResponseData = OTP;
                 SaveOTP(PhoneNumber, OTP);
+                try
+                {
+
+
+
+                    callWhatsAppThirdPartyApi(PhoneNumber, OTP, "_View");
+
+                }
+                catch (Exception)
+                {
+
+
+                }
                 return Ok(responseobj);
             }
             catch (ValidationException ex)
@@ -1381,6 +1438,15 @@ namespace Servicenear.StaffAPI.Controllers
                 ResponseObj returnObj = new ResponseObj();
                 returnObj.ResponseData = GeneralDTO.SuccessMessage;
                 returnObj.Result = GeneralDTO.SuccessMessage;
+                try
+                {
+                    callWhatsAppThirdPartyApi(parm.PhoneNumber, OTP, "_pickup");
+                }
+                catch (Exception)
+                {
+
+
+                }
                 return Ok(returnObj);
 
             }
@@ -1688,6 +1754,15 @@ namespace Servicenear.StaffAPI.Controllers
 
                         response.Result = GeneralDTO.SuccessMessage;
                         response.ResponseData = "OTP SENT";
+                        try
+                        {
+                            callWhatsAppThirdPartyApi(phoneNumber, otp, "_pickup");
+                        }
+                        catch (Exception)
+                        {
+
+
+                        }
                     }
                     else
                     {

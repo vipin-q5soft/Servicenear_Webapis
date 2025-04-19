@@ -44,9 +44,9 @@ namespace Servicenear.SMSQueue.App_Start
             AppConnection = configuration.GetSection("ConnectionStrings").GetValue<string>("AppConnection");
             MessageDbSqlConnection = configuration.GetSection("ConnectionStrings").GetValue<string>("MessageDb");
             CampaignDbSqlConnection = configuration.GetSection("ConnectionStrings").GetValue<string>("CampaignDb");
-            repo = new WorkOrderRepository(new SqlConnection(AppConnection));
-            smsRepo = new SmsRepository(new SqlConnection(MessageDbSqlConnection));
-            campaignRepo = new CampaignRepository(new SqlConnection(CampaignDbSqlConnection));
+            repo = new WorkOrderRepository(AppConnection);
+            smsRepo = new SmsRepository(MessageDbSqlConnection);
+            campaignRepo = new CampaignRepository(CampaignDbSqlConnection);
             smsService = new SmsService();
         }
 
