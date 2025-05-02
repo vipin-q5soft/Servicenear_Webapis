@@ -955,6 +955,15 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
                 return await Connection.ExecuteAsync(query);
             }
         }
+
+        public async Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration()
+        {
+            string query = @"select distinct BranchId from SubscriptionDetails";
+            using (var Connection = GetConnection())
+            {
+                return await Connection.QueryAsync<BranchIdParam>(query);
+            }
+        }
         #endregion
 
         public async Task<string> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp)
@@ -981,5 +990,43 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
                 return branchUsers;
             }
         }
+        #region ServicenearBill
+
+        public async Task<string> InsertIntoServicenearBill(ServicenearBillParam parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+
+            param.Add("@BranchId", parm.BranchId);
+            param.Add("@BillForMonth", parm.BillForMonth);
+            param.Add("@BillAmount", parm.BillAmount);
+            param.Add("@Discount", parm.Discount);
+            param.Add("@ThirdPartyId", parm.ThirdPartyId);
+            param.Add("@CreatedBy", parm.CreatedBy);
+            param.Add("@BillDetails", parm.BillDetails);
+
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("InsertIntoServicenearBill", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
+
+        public async Task<string> UpdatePaymentStatusOfBill(int id)
+        {
+            DynamicParameters param = new DynamicParameters();
+
+            param.Add("@Id", id);
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("UpdatePaymentStatusOfBill", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
+
+
+        #endregion
+
     }
 }

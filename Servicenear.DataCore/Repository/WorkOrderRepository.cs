@@ -1865,11 +1865,26 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
             }
 
         }
+
+        public async Task<string> UpdateMonthlyUsageForSubscripion(UsageParam usageParm)
+        {
+            using (var db = GetConnection())
+            {
+                DynamicParameters param = new DynamicParameters();
+                param.Add("@BranchId", usageParm.BranchId);
+
+                param.Add("@SubscriptionForMonth", usageParm.SubscriptionForMonth);
+                param.Add("@CreatedBy", usageParm.CreatedBy);
+                var result = await db.QueryFirstOrDefaultAsync<string>("UpdateMonthlyUsageForSubscripion", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
         public async Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth)
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@BranchId", branchId);
-            string query = @"select BranchId,ProductId,UsedCount from SubscriptionDetails where SubscriptionDetails.BranchId=" + branchId + " And SubscriptionDetails.SubscriptionForMonth='" + subscriptionForMonth + "'";
+            string query = @"select BranchId,ProductId,UsedCount,SubscriptionType,SubscriptionName from SubscriptionDetails where SubscriptionDetails.BranchId=" + branchId + " And SubscriptionDetails.SubscriptionForMonth='" + subscriptionForMonth + "'";
 
             using (var db = GetConnection())
             {

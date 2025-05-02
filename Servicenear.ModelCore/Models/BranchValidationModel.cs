@@ -21,6 +21,7 @@ namespace Servicenear.ModelCore.Models
         public string GReviewApi { get; set; }
         public string BranchAddress { get; set; }
         public bool GReviewEnabled { get; set; }
+        public int PendingBillCount { get; set; }
         public bool WhatsAppApiEnabled { get; set; }
         public string Place { get; set; }
     }

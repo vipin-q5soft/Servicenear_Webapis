@@ -92,6 +92,8 @@ namespace Servicenear.BussinessCore.Interfaces
 
         Task<string> UpdateUsageForSubscription(UsageParam usageParm);
         Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
+        Task<string> UpdateMonthlyUsageForSubscripion(UsageParam usageParm);
+        //Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         #endregion region
 
         #region Whatsapp Api Integration

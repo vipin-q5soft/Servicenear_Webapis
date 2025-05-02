@@ -172,5 +172,19 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.GetBranchUserForPaymentThirdPartyIntegration();
         }
+        public Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration()
+        {
+            return _staffRepo.GetBranchDetailsForBillGeneration();
+        }
+
+        public Task<string> InsertIntoServicenearBill(ServicenearBillParam parm)
+        {
+            return _staffRepo.InsertIntoServicenearBill(parm);
+        }
+
+        public Task<string> UpdatePaymentStatusOfBill(int id)
+        {
+            return _staffRepo.UpdatePaymentStatusOfBill(id);
+        }
     }
 }

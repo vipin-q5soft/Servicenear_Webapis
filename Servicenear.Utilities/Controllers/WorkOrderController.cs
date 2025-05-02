@@ -80,7 +80,11 @@ namespace Servicenear.UtilitesApi.Controllers
                     responseobj.ResponseData = "Deactivated User";
                     responseobj.Result = GeneralDTO.FailedMessage;
                 }
-
+                else if (result.PendingBillCount > 1)
+                {
+                    responseobj.ResponseData = "Bill Pending";
+                    responseobj.Result = GeneralDTO.FailedMessage;
+                }
                 else
                 {
                     string PassCode = result.MbillCode + _utilitesFunctions.CreateRandomPassword(4);

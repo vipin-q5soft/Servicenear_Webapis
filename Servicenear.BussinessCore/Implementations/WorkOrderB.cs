@@ -661,6 +661,11 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return await _workOrderRepo.GetUsageDetailsBranchId(branchId, subscriptionForMonth);
         }
+
+        public async Task<string> UpdateMonthlyUsageForSubscripion(UsageParam usageParm)
+        {
+            return await _workOrderRepo.UpdateMonthlyUsageForSubscripion(usageParm);
+        }
         #endregion region
 
         #region Whatsapp Api Integration

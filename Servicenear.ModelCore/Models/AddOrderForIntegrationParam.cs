@@ -8,6 +8,6 @@ namespace Servicenear.ModelCore.Models
     {
         public int CreatedBy { get; set; }
         public ThirdPartyBillingOrderParam orderHeader { get; set; }
-        public List<ThirdPartyBillingCartParam> orderDetails { get; set; }
+        public List<CartParamThirdPartyBilling> orderDetails { get; set; }
     }
 }
