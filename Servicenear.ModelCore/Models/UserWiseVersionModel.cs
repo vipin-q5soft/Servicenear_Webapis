@@ -20,5 +20,6 @@ namespace Servicenear.ModelCore.Models
         public float PendingBillAmount { get; set; }
         public bool WhatsappEnabled { get; set; }
         public bool CoreUser { get; set; }
+        public int PendingBillCount { get; set; }
     }
 }
