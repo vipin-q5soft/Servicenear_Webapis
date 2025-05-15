@@ -1,0 +1,73 @@
+using System;
+using System.Text.RegularExpressions;
+
+namespace Servicenear.BussinessCore.Implementations.AI_Queries
+{
+    public static class SqlPromptBuilder
+    {
+        private const string MinimalSchemaSummary =
+            "The table 'WorkOrderTable' tracks repair/service orders. Important columns:\n" +
+            "- ID (bigint, primary key)\n" +
+            "- WorkStatus (varchar) -- e.g., 'Pending', 'Delivered' \n" +
+            "- CreatedOn (datetime)\n" +
+            "- UpdatedOn (datetime)\n" +
+            "- IsActive (bit)\n" +
+            "- BranchID (int, required for tenant isolation)\n" +
+            "- IMEI (varchar), ContactNo (varchar)\n" +
+            "- ServiceCost, AdvanceServiceCost, PartialPayment (float)\n";
+
+        public static string BuildPrompt(string userInput)
+        {
+            return
+                "You are an AI that writes safe, parameterized SELECT SQL queries for SQL Server.\n\n" +
+                MinimalSchemaSummary + "\n" +
+                "Rules:\n" +
+                "- Only return SELECT queries.\n" +
+                "- Always include a tenant filter: WHERE BranchID = @BranchID\n" +
+                "- Use parameter names like @StartDate, @Status, etc.\n" +
+                "- Valid values for the WorkStatus column include:\n" +
+                "- Created, In Progress, Job Started, Spare Waiting,\n" +
+                "- WAITING FOR PARTS, Waiting For Approval, Service Completed,\n" +
+                "- Completed, Delivered, Return, Duplicate\n" +
+                "- Never use DELETE, UPDATE, INSERT, or non-SELECT statements.\n\n" +
+                "Convert this user request into a SQL query:\n" +
+                "\"" + userInput + "\"\n";
+        }
+    }
+
+
+
+public static class SqlSecurityHelper
+{
+    public static bool IsSafeSelectQuery(string sql)
+    {
+        // Only allow SELECT statements
+        var trimmed = sql.Trim().ToLowerInvariant();
+        return trimmed.StartsWith("select") && !trimmed.Contains("delete") &&
+               !trimmed.Contains("insert") && !trimmed.Contains("update") &&
+               !trimmed.Contains("drop") && !trimmed.Contains("alter");
+    }
+
+    public static string EnforceTenantFilter(string sql, int branchId)
+    {
+        // Assumes tenant key is BranchID
+        var lowerSql = sql.ToLowerInvariant();
+
+        // If BranchID already filtered, return original
+        if (lowerSql.Contains("branchid =") || lowerSql.Contains("branch_id ="))
+            return sql;
+
+        // Try to inject WHERE clause or AND
+        if (lowerSql.Contains("where"))
+        {
+            return Regex.Replace(sql, "(?i)(where)", $"$1 BranchID = {branchId} AND ");
+        }
+        else
+        {
+            return $"{sql} WHERE BranchID = {branchId}";
+        }
+    }
+}
+
+}
+
