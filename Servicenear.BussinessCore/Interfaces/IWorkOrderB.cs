@@ -99,5 +99,7 @@ namespace Servicenear.BussinessCore.Interfaces
         #region Whatsapp Api Integration
         Task<WhatsAppApiTemplateParams> GetWhatsAppSettings(int BranchId);
         #endregion
+
+        Task<IEnumerable<WorkOrderModel>> GetAIDynamicQuery(string sqlQuery);
     }
 }

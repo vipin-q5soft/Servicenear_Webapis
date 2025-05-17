@@ -12,6 +12,9 @@ using System.Data.SqlClient;
 using Business.Shared.sms;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Framework.SharedCore.UtilitiyFunctions;
+using Servicenear.BussinessCore.Interfaces.AI_Queries;
+using Servicenear.BussinessCore.Implementations.AI_Queries;
+using System;
 
 namespace Servicenear.UtilitesApi
 {
@@ -56,6 +59,17 @@ namespace Servicenear.UtilitesApi
             services.AddScoped<IDeviceLogB, DeviceLogB>();
             services.AddScoped<IUtilitesFunctions, UtilitesFunctions>();
             services.AddScoped<IWhatsAppApiB, WhatsAppApiB>();
+            services.AddSingleton<IAISQLQueryGenerator, AiGenerator>(provider =>
+            {
+                var apiKey = Configuration["GeminiApi:Key"];
+
+                if (string.IsNullOrWhiteSpace(apiKey))
+                {
+                    throw new InvalidOperationException("GEMINI_API_KEY is not set.");
+                }
+
+                return new AiGenerator(apiKey);
+            });
 
             //services.AddSwaggerGen(c =>
             //{

@@ -19,6 +19,7 @@ using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Servicenear.BussinessCore.Interfaces;
+using Servicenear.BussinessCore.Interfaces.AI_Queries;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -41,7 +42,11 @@ namespace Servicenear.UtilitesApi.Controllers
         readonly IWebHostEnvironment env;
         readonly IUtilitesFunctions _utilitesFunctions;
         readonly IWhatsAppApiB _whatsAppApiB;
-        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IUtilitesFunctions utilitesFunctions, IWhatsAppApiB whatsAppApiB) : base(config)
+        readonly IAISQLQueryGenerator _aiGenerator;
+        public WorkOrderController(IWorkOrderB workOrderB, 
+        IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IUtilitesFunctions utilitesFunctions, 
+        IWhatsAppApiB whatsAppApiB,
+        IAISQLQueryGenerator sqlAI) : base(config)
         {
             _workOrderB = workOrderB;
             _smsService = smsService;
@@ -50,6 +55,7 @@ namespace Servicenear.UtilitesApi.Controllers
             //smsRepo = smsrepo;
             this.MemoryCacher = memoryCacher;
             _whatsAppApiB = whatsAppApiB;
+            _aiGenerator = sqlAI;
         }
         #region Job Related Methods
 
@@ -2621,6 +2627,15 @@ namespace Servicenear.UtilitesApi.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AIReports(string userPrompt, int branchId)
+        {
+            // use _aiGenerator to generate something
+            var sqltext = await _aiGenerator.GenerateSqlAsync(userPrompt,branchId);
+            var rs = await _workOrderB.GetAIDynamicQuery(sqltext);
+            return Ok(sqltext);
         }
 
 

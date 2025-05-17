@@ -1,47 +1,96 @@
 using System;
 using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Servicenear.BussinessCore.Interfaces.AI_Queries;
 
 namespace Servicenear.BussinessCore.Implementations.AI_Queries
 {
-    public class AiGenerator
+    public class AiGenerator : IAISQLQueryGenerator
     {
-        private readonly string _apiKey ="AIzaSyByRZ8cWKG4LNcJTHQvgrG7UWD6jvxRGIs";
+        private readonly string _apiKey = "AIzaSyByRZ8cWKG4LNcJTHQvgrG7UWD6jvxRGIs";
+        private readonly string _geminiModel = "gemini-1.5-flash-latest"; // Or "gemini-1.5-pro-latest"
+        private static readonly HttpClient _httpClient = new HttpClient(); // Use static HttpClient
 
-        public AiGenerator(string apiKey)
+
+        public AiGenerator(string apiKey) // Or "gemini-1.5-pro-latest"
         {
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                throw new ArgumentNullException(nameof(apiKey), "API key cannot be null or whitespace.");
+            }
             _apiKey = apiKey;
         }
 
-        public async Task<string> GenerateSqlAsync(string userInput)
+        public async Task<string> GenerateSqlAsync(string userInput, int branchId)
         {
-            var prompt = SqlPromptBuilder.BuildPrompt(userInput);
 
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
-
+            var apiUrl = $"https://generativelanguage.googleapis.com/v1beta/models/{_geminiModel}:generateContent?key={_apiKey}";
+            //client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
             var requestBody = new
             {
-                model = "gpt-4", // or "gpt-3.5-turbo"
-                messages = new[]
+                // System instruction is handled differently in Gemini
+                // We can put it in a separate "system_instruction" block for some models/endpoints
+                // Or prepend it to the user content. For simplicity and broader compatibility,
+                // we can use the "contents" structure with a specific role or prepend.
+                // For newer models like gemini-1.5-flash, system_instruction is preferred.
+                system_instruction = new
                 {
-                new { role = "system", content = "You are an AI assistant that writes SQL queries." },
-                new { role = "user", content = prompt }
-            }
+                    parts = new[] { new { text = SqlPromptBuilder.SystemInstructions(branchId) } }
+                },
+                contents = new[]
+                {
+                new {
+                    role = "user", // Optional for single turn, but good practice
+                    parts = new[] { new { text = userInput } }
+                }
+            },
+                // Optional: Configure generation parameters for cost-effectiveness
+                generationConfig = new
+                {
+                    temperature = 0.2, // Lower temperature for more deterministic SQL
+                    maxOutputTokens = 1024, // Limit output tokens
+                                            // topP = 0.9,
+                    topK = 40
+                },
             };
 
-            var content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
+            var jsonRequestBody = JsonSerializer.Serialize(requestBody, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase, // Ensure camelCase for API
+                IgnoreNullValues = true // Don't send nulls for optional fields
+            });
 
-            var response = await client.PostAsync("https://api.openai.com/v1/chat/completions", content);
+            var content = new StringContent(jsonRequestBody, Encoding.UTF8, "application/json");
+
+            var response = await _httpClient.PostAsync(apiUrl, content);
             var responseBody = await response.Content.ReadAsStringAsync();
 
-            using var jsonDoc = JsonDocument.Parse(responseBody);
-            return jsonDoc.RootElement
-                .GetProperty("choices")[0]
-                .GetProperty("message")
-                .GetProperty("content")
-                .GetString();
-        }
-    }
+            if (response.IsSuccessStatusCode)
+            {
 
+                // Corrected path for standard Gemini API response
+                var jsonResponse = JsonDocument.Parse(responseBody);
+                string rawSqlQuery = jsonResponse.RootElement
+                    .GetProperty("candidates")[0]       // Get the first candidate
+                    .GetProperty("content")             // Get the 'content' object
+                    .GetProperty("parts")[0]            // Get the first part within 'content'
+                    .GetProperty("text")                // Get the 'text' property from that part
+                    .GetString();
+                var sqlQuery = rawSqlQuery.Trim(); // Trim whitespace
+
+                var j = SqlSecurityHelper.IsSafeSelectQuery(sqlQuery);
+                var clean = SqlSecurityHelper.EnforceTenantFilter(sqlQuery, branchId); // Assuming BranchID is 1 for this example
+
+                return clean;
+            }
+            else
+            {
+                // Handle error response
+                throw new Exception($"Error: {response.StatusCode}, {responseBody}");
+            }
+        }
+
+    }
 }

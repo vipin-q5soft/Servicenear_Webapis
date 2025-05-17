@@ -16,23 +16,26 @@ namespace Servicenear.BussinessCore.Implementations.AI_Queries
             "- IMEI (varchar), ContactNo (varchar)\n" +
             "- ServiceCost, AdvanceServiceCost, PartialPayment (float)\n";
 
-        public static string BuildPrompt(string userInput)
+        public static string SystemInstructions(int branchId)
         {
             return
                 "You are an AI that writes safe, parameterized SELECT SQL queries for SQL Server.\n\n" +
                 MinimalSchemaSummary + "\n" +
                 "Rules:\n" +
-                "- Only return SELECT queries.\n" +
-                "- Always include a tenant filter: WHERE BranchID = @BranchID\n" +
+                "- Only return SELECT queries with Top 100\n" +
+                "- Do NOT use markdown formatting (no ```sql), comments, or extra explanation.\n" +
+                "- Return only the JSON object, nothing else.\n" +
+                $"- Always include a tenant filter: WHERE BranchID = {branchId}\n" +
                 "- Use parameter names like @StartDate, @Status, etc.\n" +
                 "- Valid values for the WorkStatus column include:\n" +
                 "- Created, In Progress, Job Started, Spare Waiting,\n" +
                 "- WAITING FOR PARTS, Waiting For Approval, Service Completed,\n" +
                 "- Completed, Delivered, Return, Duplicate\n" +
-                "- Never use DELETE, UPDATE, INSERT, or non-SELECT statements.\n\n" +
-                "Convert this user request into a SQL query:\n" +
-                "\"" + userInput + "\"\n";
+                "- Never use DELETE, UPDATE, INSERT, or non-SELECT statements.\n" +
+                "Convert this user request into a SQL query:\n";
         }
+
+
     }
 
 

@@ -103,5 +103,9 @@ namespace Servicenear.DataCore.IRepository
         #region Whatsapp Api Integration
         Task<WhatsAppApiTemplateParams> GetWhatsAppSettings(int BranchId);
         #endregion
+
+        #region Generative AI 
+        Task<IEnumerable<WorkOrderModel>> GetAIDynamicQuery(string sqlQuery);
+        #endregion
     }
 }

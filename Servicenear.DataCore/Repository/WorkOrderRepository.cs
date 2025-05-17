@@ -8,13 +8,9 @@ using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Servicenear.DataCore.Repository
@@ -1912,6 +1908,17 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
 
         }
 
+        #endregion
+
+        #region Generative-Ai Sql query
+        public async Task<IEnumerable<WorkOrderModel>> GetAIDynamicQuery(string sqlQuery)
+        {
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<WorkOrderModel>(sqlQuery);
+                return result;
+            }
+        }
         #endregion
     }
 

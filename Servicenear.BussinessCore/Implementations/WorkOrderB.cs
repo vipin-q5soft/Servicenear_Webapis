@@ -674,7 +674,10 @@ namespace Servicenear.BussinessCore.Implementations
             return await _workOrderRepo.GetWhatsAppSettings(BranchId);
         }
 
-
+        public async Task<IEnumerable<WorkOrderModel>> GetAIDynamicQuery(string sqlQuery)
+        {
+            return await _workOrderRepo.GetAIDynamicQuery(sqlQuery);
+        }
         #endregion
     }
 }
