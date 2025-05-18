@@ -1,4 +1,5 @@
 using System;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -27,7 +28,6 @@ namespace Servicenear.BussinessCore.Implementations.AI_Queries
         {
 
             var apiUrl = $"https://generativelanguage.googleapis.com/v1beta/models/{_geminiModel}:generateContent?key={_apiKey}";
-            //client.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiKey}");
             var requestBody = new
             {
                 // System instruction is handled differently in Gemini
@@ -49,10 +49,9 @@ namespace Servicenear.BussinessCore.Implementations.AI_Queries
                 // Optional: Configure generation parameters for cost-effectiveness
                 generationConfig = new
                 {
-                    temperature = 0.2, // Lower temperature for more deterministic SQL
-                    maxOutputTokens = 1024, // Limit output tokens
-                                            // topP = 0.9,
-                    topK = 40
+                    temperature = 0, // Lower temperature for more deterministic SQL
+                    maxOutputTokens = 1024, // Limit output tokens                        // topP = 0.9,
+                    topK = 1
                 },
             };
 
@@ -80,15 +79,18 @@ namespace Servicenear.BussinessCore.Implementations.AI_Queries
                     .GetString();
                 var sqlQuery = rawSqlQuery.Trim(); // Trim whitespace
 
-                var j = SqlSecurityHelper.IsSafeSelectQuery(sqlQuery);
-                var clean = SqlSecurityHelper.EnforceTenantFilter(sqlQuery, branchId); // Assuming BranchID is 1 for this example
-
-                return clean;
+                var isSafeQuery = SqlSecurityHelper.IsSafeSelectQuery(sqlQuery);
+                if(isSafeQuery == false)
+                {
+                    throw new InvalidOperationException("Generated SQL query is not safe.");
+                }
+                var cleansafeQuery = SqlSecurityHelper.EnforceTenantFilter(sqlQuery, branchId);
+                return cleansafeQuery;
             }
             else
             {
                 // Handle error response
-                throw new Exception($"Error: {response.StatusCode}, {responseBody}");
+                throw new WebException($"Error: {response.StatusCode}, {responseBody}");
             }
         }
 

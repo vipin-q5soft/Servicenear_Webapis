@@ -20,6 +20,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.Interfaces.AI_Queries;
+using Servicenear.BussinessCore.Implementations.AI_Queries;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -43,8 +44,8 @@ namespace Servicenear.UtilitesApi.Controllers
         readonly IUtilitesFunctions _utilitesFunctions;
         readonly IWhatsAppApiB _whatsAppApiB;
         readonly IAISQLQueryGenerator _aiGenerator;
-        public WorkOrderController(IWorkOrderB workOrderB, 
-        IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IUtilitesFunctions utilitesFunctions, 
+        public WorkOrderController(IWorkOrderB workOrderB,
+        IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IUtilitesFunctions utilitesFunctions,
         IWhatsAppApiB whatsAppApiB,
         IAISQLQueryGenerator sqlAI) : base(config)
         {
@@ -2272,7 +2273,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
                     //doc.SetMargins(2f, 2f, 0f, 0f);
 
-                    //Add Content to PDF   
+                    //Add Content to PDF
                     doc.Add(await Add_Content_To_PDF(tableLayout, parms));
                     doc.SetPageSize(PageSize.A4.Rotate());
 
@@ -2630,12 +2631,45 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> AIReports(string userPrompt, int branchId)
+        public IActionResult StaticAIReports(int branchId)
+        {
+
+            var reports = new StaticReportQueries().BuildStaticQueries(branchId);
+            var rs = reports.Select(g=>g.Description).ToArray();
+            return Ok(rs);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AIReports(string description,string userPrompt, int branchId)
         {
             // use _aiGenerator to generate something
-            var sqltext = await _aiGenerator.GenerateSqlAsync(userPrompt,branchId);
-            var rs = await _workOrderB.GetAIDynamicQuery(sqltext);
-            return Ok(sqltext);
+            var staticReports = new StaticReportQueries().BuildStaticQueries(branchId);
+            if(description.ToLowerInvariant() == "custom")
+            {
+                var sqltext = await _aiGenerator.GenerateSqlAsync(userPrompt,branchId);
+
+                try
+                {
+                    var dynamicResult = await _workOrderB.GetAIDynamicQuery(sqltext);
+                    return Ok(dynamicResult);
+                }
+                catch (System.Data.SqlClient.SqlException SqlException)
+                {
+                   return BadRequest("Please try with another prompt. There seems some issue with this.");
+                }
+               
+            }
+            else
+            {
+                var selectedReport = staticReports.FirstOrDefault(g => g.Description == description);
+                if(selectedReport == null)
+                {
+                    return NotFound("Report not found");
+                }
+                var resultFromQuery = await _workOrderB.GetAIDynamicQuery(selectedReport.Query);
+                return Ok(resultFromQuery);
+            }
+
         }
 
 
@@ -2804,11 +2838,11 @@ namespace Servicenear.UtilitesApi.Controllers
         protected async Task<PdfPTable> Add_Content_To_PDF(PdfPTable tableLayout, PDFExportModel Parms)
         {
 
-            //  float[] headers = { 50, 24, 45, 35, 50 }; //Header Widths  
-            //tableLayout.SetWidths(); //Set the pdf headers  
-            tableLayout.WidthPercentage = 100; //Set the PDF File witdh percentage  
+            //  float[] headers = { 50, 24, 45, 35, 50 }; //Header Widths
+            //tableLayout.SetWidths(); //Set the pdf headers
+            tableLayout.WidthPercentage = 100; //Set the PDF File witdh percentage
             tableLayout.HeaderRows = 1;
-            //Add Title to the PDF file at the top  
+            //Add Title to the PDF file at the top
 
             //  List<Employee> employees = _context.employees.ToList<Employee>();
 
@@ -2823,7 +2857,7 @@ namespace Servicenear.UtilitesApi.Controllers
             });
 
 
-            ////Add header  
+            ////Add header
             AddCellToHeader(tableLayout, "Manufacture");
             AddCellToHeader(tableLayout, "IMEI");
             AddCellToHeader(tableLayout, "ModelName");
@@ -2839,7 +2873,7 @@ namespace Servicenear.UtilitesApi.Controllers
             //AddCellToHeader(tableLayout, "ExtraValues");
             //AddCellToHeader(tableLayout, "AssignedUser");
             //AddCellToHeader(tableLayout, "PartialPayment");
-            ////Add body  
+            ////Add body
 
             foreach (var workOrder in WorkOrders)
             {
@@ -2864,7 +2898,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
             return tableLayout;
         }
-        // Method to add single cell to the Header  
+        // Method to add single cell to the Header
         private static void AddCellToHeader(PdfPTable tableLayout, string cellText)
         {
 
@@ -2876,7 +2910,7 @@ namespace Servicenear.UtilitesApi.Controllers
             });
         }
 
-        // Method to add single cell to the body  
+        // Method to add single cell to the body
         private static void AddCellToBody(PdfPTable tableLayout, string cellText)
         {
             tableLayout.AddCell(new PdfPCell(new Phrase(cellText, new Font(Font.FontFamily.HELVETICA, 8, 1, iTextSharp.text.BaseColor.BLACK)))
