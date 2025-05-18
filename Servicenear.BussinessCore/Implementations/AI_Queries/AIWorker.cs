@@ -50,7 +50,7 @@ namespace Servicenear.BussinessCore.Implementations.AI_Queries
                 generationConfig = new
                 {
                     temperature = 0, // Lower temperature for more deterministic SQL
-                    maxOutputTokens = 1024, // Limit output tokens                        // topP = 0.9,
+                    maxOutputTokens = 500, // Limit output tokens                        // topP = 0.9,
                     topK = 1
                 },
             };
