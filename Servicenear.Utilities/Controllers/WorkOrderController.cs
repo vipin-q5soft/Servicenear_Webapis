@@ -412,7 +412,12 @@ namespace Servicenear.UtilitesApi.Controllers
 
                             try
                             {
-                                if (branchValidationModel.WhatsAppApiEnabled)
+                                int contactNoLength = 0;
+                                if (result.ContactNo != null)
+                                {
+                                    contactNoLength = result.ContactNo.Length;
+                                }
+                                if (branchValidationModel.WhatsAppApiEnabled && contactNoLength == 10)
                                 {
 
                                     callWhatsAppThirdPartyApi(result.ContactPerson, result.ContactNo, result.JobNo,
@@ -2648,8 +2653,12 @@ namespace Servicenear.UtilitesApi.Controllers
 
             try
             {
-
-                if (branchParam.WhatsAppApiEnabled)
+                int contactNoLength = 0;
+                if (Parms.ContactNo != null)
+                {
+                    contactNoLength = Parms.ContactNo.Length;
+                }
+                if (branchParam.WhatsAppApiEnabled && contactNoLength == 10)
                 {
 
                     callWhatsAppThirdPartyApi(Parms.ContactPerson, Parms.ContactNo, jobNum,

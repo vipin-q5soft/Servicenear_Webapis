@@ -151,7 +151,7 @@ namespace Servicenear.DataCore.Repository
         {
             using (var Connection = GetConnection())
             {
-                string query = @"Select PaymentThirdPartyId,BranchName,ContactNo from BranchMaster where Id=" + branchId;
+                string query = @"Select PaymentThirdPartyId,BranchName,ContactNo,IsShop from BranchMaster where Id=" + branchId;
                 return await Connection.QueryFirstOrDefaultAsync<ThirdPartyBranchDetailsModel>(query);
 
             }

@@ -9,5 +9,6 @@ namespace Servicenear.ModelCore.Models
         public int PaymentThirdPartyId { get; set; }
         public string BranchName { get; set; }
         public string ContactNo { get; set; }
+        public bool IsShop { get; set; }
     }
 }

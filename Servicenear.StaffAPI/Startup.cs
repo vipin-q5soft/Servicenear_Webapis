@@ -48,7 +48,7 @@ namespace Servicenear.StaffAPI
             services.AddScoped<IWorkOrderB, WorkOrderB>();
             services.AddScoped<INotificationService, SmsService>();
             services.AddScoped<IUtilitesFunctions, UtilitesFunctions>();
-
+            services.AddScoped<IWhatsAppApiB, WhatsAppApiB>();
             //services.AddSwaggerGen(c =>
             //{
             //    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Ecommerse", Version = "v1", });
