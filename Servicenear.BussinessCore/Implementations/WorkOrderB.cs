@@ -473,6 +473,10 @@ namespace Servicenear.BussinessCore.Implementations
             //Task<string> GetUserWiseAppVersion(int UserID)
         }
 
+        public Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm)
+        {
+            return _workOrderRepo.InsertOrUpdateServicelistDataFromSalesPOS(parm);
+        }
         #endregion
 
         #region Usermanagement
@@ -666,6 +670,16 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return await _workOrderRepo.UpdateMonthlyUsageForSubscripion(usageParm);
         }
+
+        public async Task<bool> CheckIfBillGeneratedForCurrentMonth(string billForMonth)
+        {
+            return await _workOrderRepo.CheckIfBillGeneratedForCurrentMonth(billForMonth);
+        }
+
+        public async Task<IEnumerable<ServicenearBillModel>> GetBillsByBranchId(int branchId)
+        {
+            return await _workOrderRepo.GetBillsByBranchId(branchId);
+        }
         #endregion region
 
         #region Whatsapp Api Integration
@@ -676,5 +690,7 @@ namespace Servicenear.BussinessCore.Implementations
 
 
         #endregion
+
+
     }
 }

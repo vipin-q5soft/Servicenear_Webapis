@@ -80,6 +80,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> ChangePaymentBanner(PaymentBannerModel parm);
         Task<string> UpdateDifferentStatusesByType(UpdatingStatusTypeParam parm);
         Task<UserWiseVersionModel> GetBranchStatus(int BranchId);
+        Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm);
         #endregion
 
         #region Usermanagement 
@@ -91,17 +92,25 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<BannerImagesModel>> GetBannerImages(BannerParams Params);
         Task<string> UpdateUsageInvoicePaymentStatus(UsageInvoicePaymentParam parm);
 
+
         #endregion
         #region Subscription Related
         Task<IEnumerable<SubscribedFeaturesModel>> GetSubscriptionDataByBranchId(int branchId);
         Task<string> UpdateUsageForSubscription(UsageParam usageParm);
         Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         Task<string> UpdateMonthlyUsageForSubscripion(UsageParam usageParm);
+        Task<bool> CheckIfBillGeneratedForCurrentMonth(string billForMonth);
+        Task<IEnumerable<ServicenearBillModel>> GetBillsByBranchId(int branchId);
+
+
         //Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         #endregion region
 
         #region Whatsapp Api Integration
         Task<WhatsAppApiTemplateParams> GetWhatsAppSettings(int BranchId);
         #endregion
+
+
+
     }
 }

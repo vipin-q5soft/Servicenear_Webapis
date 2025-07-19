@@ -964,6 +964,18 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
                 return await Connection.QueryAsync<BranchIdParam>(query);
             }
         }
+
+        public async Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam)
+        {
+            string query = @"SELECT dbo.BranchMaster.BranchName AS ShopName, dbo.BranchMaster.ContactNo AS MobileNo, dbo.StaffMaster.Name AS FirstName
+FROM   dbo.BranchMaster RIGHT OUTER JOIN
+           dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID
+WHERE (dbo.StaffMaster.UserType = 11) AND (dbo.BranchMaster.ID = " + branchIdParam.BranchId + ")";
+            using (var Connection = GetConnection())
+            {
+                return await Connection.QueryFirstOrDefaultAsync<ThirdPartySellerRegistrationParam>(query);
+            }
+        }
         #endregion
 
         public async Task<string> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp)

@@ -18,7 +18,7 @@ namespace Servicenear.UtilitesApi.Controllers
     [Route("api/[controller]/[action]")]
     public class ReportsController : DomainBaseController
     {
-        
+
         readonly IReportB _ReportsB;
         readonly IMemoryCache MemoryCacher;
         readonly IConfiguration configuration;
@@ -32,7 +32,7 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
-         public async Task<ActionResult> HourlyWorkOrderReport(TopWorkOrderParam parm)
+        public async Task<ActionResult> HourlyWorkOrderReport(TopWorkOrderParam parm)
 
         {
             try
@@ -153,6 +153,46 @@ namespace Servicenear.UtilitesApi.Controllers
             try
             {
                 var result = await _ReportsB.TopModelforServicesReport(parm);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> GetAllServicelistDataModels(ServiceListFilterParam parm)
+
+        {
+            try
+            {
+                var result = await _ReportsB.GetAllServicelistDataModels(parm);
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
                 responseobj.ResponseData = result;

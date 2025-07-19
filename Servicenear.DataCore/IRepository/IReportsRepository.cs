@@ -7,11 +7,12 @@ using Servicenear.ModelCore.Models;
 
 namespace Servicenear.DataCore.IRepository
 {
-   public interface IReportsRepository
+    public interface IReportsRepository
     {
         Task<IEnumerable<TopWorkOrderModel>> TopcountWorkOrderReport(TopWorkOrderParam parm);
         Task<IEnumerable<DistinctIssuesCountModel>> DistinctIssuesCountReport();
         Task<IEnumerable<TopReOpenModel>> TopReopenissues();
         Task<IEnumerable<TopModelforServicesModel>> TopModelforServicesReport(TopModelforServicesParam parm);
+        Task<IEnumerable<ServicelistDataModel>> GetAllServicelistDataModels(ServiceListFilterParam parm, int BranchId);
     }
 }

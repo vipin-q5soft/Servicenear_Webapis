@@ -76,6 +76,8 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<string> ChangePaymentBanner(PaymentBannerModel parm);
         Task<string> UpdateDifferentStatusesByType(UpdatingStatusTypeParam parm);
         Task<UserWiseVersionModel> GetBranchStatus(int BranchId);
+
+        Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm);
         #endregion
         #region Usermanagement 
         Task<string> InsertUserWiseJobCost(JobCostParams parms);
@@ -93,11 +95,15 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<string> UpdateUsageForSubscription(UsageParam usageParm);
         Task<IEnumerable<ThirdPartyBillingUsageDetailsParm>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         Task<string> UpdateMonthlyUsageForSubscripion(UsageParam usageParm);
+        Task<bool> CheckIfBillGeneratedForCurrentMonth(string billForMonth);
+        Task<IEnumerable<ServicenearBillModel>> GetBillsByBranchId(int branchId);
         //Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         #endregion region
 
         #region Whatsapp Api Integration
         Task<WhatsAppApiTemplateParams> GetWhatsAppSettings(int BranchId);
         #endregion
+
+
     }
 }

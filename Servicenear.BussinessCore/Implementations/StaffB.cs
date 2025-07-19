@@ -176,6 +176,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.GetBranchDetailsForBillGeneration();
         }
+        public Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam)
+        {
+            return _staffRepo.GetBranchAndUserDetailsForSellerRegistration(branchIdParam);
+        }
 
         public Task<string> InsertIntoServicenearBill(ServicenearBillParam parm)
         {

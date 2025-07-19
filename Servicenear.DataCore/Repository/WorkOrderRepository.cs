@@ -2,6 +2,7 @@
 using Business.Shared.Serialization;
 using Dapper;
 using Framework.Shared;
+using Google.Protobuf.WellKnownTypes;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
 using Servicenear.Data.Infrastructure;
@@ -13,6 +14,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Reflection;
+using System.Security.Policy;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
@@ -1678,6 +1680,32 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
 
         }
 
+        public async Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@Id", parm.Id, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@BranchId", parm.BranchId, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@WorkId", parm.WorkId, DbType.Int64, ParameterDirection.Input, -1);
+            param.Add("@CreatedBy", parm.CreatedBy, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@Advance", parm.Advance, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@ServiceCost", parm.ServiceCost, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@PartsQty", parm.PartsQty, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@PartsCost", parm.PartsCost, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@TotalAmount", parm.TotalAmount, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@Cash", parm.Cash, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@UPI", parm.UPI, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@Credit", parm.Credit, DbType.Decimal, ParameterDirection.Input, -1);
+            param.Add("@ThirdPartyOrderId", parm.ThirdPartyOrderId, DbType.String, ParameterDirection.Input, -1);
+
+
+
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("InsertOrUpdateServicelistDataFromSalesPOS", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
 
 
 
@@ -1829,6 +1857,7 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
         }
 
 
+
         #endregion
 
         #region Subscription Related
@@ -1911,8 +1940,38 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
             }
 
         }
+        public async Task<bool> CheckIfBillGeneratedForCurrentMonth(string billForMonth)
+        {
+            using (var db = GetConnection())
+            {
+                string query = @"SELECT COUNT(*) FROM ServicenearBills WHERE BillForMonth = @BillForMonth";
+                int count = await db.ExecuteScalarAsync<int>(query, new { BillForMonth = billForMonth });
+                return count > 0;
+            }
+        }
+
+        public async Task<IEnumerable<ServicenearBillModel>> GetBillsByBranchId(int branchId)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchId", branchId);
+            string query = @"select BillForMonth,BillAmount,IsPaid from ServicenearBills where ServicenearBills.BranchId=@BranchId";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<ServicenearBillModel>(query, param);
+
+                return result;
+
+
+            }
+
+
+        }
+
 
         #endregion
+
+
     }
 
 }

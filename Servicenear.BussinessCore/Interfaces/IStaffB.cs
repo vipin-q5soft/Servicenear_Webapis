@@ -48,6 +48,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<int> UpdateThirdPartIdOnBranch(int thirdPartyId, int branchId);
         Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration();
         Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration();
+        Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam);
         Task<string> InsertIntoServicenearBill(ServicenearBillParam parm);
         Task<string> UpdatePaymentStatusOfBill(int id);
     }

@@ -8,5 +8,7 @@ namespace Servicenear.ModelCore.Models
     {
         public string OrderID { get; set; }
         public int UserId { get; set; }
+        public int BranchId { get; set; }
+        public bool IsForSubscription { get; set; } = false;
     }
 }

@@ -48,6 +48,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> DeactivateStaffFaterOTPVerification(string PhoneNumber, string OTP);
         Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration();
         Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration();
+        Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam);
         Task<string> InsertIntoServicenearBill(ServicenearBillParam parm);
         Task<string> UpdatePaymentStatusOfBill(int id);
 

@@ -16,5 +16,7 @@ namespace Servicenear.DataCore.IRepository
 
         Task<IEnumerable<PaymentStatusCheckParam>> GetAllPaymentsNotVerifies();
         Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId);
+        Task<int> GetBranchIdBySellerUnique(string sellerUnique);
+        Task<SellerAuthParam> GetSellerAuthDetails(int branchId);
     }
 }

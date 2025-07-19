@@ -84,7 +84,15 @@ namespace Framework.SharedCore.UtilitiyFunctions
         {
             return await _userRepository.GetThirdPartyIdForPayment(branchId);
         }
+        public async Task<int> GetBranchIdBySellerUnique(string sellerUnique)
+        {
+            return await _userRepository.GetBranchIdBySellerUnique(sellerUnique);
+        }
+        public async Task<SellerAuthParam> GetSellerAuthDetails(int branchId)
+        {
+            return await _userRepository.GetSellerAuthDetails(branchId);
 
+        }
         //public async Task<object> CallWhatsAppApi(string baseUrl, int BranchId, string templateFor, dynamic whatsAppApiParams,
         //  int userID, string customerName, string customerContact)
         //{

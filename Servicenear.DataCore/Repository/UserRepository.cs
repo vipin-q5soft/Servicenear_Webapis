@@ -1,5 +1,6 @@
 ﻿using Dapper;
 using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -7,6 +8,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace Servicenear.DataCore.Repository
@@ -156,5 +159,26 @@ namespace Servicenear.DataCore.Repository
 
             }
         }
+        public async Task<int> GetBranchIdBySellerUnique(string sellerUnique)
+        {
+            using (var Connection = GetConnection())
+            {
+                string query = @"SELECT id FROM BranchMaster WHERE JSON_VALUE(SalesPOSSettings, '$.SellerUnique') = '" + sellerUnique + "';";
+                return await Connection.QueryFirstOrDefaultAsync<int>(query);
+
+            }
+        }
+        public async Task<SellerAuthParam> GetSellerAuthDetails(int branchId)
+        {
+            using (var Connection = GetConnection())
+            {
+                string query = @"Select SalesPOSSettings from BranchMaster where Id=" + branchId;
+                string salesPOSSettings = await Connection.QueryFirstOrDefaultAsync<string>(query);
+
+
+                SellerAuthParam sellerAuthParam = JsonConvert.DeserializeObject<SellerAuthParam>(salesPOSSettings);
+                return sellerAuthParam;
+            }
+        }
     }
-}
+} // End of namespace

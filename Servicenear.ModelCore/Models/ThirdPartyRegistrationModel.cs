@@ -9,5 +9,6 @@ namespace Servicenear.ModelCore.Models
         public int OrderID { get; set; }
         public string BillNo { get; set; }
         public string OrderNumber { get; set; }
+        public float BillAmount { get; set; }
     }
 }

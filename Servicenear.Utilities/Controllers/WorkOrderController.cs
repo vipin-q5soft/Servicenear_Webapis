@@ -1348,6 +1348,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
         [HttpGet]
         public async Task<ActionResult> GetShops(int userId)
         {
@@ -2628,6 +2629,49 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
 
+        [HttpPost]
+
+        public async Task<ActionResult> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm)
+        {
+
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                var result = await _workOrderB.InsertOrUpdateServicelistDataFromSalesPOS(parm);
+                responseobj.ResponseData = result;
+                responseobj.Result = GeneralDTO.SuccessMessage;
+
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
+
 
 
         #endregion
@@ -2884,12 +2928,12 @@ namespace Servicenear.UtilitesApi.Controllers
 
 
         [HttpPost]
-        public async Task<ActionResult> GetSubscriptionData(BranchIdParam parm)
+        public async Task<ActionResult> GetBillsByBranchId(BranchIdParam parm)
         {
             try
             {
 
-                var result = await _workOrderB.GetSubscriptionDataByBranchId(parm.BranchId);
+                var result = await _workOrderB.GetBillsByBranchId(parm.BranchId);
 
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
@@ -2922,6 +2966,8 @@ namespace Servicenear.UtilitesApi.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
+
 
     }
 }
