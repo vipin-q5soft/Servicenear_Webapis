@@ -6,10 +6,8 @@ namespace Servicenear.ModelCore.Models
 {
     public class ServicelistDataParam
     {
-        public int Id { get; set; }
         public int BranchId { get; set; }
         public int WorkId { get; set; }
-        public float Advance { get; set; }
         public float ServiceCost { get; set; }
         public float PartsQty { get; set; }
         public float PartsCost { get; set; }

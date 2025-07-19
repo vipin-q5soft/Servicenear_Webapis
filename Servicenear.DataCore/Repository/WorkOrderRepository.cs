@@ -1683,11 +1683,9 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
         public async Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm)
         {
             DynamicParameters param = new DynamicParameters();
-            param.Add("@Id", parm.Id, DbType.Int32, ParameterDirection.Input, -1);
             param.Add("@BranchId", parm.BranchId, DbType.String, ParameterDirection.Input, -1);
             param.Add("@WorkId", parm.WorkId, DbType.Int64, ParameterDirection.Input, -1);
             param.Add("@CreatedBy", parm.CreatedBy, DbType.Int32, ParameterDirection.Input, -1);
-            param.Add("@Advance", parm.Advance, DbType.Decimal, ParameterDirection.Input, -1);
             param.Add("@ServiceCost", parm.ServiceCost, DbType.Decimal, ParameterDirection.Input, -1);
             param.Add("@PartsQty", parm.PartsQty, DbType.Decimal, ParameterDirection.Input, -1);
             param.Add("@PartsCost", parm.PartsCost, DbType.Decimal, ParameterDirection.Input, -1);
