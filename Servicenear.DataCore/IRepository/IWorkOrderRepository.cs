@@ -32,6 +32,7 @@ namespace Servicenear.DataCore.IRepository
         Task<bool> GetOfflineStatus(int UserID);
         Task<PrintEnabledSettings> GetPrinterSettings(BranchParms parms);
         Task<IEnumerable<StatusCountModel>> GetWorkOrderCount(SearchParms parms);
+        Task<IEnumerable<StatusCountModel>> GetWorkOrderCountByUser(SearchParms parms);
         Task<IEnumerable<TodayUpdatesModel>> GetTodayUpdates(TodayUpdatesParam parms);
         Task<string> GetPreviousStatus(string workCode);
         Task<IEnumerable<ManufactureMaster>> GetPhoneNames(string BranchType);
@@ -81,6 +82,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> UpdateDifferentStatusesByType(UpdatingStatusTypeParam parm);
         Task<UserWiseVersionModel> GetBranchStatus(int BranchId);
         Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm);
+        Task<int> GetBranchIdUsingSellerUUID(string UUId);
         #endregion
 
         #region Usermanagement 

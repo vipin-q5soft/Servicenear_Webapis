@@ -48,5 +48,13 @@ namespace Servicenear.BussinessCore.Implementations
             return serviceList;
         }
 
+        public async Task<ServicelistSummaryModel> GetAllServiceSummaryDataModels(ServiceListFilterParam parm)
+        {
+            int BranchId = 0;
+            if (parm.SellerUnique != "") { BranchId = await _utilitesFunctions.GetBranchIdBySellerUnique(parm.SellerUnique); }
+            ServicelistSummaryModel serviceSummary = await _reportsRepo.GetAllServiceSummaryDataModels(parm, BranchId);
+            return serviceSummary;
+
+        }
     }
 }

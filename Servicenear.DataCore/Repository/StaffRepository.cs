@@ -1,6 +1,7 @@
 ﻿using Business.Shared.Security;
 using Business.Shared.Serialization;
 using Dapper;
+using Ecommerse.ModelCore.Models;
 using Framework.Shared;
 using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
@@ -32,13 +33,14 @@ namespace Servicenear.DataCore.Repository
         //}
         #endregion
 
+
         public async Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)
         {
             DynamicParameters LoginParms = new DynamicParameters();
             LoginParms.Add("@UserName", parms.UserName, DbType.String, ParameterDirection.Input, -1);
             LoginParms.Add("@Password", parms.Password, DbType.String, ParameterDirection.Input, -1);
-            string query = @"SELECT     dbo.StaffMaster.Name as Username,dbo.BranchMaster.WhatsappEnabled,dbo.BranchMaster.CoreUser,dbo.StaffMaster.UserType, dbo.StaffMaster.Password,dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID,(select dbo.BranchMaster.EcomSellerID from dbo.BranchMaster where dbo.BranchMaster.ID=dbo.ShopMaster.ParentBranchID) as ParentEcomSellerID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
-                      dbo.ShopMaster.Address, dbo.ShopMaster.Id AS ShopId,dbo.BranchMaster.EcomSellerID,dbo.BranchMaster.BranchName,dbo.BranchMaster.Place, dbo.StaffMaster.PrivilegeJson AS UserPermissionsJson, dbo.StaffMaster.StatusPrivilegeJson,dbo.BranchMaster.CreatedOn as RegisteredDate,dbo.BranchMaster.BranchType
+            string query = @"SELECT     dbo.StaffMaster.Name as Username, isnull(dbo.StaffMaster.SalesPOSUserId,0) as SalesPOSUserId,dbo.BranchMaster.WhatsappEnabled,dbo.BranchMaster.CoreUser,dbo.StaffMaster.UserType, dbo.StaffMaster.Password,dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID,(select dbo.BranchMaster.EcomSellerID from dbo.BranchMaster where dbo.BranchMaster.ID=dbo.ShopMaster.ParentBranchID) as ParentEcomSellerID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
+                      dbo.ShopMaster.Address, dbo.ShopMaster.Id AS ShopId,dbo.BranchMaster.EcomSellerID,dbo.BranchMaster.BranchName,dbo.BranchMaster.Place, dbo.StaffMaster.PrivilegeJson AS UserPermissionsJson, dbo.StaffMaster.StatusPrivilegeJson,dbo.BranchMaster.CreatedOn as RegisteredDate,dbo.BranchMaster.BranchType,dbo.BranchMaster.FieldsToDisplay,dbo.BranchMaster.AccessoriesToDisplay
             FROM         dbo.BranchMaster LEFT OUTER JOIN
                       dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID RIGHT OUTER JOIN
                       dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID
@@ -89,6 +91,10 @@ namespace Servicenear.DataCore.Repository
                     JobStatusPrivileges = JsonSeralization.DeSeralize<Dictionary<StatusFunctionality, bool>>(loginUser.StatusPrivilegeJson),
                     CoreUser = loginUser.CoreUser,
                     WhatsappEnabled = loginUser.WhatsappEnabled,
+                    SalesPOSUserId = loginUser.SalesPOSUserId,
+                    FieldsToDisplay = loginUser.FieldsToDisplay,
+                    AccessoriesToDisplay = loginUser.AccessoriesToDisplay
+
                 };
                 return currentUser;
             }
@@ -571,6 +577,31 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             }
 
         }
+        public async Task<string> InsertSettingsDataForSalesPOS(StaffMaster parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@UserIDValue", Convert.ToInt32(parm.ID), DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@Name", parm.Name, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@Designation", parm.Designation, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@PhoneNumber", parm.PhoneNumber, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@UserName", parm.Username, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@Password", parm.Password, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@PrivilegeJson", parm.UserPrivilages, DbType.String, ParameterDirection.Input, -1);
+
+            param.Add("@StatusPrivilegeJson", parm.JobStatusPrivileges.ToJson(), DbType.String, ParameterDirection.Input, -1);
+
+            param.Add("@CreatedBy", Convert.ToInt32(parm.CreatedBy), DbType.Int32, ParameterDirection.Input, -1);
+
+            param.Add("@CreatedOn", DateTime.Now, DbType.DateTime, ParameterDirection.Input, -1);
+            param.Add("@SalesPosId", parm.SalesPosId, DbType.String, ParameterDirection.Input, -1);
+
+            using (var Connection = GetConnection())
+            {
+                string Result = await Connection.ExecuteScalarAsync<string>("InsertSettingsDataForSalesPOS", param, null, null, CommandType.StoredProcedure);
+                return Result;
+            }
+
+        }
 
         #region Insert New Company
         //Insert Shop 
@@ -629,6 +660,36 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             using (var Connection = GetConnection())
             {
                 string result = await Connection.ExecuteScalarAsync<string>("InsertShop", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
+
+        public async Task<string> InsertShopForPOS(InsertShop parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+
+            param.Add("@Id", parm.ID);
+            param.Add("@Name", parm.Name);
+            param.Add("@PhoneNumber", parm.PhoneNumber);
+            param.Add("@UserName", parm.Username);
+            param.Add("@Password", parm.Password);
+            param.Add("@PrivilegeJson", GetShopFunctionality().ToJson());
+            param.Add("@StatusPrivilegeJson", GetShopDefaultStatus().ToJson());
+            param.Add("@CreatedBy", parm.CreatedBy);
+            param.Add("@CreatedOn", DateTime.Now);
+            //param.Add("@BranchId", parm.BranchID);
+            param.Add("@ShopName", parm.ShopName);
+            param.Add("@Place", parm.Place);
+            param.Add("@BranchCode", parm.BranchCode);
+            param.Add("@SalesPosId", parm.SalesPosId);
+
+
+
+
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("InsertShopForPOS", param, null, null, CommandType.StoredProcedure);
                 return result;
             }
 
@@ -976,6 +1037,18 @@ WHERE (dbo.StaffMaster.UserType = 11) AND (dbo.BranchMaster.ID = " + branchIdPar
                 return await Connection.QueryFirstOrDefaultAsync<ThirdPartySellerRegistrationParam>(query);
             }
         }
+
+        public async Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam userIDParam)
+        {
+            string query = @"SELECT JSON_VALUE(dbo.BranchMaster.SalesPOSSettings, '$.SellerUnique') AS SellerUUID,dbo.BranchMaster.BranchName AS ShopName, dbo.BranchMaster.ContactNo AS MobileNo, dbo.StaffMaster.Name AS FirstName, (CASE WHEN dbo.StaffMaster.UserType = 11 THEN 'admin' ELSE 'user'  END) AS UserType
+FROM   dbo.BranchMaster RIGHT OUTER JOIN
+           dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID
+WHERE (dbo.StaffMaster.ID =  " + userIDParam.UserID + ")";
+            using (var Connection = GetConnection())
+            {
+                return await Connection.QueryFirstOrDefaultAsync<ThirdPartyUserRegisterParam>(query);
+            }
+        }
         #endregion
 
         public async Task<string> DeactivateStaffFaterOTPVerification(string phoneNumber, string otp)
@@ -1036,8 +1109,53 @@ WHERE (dbo.StaffMaster.UserType = 11) AND (dbo.BranchMaster.ID = " + branchIdPar
             }
 
         }
+        public async Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId)
+        {
+            string query = @"update BranchMaster set SalesPOSSettings='" + salesPosSettings + "',UpdatedOn='" + DateTime.Now.ToString("yyyy-MM-dd") + "' where  id=" + branchId;
+            using (var Connection = GetConnection())
+            {
+                return await Connection.ExecuteAsync(query);
+            }
+        }
+        public async Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId)
+        {
+            string query = @"update StaffMaster set SalesPOSUserId=" + salesPosId + ",UpdatedOn='" + DateTime.Now.ToString("yyyy-MM-dd") + "' where  id=" + userId;
+            using (var Connection = GetConnection())
+            {
+                return await Connection.ExecuteAsync(query);
+            }
+        }
+
+        public async Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams)
+        {
+            if (serviceNearIdGetParams == null)
+                throw new ArgumentNullException(nameof(serviceNearIdGetParams));
+
+            DynamicParameters param = new DynamicParameters();
+
+            param.Add("@SellerUnique", serviceNearIdGetParams.SellerUniqueValue);
+            param.Add("@UserUnique", serviceNearIdGetParams.UserUniqueValue);
 
 
+            using (var Connection = GetConnection())
+            {
+                return await Connection.QueryFirstOrDefaultAsync<ServicenearPostModel>("GetStaffIdAndBranchIdForSalesPOS", param, null, null, CommandType.StoredProcedure);
+
+            }
+        }
+        public async Task<string> GetShopIdForSalesPOS(string ShopUnique)
+        {
+            if (ShopUnique == null)
+                throw new ArgumentNullException(ShopUnique);
+            string query = "";
+            query = @"SELECT ID FROM ShopMaster WHERE SalesPOSUserID = '" + ShopUnique + "'";
+            using (var Connection = GetConnection())
+            {
+                return await Connection.ExecuteScalarAsync<string>(query);
+            }
+
+
+        }
         #endregion
 
     }

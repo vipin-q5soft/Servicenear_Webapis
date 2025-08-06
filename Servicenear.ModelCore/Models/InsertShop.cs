@@ -16,13 +16,13 @@ namespace Servicenear.ModelCore.Models
         public string SchoolCode { get; set; }
 
         public int CreatedBy { get; set; }
-
+        public string SalesPosId { get; set; } = "0"; // Default value for SalesPosId
         public void Validate()
         {
             if (string.IsNullOrEmpty(ShopName))
                 throw new DomainException("Shop name is required");
 
-            if (ID <1)
+            if (ID < 1)
                 if (string.IsNullOrEmpty(Username) || string.IsNullOrEmpty(Password))
                     throw new DomainException("Username and password is required");
 

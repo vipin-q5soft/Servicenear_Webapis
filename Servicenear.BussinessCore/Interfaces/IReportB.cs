@@ -13,5 +13,6 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<TopReOpenModel>> TopReopenissues();
         Task<IEnumerable<TopModelforServicesModel>> TopModelforServicesReport(TopModelforServicesParam parm);
         Task<IEnumerable<ServicelistDataModel>> GetAllServicelistDataModels(ServiceListFilterParam parm);
+        Task<ServicelistSummaryModel> GetAllServiceSummaryDataModels(ServiceListFilterParam parm);
     }
 }

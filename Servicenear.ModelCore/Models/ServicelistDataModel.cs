@@ -10,6 +10,7 @@ namespace Servicenear.ModelCore.Models
 
         public int BranchId { get; set; }
         public int WorkId { get; set; }
+
         public float Advance { get; set; }
         public float ServiceCost { get; set; }
         public int PartsQty { get; set; }

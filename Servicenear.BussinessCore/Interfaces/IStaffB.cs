@@ -1,4 +1,5 @@
-﻿using Servicenear.ModelCore.Models;
+﻿using Ecommerse.ModelCore.Models;
+using Servicenear.ModelCore.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -26,7 +27,9 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<string> ChangeUserPasscode(PasscodeParams staff);
         Task<IEnumerable<SettingsModel>> GetMasterSettingsAsync(BranchModel Shop);
         Task<string> InsertSettingsData(StaffMaster parm);
+        Task<string> InsertSettingsDataForSalesPOS(StaffMaster parm);
         Task<string> InsertShop(InsertShop parm);
+        Task<string> InsertShopForPOS(InsertShop parm);
         Task<string> DeleteShop(BranchIdParam parm);
         Task<string> InsertVendor(InsertShop parm);
         Task<StaffSettingsModel> GetUserSettingsAsync(UserParams user);
@@ -49,7 +52,12 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration();
         Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration();
         Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam);
+        Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam branchIdParam);
         Task<string> InsertIntoServicenearBill(ServicenearBillParam parm);
         Task<string> UpdatePaymentStatusOfBill(int id);
+        Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId);
+        Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId);
+        Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams);
+        Task<string> GetShopIdForSalesPOS(string ShopUnique);
     }
 }

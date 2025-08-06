@@ -163,7 +163,7 @@ namespace Servicenear.DataCore.Repository
         {
             using (var Connection = GetConnection())
             {
-                string query = @"SELECT id FROM BranchMaster WHERE JSON_VALUE(SalesPOSSettings, '$.SellerUnique') = '" + sellerUnique + "';";
+                string query = @"SELECT TOP 1 id FROM BranchMaster WHERE SalesPOSSettings like  '%" + sellerUnique + "%' order by id desc;";
                 return await Connection.QueryFirstOrDefaultAsync<int>(query);
 
             }

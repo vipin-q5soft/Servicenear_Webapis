@@ -760,7 +760,23 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
                 return result;
             }
         }
-
+        public async Task<IEnumerable<StatusCountModel>> GetWorkOrderCountByUser(SearchParms parms)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@FromDate", parms.FromDate, DbType.DateTime, ParameterDirection.Input, -1);
+            param.Add("@ToDate", parms.ToDate, DbType.DateTime, ParameterDirection.Input, -1);
+            if (parms.ShopID > 0)
+                param.Add("@BranchID", parms.ShopID, DbType.Int32, ParameterDirection.Input, -1);
+            else
+                param.Add("@BranchID", parms.BranchID, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@AssignedBy", parms.AssignedUser, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@CreatedBy", parms.CreatedUser, DbType.Int32, ParameterDirection.Input, -1);
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<StatusCountModel>("GetWorkOrderCountByUser", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
         public async Task<IEnumerable<TodayUpdatesModel>> GetTodayUpdates(TodayUpdatesParam parms)
         {
 
@@ -1705,7 +1721,16 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
+        public async Task<int> GetBranchIdUsingSellerUUID(string UUId)
+        {
+            string query = @"SELECT isnull(ID,0) FROM BranchMaster WHERE JSON_VALUE(SalesPOSSettings, '$.SellerUnique') = '" + UUId + "'";
 
+
+            using (var db = GetConnection())
+            {
+                return await db.QueryFirstOrDefaultAsync<int>(query);
+            }
+        }
 
         #endregion
         #region Usermanagement

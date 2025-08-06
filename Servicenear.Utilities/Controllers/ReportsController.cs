@@ -224,5 +224,44 @@ namespace Servicenear.UtilitesApi.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
+        [HttpPost]
+        public async Task<ActionResult> GetAllServiceSummaryDataModels(ServiceListFilterParam parm)
+
+        {
+            try
+            {
+                var result = await _ReportsB.GetAllServiceSummaryDataModels(parm);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
     }
 }

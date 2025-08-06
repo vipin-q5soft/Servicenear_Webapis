@@ -1,19 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Http.Headers;
-using System.Net.Http;
-using System.Net;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
-using Newtonsoft.Json;
-using Servicenear.ModelCore.Models;
+﻿using Newtonsoft.Json;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
+using Servicenear.ModelCore.Models;
+using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Dynamic;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 
 
 namespace Framework.SharedCore.UtilitiyFunctions
@@ -247,7 +248,37 @@ namespace Framework.SharedCore.UtilitiyFunctions
         }
 
 
+        public async Task<object> ConvertThirdPartyObject(object responseObj)
+        {
+            try
+            {
+                if (responseObj.ToString() != GeneralDTO.FailedMessage)
+                {
+                    JsonDocument doc = JsonDocument.Parse(responseObj.ToString());
+                    JsonElement root = doc.RootElement;
 
+                    string json = root.GetProperty("ResponseData").ToString();
+                    try
+                    {
+                        object a = JsonConvert.DeserializeObject<object>(json);
+                        return a;
+                    }
+                    catch (Exception)
+                    {
+
+                        return json;
+                    }
+                }
+                else
+                {
+                    return responseObj;
+                }
+            }
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+        }
 
         #endregion
     }

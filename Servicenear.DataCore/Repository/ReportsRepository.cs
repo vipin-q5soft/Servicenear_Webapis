@@ -84,20 +84,22 @@ namespace Servicenear.DataCore.Repository
         {
 
 
-            string query = @"SELECT dbo.ServiceListData.ID,FORMAT(dbo.WorkOrderTable.CreatedOn, 'yyyy-MM-dd') as CreatedOn, dbo.WorkOrderTable.ForCompany,dbo.WorkOrderTable.ContactPerson as CustomerName,dbo.WorkOrderTable.ShopName,dbo.WorkOrderTable.ModelName, dbo.WorkOrderTable.Manufacture,
+            string query = @"SELECT dbo.ServiceListData.ID,FORMAT(dbo.WorkOrderTable.CreatedOn, 'yyyy-MM-dd') as CreatedOn, 
+            dbo.WorkOrderTable.ForCompany,dbo.WorkOrderTable.ContactPerson as CustomerName,dbo.WorkOrderTable.ShopName,
+            dbo.WorkOrderTable.ModelName, dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.WorkCode,
             dbo.WorkOrderTable.WorkCaption, dbo.WorkOrderTable.WorkDescription, dbo.WorkOrderTable.WorkStatus, 
             dbo.WorkOrderTable.ContactPerson, dbo.WorkOrderTable.ContactNo, dbo.WorkOrderTable.WorkCode, 
             dbo.ServiceListData.BranchId, dbo.ServiceListData.WorkId, dbo.ServiceListData.Advance, 
             dbo.ServiceListData.PartsQty, dbo.ServiceListData.ServiceCost, dbo.ServiceListData.PartsCost,
-            dbo.ServiceListData.WorkCreatedDate,dbo.ServiceListData.WorkCompletedDate,dbo.ServiceListData.WorkDeliveredDate
-            dbo.ServiceListData.TotalAmount, dbo.ServiceListData.Cash, dbo.ServiceListData.UPI, dbo.ServiceListData.Credit, 
+            dbo.ServiceListData.WorkCreatedDate,dbo.ServiceListData.WorkCompletedDate,dbo.ServiceListData.WorkDeliveredDate,
+            dbo.ServiceListData.TotalAmount,dbo.ServiceListData.AssignedUserId,dbo.ServiceListData.AssignedUser, dbo.ServiceListData.Cash, dbo.ServiceListData.UPI, dbo.ServiceListData.Credit, 
             dbo.ServiceListData.ThirdPartyOrderId FROM   dbo.ServiceListData LEFT OUTER JOIN
             dbo.WorkOrderTable ON dbo.ServiceListData.WorkId = dbo.WorkOrderTable.ID WHERE  dbo.WorkOrderTable.IsActive=1 ";
 
-            if (BranchId > 0)
-            {
-                query += " AND dbo.WorkOrderTable.BranchId = " + BranchId;
-            }
+            //if (BranchId > 0)
+            // {
+            query += " AND dbo.WorkOrderTable.BranchId = " + BranchId;
+            //}
             if (parm.WorkId > 0)
             {
                 query += " AND dbo.WorkOrderTable.Id = " + parm.WorkId;
@@ -124,6 +126,10 @@ namespace Servicenear.DataCore.Repository
             if (parm.IsCustomerWise)
             {
                 query += " AND dbo.WorkOrderTable.ForCompany=" + BranchId + " AND dbo.WorkOrderTable.BranchId=" + BranchId;
+            }
+            if (parm.AssignedById > 0)
+            {
+                query += " AND dbo.WorkOrderTable.AssignedUserId=" + parm.AssignedById;
             }
 
             if (Convert.ToBoolean(parm.IsDateChecked))
@@ -143,16 +149,16 @@ namespace Servicenear.DataCore.Repository
             }
         }
 
-        public async Task<IEnumerable<ServicelistSummaryModel>> GetAllServiceSummaryDataModels(ServiceListFilterParam parm, int BranchId)
+        public async Task<ServicelistSummaryModel> GetAllServiceSummaryDataModels(ServiceListFilterParam parm, int BranchId)
         {
 
 
             string query = @" ";
 
-            if (BranchId > 0)
-            {
-                query += " AND dbo.WorkOrderTable.BranchId = " + BranchId;
-            }
+            // if (BranchId > 0)
+            //  {
+            query += " AND dbo.WorkOrderTable.BranchId = " + BranchId;
+            // }
             if (parm.WorkId > 0)
             {
                 query += " AND dbo.WorkOrderTable.Id = " + parm.WorkId;
@@ -185,17 +191,20 @@ namespace Servicenear.DataCore.Repository
             {
                 query += " AND (CONVERT(DATE, dbo.WorkOrderTable.CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parm.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parm.ToDate).AddDays(1).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
             }
-            query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
-            query += " OFFSET " + parm.Skip + "ROWS";
-            query += " FETCH NEXT " + parm.Take + " ROWS ONLY;";
-
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@FilterQuery", query);
 
 
             using (var db = GetConnection())
             {
-                var result = await db.QueryAsync<ServicelistSummaryModel>(query);
-                return result;
+                ServicelistSummaryModel Result = await db.QueryFirstOrDefaultAsync<ServicelistSummaryModel>("GetServiceListSummary", param, null, null, CommandType.StoredProcedure);
+
+                return Result;
             }
+
+
+
+
         }
     }
 }

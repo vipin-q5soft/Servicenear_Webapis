@@ -12,5 +12,6 @@ namespace Servicenear.ModelCore.Models
         public bool IsCreditWise { get; set; }
         public string SearchKeyWord { get; set; }
         public int WorkId { get; set; }
+        public int AssignedById { get; set; }
     }
 }

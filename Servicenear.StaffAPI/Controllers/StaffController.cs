@@ -769,7 +769,45 @@ namespace Servicenear.StaffAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+        [HttpPost]
 
+        public async Task<ActionResult> SaveUserAndPermissionsForPOS([FromBody] StaffMaster parms)
+        {
+            try
+            {
+
+                var result = await _staffBusiness.InsertSettingsDataForSalesPOS(parms);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
         [HttpPost]
 
         public async Task<ActionResult> InsertShop([FromBody] InsertShop parms)
@@ -782,6 +820,55 @@ namespace Servicenear.StaffAPI.Controllers
 
 
                 var result = await _staffBusiness.InsertShop(parms);
+                ResponseObj responseobj = new ResponseObj();
+                if (result.Equals(GeneralDTO.SuccessMessage, StringComparison.OrdinalIgnoreCase))
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                else
+                    responseobj.Result = GeneralDTO.FailedMessage;
+
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpPost]
+
+        public async Task<ActionResult> InsertShopForPOS([FromBody] InsertShop parms)
+        {
+            try
+            {
+
+
+                parms.Validate();
+
+
+                var result = await _staffBusiness.InsertShopForPOS(parms);
                 ResponseObj responseobj = new ResponseObj();
                 if (result.Equals(GeneralDTO.SuccessMessage, StringComparison.OrdinalIgnoreCase))
                     responseobj.Result = GeneralDTO.SuccessMessage;
@@ -2366,6 +2453,84 @@ namespace Servicenear.StaffAPI.Controllers
                 await _staffBusiness.UpdateThirdPartIdOnBranch(thirdPartyUserId, branchId);
             }
             return GeneralDTO.SuccessMessage;
+        }
+
+
+        [HttpGet]
+        public async Task<ActionResult> GetShopIdForSalesPOS(string shopUnique)
+        {
+            try
+            {
+
+                string UserId = await _staffBusiness.GetShopIdForSalesPOS(shopUnique);
+                ResponseObj returnObj = new ResponseObj();
+                returnObj.ResponseData = UserId;
+                returnObj.Result = GeneralDTO.SuccessMessage;
+                return Ok(returnObj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+        [HttpPost]
+        public async Task<ActionResult> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams parm)
+        {
+            try
+            {
+
+                ServicenearPostModel servicenearPostModel = await _staffBusiness.GetStaffIdAndBranchIdForSalesPOS(parm);
+                ResponseObj returnObj = new ResponseObj();
+                returnObj.ResponseData = servicenearPostModel;
+                returnObj.Result = GeneralDTO.SuccessMessage;
+                return Ok(returnObj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
         }
         #endregion
     }

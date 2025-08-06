@@ -17,7 +17,7 @@ namespace Servicenear.BussinessCore.UtilitiyFunctions
         Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId);
         Task<int> GetBranchIdBySellerUnique(string sellerUnique);
         Task<SellerAuthParam> GetSellerAuthDetails(int branchId);
-
+        Task<object> ConvertThirdPartyObject(object responseObj);
         //Task<object> CallWhatsAppApi(string baseUrl, int BranchId, string templateFor, dynamic whatsAppApiParams,
         //  int userID, string customerName, string customerContact);
 

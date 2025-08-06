@@ -38,6 +38,9 @@ namespace Servicenear.ModelCore.Models
         public int ParentEcomSellerID { get; set; }
         public bool CoreUser { get; set; }
         public bool WhatsappEnabled { get; set; }
+        public int SalesPOSUserId { get; set; }
+        public string FieldsToDisplay { get; set; } = "";
+        public string AccessoriesToDisplay { get; set; } = "";
     }
 
 

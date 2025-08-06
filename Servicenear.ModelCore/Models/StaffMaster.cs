@@ -19,9 +19,12 @@ namespace Servicenear.ModelCore.Models
         public string BranchID { get; set; }
         public string CreatedBy { get; set; }
         public int UserID { get; set; }
-
+        public string SalesPosId { get; set; }
         public Dictionary<UserFunctionality, bool> Features { get; set; }
         public Dictionary<StatusFunctionality, bool> JobStatusPrivileges { get; set; }
+
+        public string UserPrivilages { get; set; }
+
 
         public void Validate()
         {

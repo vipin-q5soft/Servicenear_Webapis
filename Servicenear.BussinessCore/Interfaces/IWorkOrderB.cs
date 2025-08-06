@@ -27,6 +27,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<WorkOrderModelWithTotal> GetWorkOrdersForUpdate(CheckDateParam parms);
         Task<PrintEnabledModel> GetPrinterSettings(BranchParms parms);
         Task<IEnumerable<StatusCountModel>> GetWorkOrderCount(SearchParms parms);
+        Task<IEnumerable<StatusCountModel>> GetWorkOrderCountByUser(SearchParms parms);
         Task<IEnumerable<TodayUpdateReurnModel>> GetTodayUpdates(TodayUpdatesParam parms);
         Task<IEnumerable<ManufactureMaster>> GetPhoneNames(string BranchType);
         Task<WorkOrderModelWithTotal> GetWorkOrdersWithTotalForSuperAdmin(SearchParms parms);
@@ -78,6 +79,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<UserWiseVersionModel> GetBranchStatus(int BranchId);
 
         Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm);
+        Task<int> GetBranchIdUsingSellerUUID(string UUId);
         #endregion
         #region Usermanagement 
         Task<string> InsertUserWiseJobCost(JobCostParams parms);

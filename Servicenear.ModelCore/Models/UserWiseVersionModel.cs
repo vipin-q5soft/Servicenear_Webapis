@@ -21,5 +21,9 @@ namespace Servicenear.ModelCore.Models
         public bool WhatsappEnabled { get; set; }
         public bool CoreUser { get; set; }
         public int PendingBillCount { get; set; }
+        public bool IsPOSConnected { get; set; } = false;
+        public string TempAuthKey { get; set; } = "";
+        public int BranchId { get; set; }
+
     }
 }

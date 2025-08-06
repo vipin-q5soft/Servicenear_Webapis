@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Dynamic;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Threading.Tasks;
-using Business.Shared.sms;
+﻿using Business.Shared.sms;
 using Framework.Shared;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
@@ -22,9 +14,17 @@ using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
-
 using Servicenear.UtilitesApi.App_Start;
 using Servicenear.UtilitesApi.Controllers;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Configuration;
+using System.Dynamic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Threading.Tasks;
 
 
 namespace Servicenear.UtilitesApi.Controllers
@@ -829,6 +829,18 @@ namespace Servicenear.UtilitesApi.Controllers
             {
 
                 UserWiseVersionModel result = await _workOrderB.GetUserStatus(UserID);
+                try
+                {
+                    if (result.IsPOSConnected)
+                    {
+                        result.TempAuthKey = await getTempKey(result.BranchId, UserID);
+                    }
+                }
+                catch (Exception)
+                {
+
+
+                }
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
                 if (!result.UserActvieStatus)
@@ -864,6 +876,38 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
 
+        private async Task<string> getTempKey(int BranchId, int UserId)
+        {
+
+            BillPaymentParamForThirdPartyBilling parm = new BillPaymentParamForThirdPartyBilling();
+            parm.UserId = UserId;
+            parm.BranchId = BranchId;
+            SellerAuthParam sellerAuthParam = await _utilitesFunctions.GetSellerAuthDetails(BranchId);
+            parm.SellerName = sellerAuthParam.SellerName;
+            parm.SellerUnique = sellerAuthParam.SellerUnique;
+            parm.SellerContact = sellerAuthParam.SellerContact;
+            parm.SellerSalt = sellerAuthParam.SellerSalt;
+            parm.UserId = parm.UserId;
+            parm.TempAuthKey = parm.TempAuthKey;
+
+
+            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, parm.SellerSalt);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetThirdPartyTempKeyForLogin");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetThirdPartyTempKeyForLogin";
+            thirdPartyApiCallParam.CreatedBy = parm.UserId;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+
+            object tempKey = await _utilitesFunctions.ConvertThirdPartyObject(result);
+            return tempKey.ToString();
+        }
 
         [HttpGet]
 
@@ -948,6 +992,45 @@ namespace Servicenear.UtilitesApi.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
+        [HttpPost]
+        public async Task<ActionResult> GetWorkOrderCountByUser(SearchParms Parms)
+        {
+            try
+            {
+                var result = await _workOrderB.GetWorkOrderCountByUser(Parms);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
         [HttpPost]
         public async Task<ActionResult> GetWorkOrderCount(SearchParms Parms)
         {
@@ -2671,8 +2754,46 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
+        [HttpPost]
 
+        public async Task<ActionResult> GetBranchIdUsingSellerUUID(string sellerUUID)
+        {
 
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                var result = await _workOrderB.GetBranchIdUsingSellerUUID(sellerUUID);
+                responseobj.ResponseData = result;
+                responseobj.Result = GeneralDTO.SuccessMessage;
+
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
 
         #endregion
 

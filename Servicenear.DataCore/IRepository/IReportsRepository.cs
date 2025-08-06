@@ -14,5 +14,6 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<TopReOpenModel>> TopReopenissues();
         Task<IEnumerable<TopModelforServicesModel>> TopModelforServicesReport(TopModelforServicesParam parm);
         Task<IEnumerable<ServicelistDataModel>> GetAllServicelistDataModels(ServiceListFilterParam parm, int BranchId);
+        Task<ServicelistSummaryModel> GetAllServiceSummaryDataModels(ServiceListFilterParam parm, int BranchId);
     }
 }

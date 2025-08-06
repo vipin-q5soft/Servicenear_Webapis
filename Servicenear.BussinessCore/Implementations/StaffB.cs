@@ -1,4 +1,5 @@
 ﻿
+using Ecommerse.ModelCore.Models;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -87,6 +88,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.InsertSettingsData(parm);
         }
+        public Task<string> InsertSettingsDataForSalesPOS(StaffMaster parm)
+        {
+            return _staffRepo.InsertSettingsDataForSalesPOS(parm);
+        }
         public Task<string> DeleteShop(BranchIdParam parm)
         {
             return _staffRepo.DeleteShop(parm);
@@ -94,6 +99,10 @@ namespace Servicenear.BussinessCore.Implementations
         public Task<string> InsertShop(InsertShop parm)
         {
             return _staffRepo.InsertShop(parm);
+        }
+        public Task<string> InsertShopForPOS(InsertShop parm)
+        {
+            return _staffRepo.InsertShopForPOS(parm);
         }
         public Task<string> InsertVendor(InsertShop parm)
         {
@@ -180,7 +189,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.GetBranchAndUserDetailsForSellerRegistration(branchIdParam);
         }
-
+        public Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam branchIdParam)
+        {
+            return _staffRepo.GetUserDetailsForUserRegistrationForSeller(branchIdParam);
+        }
         public Task<string> InsertIntoServicenearBill(ServicenearBillParam parm)
         {
             return _staffRepo.InsertIntoServicenearBill(parm);
@@ -189,6 +201,22 @@ namespace Servicenear.BussinessCore.Implementations
         public Task<string> UpdatePaymentStatusOfBill(int id)
         {
             return _staffRepo.UpdatePaymentStatusOfBill(id);
+        }
+
+        public Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId)
+        { return _staffRepo.UpdateSalesPOSSettingsForBranch(salesPosSettings, branchId); }
+        public Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId)
+        {
+            return _staffRepo.UpdateSalesPOSUserIdForBranch(salesPosId, userId);
+        }
+
+        public Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams)
+        {
+            return _staffRepo.GetStaffIdAndBranchIdForSalesPOS(serviceNearIdGetParams);
+        }
+        public Task<string> GetShopIdForSalesPOS(string ShopUnique)
+        {
+            return _staffRepo.GetShopIdForSalesPOS(ShopUnique);
         }
     }
 }

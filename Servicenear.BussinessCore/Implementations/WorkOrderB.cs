@@ -143,7 +143,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetWorkOrderCount(parms);
         }
-
+        public Task<IEnumerable<StatusCountModel>> GetWorkOrderCountByUser(SearchParms parms)
+        {
+            return _workOrderRepo.GetWorkOrderCountByUser(parms);
+        }
         public async Task<IEnumerable<TodayUpdateReurnModel>> GetTodayUpdates(TodayUpdatesParam parms)
         {
             IEnumerable<TodayUpdatesModel> todayUpdates = await _workOrderRepo.GetTodayUpdates(parms);
@@ -476,6 +479,11 @@ namespace Servicenear.BussinessCore.Implementations
         public Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm)
         {
             return _workOrderRepo.InsertOrUpdateServicelistDataFromSalesPOS(parm);
+        }
+
+        public Task<int> GetBranchIdUsingSellerUUID(string UUId)
+        {
+            return _workOrderRepo.GetBranchIdUsingSellerUUID(UUId);
         }
         #endregion
 

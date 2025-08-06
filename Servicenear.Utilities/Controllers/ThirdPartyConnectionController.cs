@@ -83,7 +83,7 @@ namespace Servicenear.UtilitesApi.Controllers
             thirdPartyApiCallParam.extraFormatEnd = "";
 
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => ConvertThirdPartyObject(result));
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
         }
 
         [HttpPost]
@@ -112,7 +112,7 @@ namespace Servicenear.UtilitesApi.Controllers
             thirdPartyApiCallParam.extraFormatEnd = "";
 
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => ConvertThirdPartyObject(result));
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
         }
 
         [HttpPost]
@@ -135,7 +135,7 @@ namespace Servicenear.UtilitesApi.Controllers
             thirdPartyApiCallParam.extraFormatStart = "";
             thirdPartyApiCallParam.extraFormatEnd = "";
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => ConvertThirdPartyObject(result));
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
 
         }
 
@@ -239,7 +239,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
             return await WrapSingleResult(() =>
-            ConvertThirdPartyObject(result));
+            _utilitesFunctions.ConvertThirdPartyObject(result));
         }
 
         [HttpPost]
@@ -252,6 +252,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
                 parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
                 parm.SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
+                parm.TempAuthKey = parm.TempAuthKey;
 
             }
             else
@@ -261,7 +262,8 @@ namespace Servicenear.UtilitesApi.Controllers
                 parm.SellerUnique = sellerAuthParam.SellerUnique;
                 parm.SellerContact = sellerAuthParam.SellerContact;
                 parm.SellerSalt = sellerAuthParam.SellerSalt;
-                parm.UserId = sellerAuthParam.AdminUserId;
+                parm.UserId = parm.UserId;
+                parm.TempAuthKey = parm.TempAuthKey;
 
             }
             parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, parm.SellerSalt);
@@ -277,7 +279,7 @@ namespace Servicenear.UtilitesApi.Controllers
             thirdPartyApiCallParam.extraFormatStart = "";
             thirdPartyApiCallParam.extraFormatEnd = "";
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => ConvertThirdPartyObject(result));
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
         }
 
         [HttpPost]
@@ -301,42 +303,12 @@ namespace Servicenear.UtilitesApi.Controllers
             thirdPartyApiCallParam.extraFormatStart = "";
             thirdPartyApiCallParam.extraFormatEnd = "";
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => ConvertThirdPartyObject(result));
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
         }
 
 
 
-        private async Task<object> ConvertThirdPartyObject(object responseObj)
-        {
-            try
-            {
-                if (responseObj.ToString() != GeneralDTO.FailedMessage)
-                {
-                    JsonDocument doc = JsonDocument.Parse(responseObj.ToString());
-                    JsonElement root = doc.RootElement;
 
-                    string json = root.GetProperty("ResponseData").ToString();
-                    try
-                    {
-                        object a = JsonConvert.DeserializeObject<object>(json);
-                        return a;
-                    }
-                    catch (Exception)
-                    {
-
-                        return json;
-                    }
-                }
-                else
-                {
-                    return responseObj;
-                }
-            }
-            catch (Exception ex)
-            {
-                return ex.Message;
-            }
-        }
 
         [HttpPost]
 
@@ -454,12 +426,9 @@ namespace Servicenear.UtilitesApi.Controllers
         public async Task<IActionResult> RegisterSellerForIntegration(BranchIdParam branchIdParam)
         {
             ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchAndUserDetailsForSellerRegistration(branchIdParam);
-
-
-
-            return await WrapSingleResult(() => registerSellerForIntegration(thirdPartySellerRegistrationParam));
+            return await WrapSingleResult(() => registerSellerForIntegration(thirdPartySellerRegistrationParam, branchIdParam.BranchId));
         }
-        private async Task<object> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm)
+        private async Task<object> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId)
         {
 
             parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
@@ -480,8 +449,64 @@ namespace Servicenear.UtilitesApi.Controllers
             thirdPartyApiCallParam.extraFormatEnd = "";
 
             object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() =>
-            ConvertThirdPartyObject(result));
+            object branchDetails = _utilitesFunctions.ConvertThirdPartyObject(result);
+            var branchProfile = branchDetails.GetType().GetProperty("Result");
+            if (branchDetails != null)
+            {
+                // Get the value of the Result property (it should be a string)
+                var result2 = branchProfile.GetValue(branchDetails)?.ToString();
+                string sellerUUID = result2.GetType().GetProperty("SellerUUid").ToString();
+                // Safely convert the Result to an integer
+                await _staffB.UpdateSalesPOSSettingsForBranch(sellerUUID, branchId);
+            }
+            return result;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RegisterUserForIntegration(UserIDParam userIDParam)
+        {
+            ThirdPartyUserRegisterParam thirdPartyUserRegisterParam = await _staffB.GetUserDetailsForUserRegistrationForSeller(userIDParam);
+
+            thirdPartyUserRegisterParam.UserType = "staff";
+
+            return await WrapSingleResult(() => registerUserForIntegration(thirdPartyUserRegisterParam, userIDParam.UserID));
+        }
+
+        private async Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int userId)
+        {
+
+            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
+            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
+            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
+
+            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
+            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterUserForIntegration");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "RegisterUserForIntegration";
+            thirdPartyApiCallParam.CreatedBy = 0;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            int parsedResult = 0;
+            object userDetails = _utilitesFunctions.ConvertThirdPartyObject(result);
+            var UserIdResult = userDetails.GetType().GetProperty("Result");
+            if (UserIdResult != null)
+            {
+                // Get the value of the Result property (it should be a string)
+                string result2 = UserIdResult.GetValue(userDetails)?.ToString();
+
+                // Safely convert the Result to an integer
+                int.TryParse(result2, out parsedResult);
+                await _staffB.UpdateSalesPOSUserIdForBranch(parsedResult, userId);
+            }
+            return result;
         }
 
 
