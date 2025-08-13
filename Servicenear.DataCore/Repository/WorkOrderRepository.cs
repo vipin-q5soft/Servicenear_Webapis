@@ -418,7 +418,10 @@ namespace Servicenear.DataCore.Repository
             {
                 query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
             }
-
+            if (!string.IsNullOrEmpty(parms.UserAvailableStatuses))
+            {
+                query += " AND  (WorkStatus in (select tuple from dbo.split_string('" + parms.UserAvailableStatuses + "',',')))";
+            }
             //if (parms.AssignedUser > 0)
             //{
             //    assignedUser = " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
@@ -454,7 +457,7 @@ namespace Servicenear.DataCore.Repository
                 }
             }
             query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
-            query += " OFFSET " + parms.Skip + "ROWS";
+            query += " OFFSET " + parms.Skip + " ROWS";
             query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
 
 
@@ -462,7 +465,10 @@ namespace Servicenear.DataCore.Repository
             using (var db = GetConnection())
             {
                 var result = await db.QueryAsync<WorkOrderModel>(query);
-
+                //if (!string.IsNullOrEmpty(parms.UserAvailableStatuses))
+                //{
+                //    result = result.ToList().Where(e => (parms.UserAvailableStatuses.Split(",").Contains(e.WorkStatus)));
+                //}
                 return result;
             }
         }
@@ -771,6 +777,7 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
                 param.Add("@BranchID", parms.BranchID, DbType.Int32, ParameterDirection.Input, -1);
             param.Add("@AssignedBy", parms.AssignedUser, DbType.Int32, ParameterDirection.Input, -1);
             param.Add("@CreatedBy", parms.CreatedUser, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@UserAvailableStatuses", parms.UserAvailableStatuses, DbType.String, ParameterDirection.Input, -1);
             using (var db = GetConnection())
             {
                 var result = await db.QueryAsync<StatusCountModel>("GetWorkOrderCountByUser", param, null, null, CommandType.StoredProcedure);

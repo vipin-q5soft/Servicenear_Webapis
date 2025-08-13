@@ -204,7 +204,9 @@ namespace Servicenear.BussinessCore.Implementations
         }
 
         public Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId)
-        { return _staffRepo.UpdateSalesPOSSettingsForBranch(salesPosSettings, branchId); }
+        {
+            return _staffRepo.UpdateSalesPOSSettingsForBranch(salesPosSettings, branchId);
+        }
         public Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId)
         {
             return _staffRepo.UpdateSalesPOSUserIdForBranch(salesPosId, userId);

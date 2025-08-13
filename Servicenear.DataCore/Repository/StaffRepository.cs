@@ -1028,7 +1028,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
 
         public async Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam)
         {
-            string query = @"SELECT dbo.BranchMaster.BranchName AS ShopName, dbo.BranchMaster.ContactNo AS MobileNo, dbo.StaffMaster.Name AS FirstName
+            string query = @"SELECT dbo.BranchMaster.BranchName AS ShopName, dbo.BranchMaster.ContactNo AS MobileNo, dbo.StaffMaster.ID AS UserId,dbo.StaffMaster.Name AS FirstName
 FROM   dbo.BranchMaster RIGHT OUTER JOIN
            dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID
 WHERE (dbo.StaffMaster.UserType = 11) AND (dbo.BranchMaster.ID = " + branchIdParam.BranchId + ")";

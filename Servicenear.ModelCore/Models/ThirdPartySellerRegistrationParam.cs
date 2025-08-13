@@ -12,6 +12,7 @@ namespace Servicenear.ModelCore.Models
         public string ShopName { get; set; }
         public string CompanyName { get; set; } = "Servicenear";
         public string Email { get; set; }
+        public int UserId { get; set; }
 
 
     }

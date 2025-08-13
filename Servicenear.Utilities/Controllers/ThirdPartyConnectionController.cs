@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.ModelCore.Models;
@@ -455,9 +456,25 @@ namespace Servicenear.UtilitesApi.Controllers
             {
                 // Get the value of the Result property (it should be a string)
                 var result2 = branchProfile.GetValue(branchDetails)?.ToString();
-                string sellerUUID = result2.GetType().GetProperty("SellerUUid").ToString();
+                // Parse the JSON
+                //  JObject jsonObj = JObject.Parse(result2);
+
+                // Get value by key
+                //string sellerUUID = jsonObj["SellerUUid"]?.ToString();
+
+                //string sellerUUID = result2.GetType().GetProperty("SellerUUid").ToString();
                 // Safely convert the Result to an integer
-                await _staffB.UpdateSalesPOSSettingsForBranch(sellerUUID, branchId);
+                await _staffB.UpdateSalesPOSSettingsForBranch(result2, branchId);
+
+                JObject obj = JObject.Parse(result2);
+
+                string UserId = obj["AdminUserId"]?.ToString();
+                int parsedUserId = 0;
+                int.TryParse(UserId, out parsedUserId);
+                await _staffB.UpdateSalesPOSUserIdForBranch(parsedUserId, parm.UserId);
+
+
+
             }
             return result;
         }
