@@ -22,6 +22,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<BranchCustomerCareForSMS> GetBranchCustomerCare(int branchParam);
         Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderBYID(WorkOrderEditParms parms);
         Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms);
+
         Task<WorkOrderPaymentWithTotal> GetWorkOrdersWithPayment(SearchParms parms);
         Task<UserWiseVersionModel> GetUserStatus(int UserID);
         Task<WorkOrderModelWithTotal> GetWorkOrdersForUpdate(CheckDateParam parms);
@@ -32,6 +33,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<IEnumerable<ManufactureMaster>> GetPhoneNames(string BranchType);
         Task<WorkOrderModelWithTotal> GetWorkOrdersWithTotalForSuperAdmin(SearchParms parms);
         Task<WorkOrderModelWithTotal> GetWorkOrdersWithTotal(SearchParms parms);
+        Task<WorkOrderModelWithTotal> EldhoGetWorkOrdersWithTotal(SearchParms parms);
         Task<int> CheckAPI();
         Task<IEnumerable<ChangesOnlyModel>> GetChangesOfWorkOrder(WorkOrderEditParms parm);
         Task<IEnumerable<StatusModel>> GetStatusList(BranchParms parms);

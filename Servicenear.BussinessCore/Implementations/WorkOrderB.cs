@@ -1,6 +1,4 @@
-﻿using Dapper;
-using Newtonsoft.Json;
-using Org.BouncyCastle.Bcpg.Sig;
+﻿using Newtonsoft.Json;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
@@ -8,8 +6,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Servicenear.BussinessCore.Implementations
@@ -199,6 +195,12 @@ namespace Servicenear.BussinessCore.Implementations
             workOrder.WorkOrders = orders.ToList();
             workOrder.TotalOrderCount = ordersTotalCount;
             return workOrder;
+        }
+
+        public async Task<WorkOrderModelWithTotal> EldhoGetWorkOrdersWithTotal(SearchParms parms)
+        {
+            return await _workOrderRepo.EldhoGetWorkOrdersWithCount(parms);
+
         }
         public async Task<WorkOrderModelWithTotal> GetWorkOrdersWithTotalForSuperAdmin(SearchParms parms)
         {

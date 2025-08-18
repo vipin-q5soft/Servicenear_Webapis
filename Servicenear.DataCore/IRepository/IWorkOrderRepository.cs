@@ -23,11 +23,13 @@ namespace Servicenear.DataCore.IRepository
         Task<UserWiseVersionModel> GetUserStatus(int UserID);
         Task<string> GetServicePayment(WorkOrderEditParms parms);
         Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms);
+        Task<WorkOrderModelWithTotal> EldhoGetWorkOrdersWithCount(SearchParms parms);
         Task<IEnumerable<WorkOrderModel>> GetWorkOrders(CheckDateParam parms);
         Task<IEnumerable<WorkOrderPaymentModel>> GetWorkOrdersWithPayment(SearchParms parms);
         Task<int> GetWorkOrdersTotalCountWithPayment(SearchParms parms);
         Task<DeviceTypeModel> GetUserWiseAppVersion(int UserID);
         Task<int> GetWorkOrdersTotalCount(SearchParms parms);
+
         Task<int> GetWorkOrdersTotalCount(CheckDateParam parms);
         Task<bool> GetOfflineStatus(int UserID);
         Task<PrintEnabledSettings> GetPrinterSettings(BranchParms parms);

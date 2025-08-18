@@ -1197,7 +1197,6 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
-
         public async Task<ActionResult> GetWorkOrdersWithTotal(SearchParms Parms)
         {
             try
@@ -1235,7 +1234,43 @@ namespace Servicenear.UtilitesApi.Controllers
             }
         }
 
-
+        [HttpPost]
+        public async Task<ActionResult> GetWorkOrdersWithTotalEldho(SearchParms Parms)
+        {
+            try
+            {
+                var result = await _workOrderB.EldhoGetWorkOrdersWithTotal(Parms);
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = result;
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
 
         [HttpPost]
 
