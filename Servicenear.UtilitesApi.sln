@@ -27,6 +27,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Servicenear.SuperadminAPI",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Servicenear.AccountsApi", "Servicenear.Accounts\Servicenear.AccountsApi.csproj", "{248242FC-2234-42CC-B038-77E594838331}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DbChanges", "DbChanges", "{C82E8232-3C23-1DC1-3CF6-D4F54236EDDC}"
+	ProjectSection(SolutionItems) = preProject
+		sqlchanges.sql = sqlchanges.sql
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
