@@ -390,15 +390,18 @@ namespace Servicenear.DataCore.Repository
         {
             parms.FixUp();
             // ,dbo.WorkOrderTable.ApprovedAmount,dbo.WorkOrderTable.Cost,dbo.WorkOrderTable.Payment,dbo.WorkOrderTable.Discount,dbo.WorkOrderTable.Balance
-            string query = @"SELECT        ISNULL(dbo.WorkOrderTable.Manufacture ,'')+ ' ' + ISNULL(dbo.WorkOrderTable.ModelName,'') AS Manufacture, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ShopName, 
-                         dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost,dbo.WorkOrderTable.PartsCost,dbo.WorkOrderTable.EmitionBenchMark,dbo.WorkOrderTable.YearOfManufacture,dbo.WorkOrderTable.ReminderDate, dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.IMEI, dbo.WorkOrderTable.BranchID, dbo.WorkOrderTable.ModelName,
-                             (SELECT        REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTable.ExtraValues, 
-                         dbo.WorkOrderTable.CreatedOn, ISNULL(dbo.WorkOrderTable.DeliveredDate,dbo.WorkOrderTable.DeliveryDate) as DeliveryDate,ISNULL(dbo.WorkOrderTable.ContactPerson,'') + ' : ' +ISNULL(dbo.WorkOrderTable.ContactNo,'') AS ContactPerson, dbo.WorkOrderTable.StatusColour, 
-                         dbo.WorkOrderTable.UpdatedOn AS LastChangedDate,dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.PaymentStatus, dbo.WorkOrderTable.PartialPayment, dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID
-                        ,(select top 1  BranchName from BranchMaster where ID= dbo.workordertable.TransferBranch) as TransferBranch,dbo.workordertable.TransferBranch as TransferBranchID,dbo.workordertable.InternalWorkCode
-                       
-
-                            FROM            dbo.WorkOrderTable WHERE  dbo.WorkOrderTable.IsActive=1  AND (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.InternalWorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+            string query = @"SELECT ISNULL(dbo.WorkOrderTable.Manufacture ,'')+ ' ' + ISNULL(dbo.WorkOrderTable.ModelName,'') AS Manufacture, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ShopName, 
+            dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost,dbo.WorkOrderTable.PartsCost,dbo.WorkOrderTable.EmitionBenchMark,dbo.WorkOrderTable.YearOfManufacture,dbo.WorkOrderTable.ReminderDate,
+            dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.IMEI, dbo.WorkOrderTable.BranchID, dbo.WorkOrderTable.ModelName,(SELECT REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription,
+            dbo.WorkOrderTable.WorkStatus,dbo.WorkOrderTable.ExtraValues,dbo.WorkOrderTable.CreatedOn, ISNULL(dbo.WorkOrderTable.DeliveredDate,dbo.WorkOrderTable.DeliveryDate) as DeliveryDate,
+            ISNULL(dbo.WorkOrderTable.ContactPerson,'') + ' : ' +ISNULL(dbo.WorkOrderTable.ContactNo,'') AS ContactPerson, dbo.WorkOrderTable.StatusColour,dbo.WorkOrderTable.UpdatedOn AS LastChangedDate,
+            dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.PaymentStatus, dbo.WorkOrderTable.PartialPayment, dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID,
+            (select top 1  BranchName from BranchMaster where ID= dbo.workordertable.TransferBranch) as TransferBranch,dbo.workordertable.TransferBranch as TransferBranchID,dbo.workordertable.InternalWorkCode
+            FROM dbo.WorkOrderTable WHERE  dbo.WorkOrderTable.IsActive=1  AND (dbo.WorkOrderTable.DeviceType like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.AssignedUser like '%" + parms.KeyWord + "%'" +
+            " OR dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' " +
+            " OR dbo.WorkOrderTable.InternalWorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' " +
+            " OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' " +
+            " OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
             if (parms.ShopID > 0)
             {
                 //query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
@@ -409,14 +412,21 @@ namespace Servicenear.DataCore.Repository
                 query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
             //  string assignedUser = "";
-
-            if (parms.CreatedUser > 0)
+            if (parms.CombineAssignedUserWithSearch && parms.CreatedUser > 0 && parms.AssignedUser > 0)
             {
-                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+                query += " AND ((dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + ") OR " +
+                    "  (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " ))";
             }
-            if (parms.AssignedUser > 0)
+            else
             {
-                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+                if (parms.CreatedUser > 0)
+                {
+                    query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + ")";
+                }
+                if (parms.AssignedUser > 0)
+                {
+                    query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+                }
             }
             if (!string.IsNullOrEmpty(parms.UserAvailableStatuses))
             {
@@ -778,6 +788,7 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
             param.Add("@AssignedBy", parms.AssignedUser, DbType.Int32, ParameterDirection.Input, -1);
             param.Add("@CreatedBy", parms.CreatedUser, DbType.Int32, ParameterDirection.Input, -1);
             param.Add("@UserAvailableStatuses", parms.UserAvailableStatuses, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@CombineAssignedUserWithSearch", parms.CombineAssignedUserWithSearch, DbType.Boolean, ParameterDirection.Input, -1);
             using (var db = GetConnection())
             {
                 var result = await db.QueryAsync<StatusCountModel>("GetWorkOrderCountByUser", param, null, null, CommandType.StoredProcedure);

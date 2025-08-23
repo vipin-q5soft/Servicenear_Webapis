@@ -12,7 +12,7 @@
         public string ToDate { get; set; }
         public string BranchID { get; set; }
         public int CreatedUser { get; set; }
-
+        public bool CombineAssignedUserWithSearch { get; set; } = false;
         public int AssignedUser { get; set; }
 
         public string PaymentType { get; set; }
