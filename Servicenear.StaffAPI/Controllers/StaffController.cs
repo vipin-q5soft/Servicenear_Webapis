@@ -1434,11 +1434,12 @@ namespace Servicenear.StaffAPI.Controllers
             string baseUrl = configuration.GetSection("AppSettings").GetValue<string>("WhatsappIntegrationApi");
 
             WhatsappApiCallOutgoingModel whatsappApiCallOutgoingModel = new WhatsappApiCallOutgoingModel();
-            string SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            whatsappApiCallOutgoingModel.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            whatsappApiCallOutgoingModel.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            whatsappApiCallOutgoingModel.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(whatsappApiCallOutgoingModel.SellerName, whatsappApiCallOutgoingModel.SellerUnique, whatsappApiCallOutgoingModel.SellerContact, SellerSalt);
+            whatsappApiCallOutgoingModel.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            whatsappApiCallOutgoingModel.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            //whatsappApiCallOutgoingModel.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppContact");
+            string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            whatsappApiCallOutgoingModel.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(whatsappApiCallOutgoingModel.AppName, whatsappApiCallOutgoingModel.AppUnique,
+                "", appSalt, false);
 
             whatsappApiCallOutgoingModel.customerName = "";
             whatsappApiCallOutgoingModel.customerContact = ContactNo;
@@ -2352,6 +2353,50 @@ namespace Servicenear.StaffAPI.Controllers
             }
         }
 
+
+        [HttpGet]
+
+        public async Task<ActionResult> CheckUsernameAndPasswordExist(string hash)
+        {
+            try
+            {
+
+                string usernameAndPassword = _utilitesFunctions.DecodeBase64String(hash);
+                string username = usernameAndPassword.Split(':')[0];
+                string password = usernameAndPassword.Split(':')[1];
+                bool exist = await _staffBusiness.CheckUsernameAndPasswordExist(username, password);
+                ResponseObj response = new ResponseObj();
+                response.Result = GeneralDTO.SuccessMessage;
+                response.ResponseData = exist;
+                return Ok(response);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
         #region User Defined Functions 
 
         private async Task<string> SaveGeneratedOTP(string PhoneNumber, string OTP)
@@ -2426,11 +2471,11 @@ namespace Servicenear.StaffAPI.Controllers
             UserParamForIntegration parm = new UserParamForIntegration();
             parm.FirstName = customerName;
             parm.MobileNo = customerContact;
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppContact");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, AppSalt, false);
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterUserForIntegration");
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;

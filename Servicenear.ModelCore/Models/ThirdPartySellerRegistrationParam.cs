@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Servicenear.ModelCore.Models
 {
-    public class ThirdPartySellerRegistrationParam : SellerAuthParam
+    public class ThirdPartySellerRegistrationParam : AppAuthParam
     {
         public string FirstName { get; set; }
         public string MobileNo { get; set; }

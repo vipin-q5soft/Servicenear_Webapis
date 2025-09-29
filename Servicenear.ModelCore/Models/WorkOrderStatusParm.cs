@@ -10,6 +10,7 @@ namespace Servicenear.ModelCore.Models
     {
         public string ID { get; set; }
         public string CreatedBy { get; set; }
+        public string CreatedByName { get; set; }
         public string CustomerDescription { get; set; }
         public string MinServiceCost { get; set; }
         public string MaxServiceCost { get; set; }

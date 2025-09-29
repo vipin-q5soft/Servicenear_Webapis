@@ -180,5 +180,23 @@ namespace Servicenear.DataCore.Repository
                 return sellerAuthParam;
             }
         }
+        public async Task<string> getSalesPosIdByUserId(int userId)
+        {
+            using (var Connection = GetConnection())
+            {
+                string query = @"Select SalesPOSUserId from StaffMaster where StaffMaster.Id=" + userId;
+                string SalesPOSUserId = await Connection.QueryFirstOrDefaultAsync<string>(query);
+                return SalesPOSUserId;
+            }
+        }
+        public async Task<string> getStaffNameById(int userId)
+        {
+            using (var Connection = GetConnection())
+            {
+                string query = @"Select concat(Name,' (',Username,')') from StaffMaster where StaffMaster.Id=" + userId;
+                string SalesPOSUserId = await Connection.QueryFirstOrDefaultAsync<string>(query);
+                return SalesPOSUserId;
+            }
+        }
     }
 } // End of namespace

@@ -18,5 +18,7 @@ namespace Servicenear.DataCore.IRepository
         Task<ThirdPartyBranchDetailsModel> GetThirdPartyIdForPayment(int branchId);
         Task<int> GetBranchIdBySellerUnique(string sellerUnique);
         Task<SellerAuthParam> GetSellerAuthDetails(int branchId);
+        Task<string> getSalesPosIdByUserId(int userId);
+        Task<string> getStaffNameById(int userId);
     }
 }

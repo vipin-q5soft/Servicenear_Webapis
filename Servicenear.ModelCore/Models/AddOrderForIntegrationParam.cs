@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Servicenear.ModelCore.Models
 {
-    public class AddOrderForIntegrationParam : SellerAuthParam
+    public class AddOrderForIntegrationParam : AppAuthParam
     {
         public int CreatedBy { get; set; }
         public string CustomerName { get; set; }

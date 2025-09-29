@@ -53,12 +53,14 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration();
         Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam);
         Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam userIDParam);
+        Task<bool> CheckUsernameAndPasswordExist(string userName, string password);
         Task<string> InsertIntoServicenearBill(ServicenearBillParam parm);
         Task<string> UpdatePaymentStatusOfBill(int id);
         Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId);
         Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId);
         Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams);
         Task<string> GetShopIdForSalesPOS(string ShopUnique);
+     
 
     }
 }

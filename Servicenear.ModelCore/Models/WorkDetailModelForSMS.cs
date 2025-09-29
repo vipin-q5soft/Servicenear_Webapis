@@ -16,5 +16,6 @@ namespace Servicenear.ModelCore.Models
         public string JobNo { get; set; }
         public string ShopName { get; set; }
         public int JobBranchID { get; set; }
+        public string SalesPosOrderId { get; set; }
     }
 }

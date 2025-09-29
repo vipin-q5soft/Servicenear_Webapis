@@ -64,28 +64,6 @@ namespace Servicenear.UtilitesApi.Controllers
 
             return await WrapSingleResult(() => getOrderPaymentReferenceDetails(parm));
         }
-        private async Task<object> getOrderPaymentReferenceDetails(ThirdPartyBillingPaymentDetailsParam parm)
-        {
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
-            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderPaymentReferenceDetails");
-            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
-            thirdPartyApiCallParam.RequestObject = parm;
-            thirdPartyApiCallParam.ApiUrl = apiUrl;
-            thirdPartyApiCallParam.MethodType = "Post";
-            thirdPartyApiCallParam.requestCallFrom = "GetOrderPaymentReferenceDetails";
-            thirdPartyApiCallParam.CreatedBy = parm.UserID;
-            thirdPartyApiCallParam.auth = false;
-            thirdPartyApiCallParam.token = "";
-            thirdPartyApiCallParam.extraFormatStart = "";
-            thirdPartyApiCallParam.extraFormatEnd = "";
-
-            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
-        }
 
         [HttpPost]
         public async Task<IActionResult> GetOrderPaymentList(ThirdPartyBillingPaymentSearchParam parm)
@@ -93,37 +71,14 @@ namespace Servicenear.UtilitesApi.Controllers
 
             return await WrapSingleResult(() => getOrderPaymentList(parm));
         }
-        private async Task<object> getOrderPaymentList(ThirdPartyBillingPaymentSearchParam parm)
-        {
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
-            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderPaymentList");
-            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
-            thirdPartyApiCallParam.RequestObject = parm;
-            thirdPartyApiCallParam.ApiUrl = apiUrl;
-            thirdPartyApiCallParam.MethodType = "Post";
-            thirdPartyApiCallParam.requestCallFrom = "GetOrderPaymentList";
-            thirdPartyApiCallParam.CreatedBy = parm.UserID;
-            thirdPartyApiCallParam.auth = false;
-            thirdPartyApiCallParam.token = "";
-            thirdPartyApiCallParam.extraFormatStart = "";
-            thirdPartyApiCallParam.extraFormatEnd = "";
-
-            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
-        }
 
         [HttpPost]
         public async Task<IActionResult> GetOrderList(PaymentSearchParamForThirdPartyBilling parm)
         {
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderList");
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;
@@ -140,19 +95,172 @@ namespace Servicenear.UtilitesApi.Controllers
 
         }
 
+
+
+
         [HttpPost]
         public async Task<IActionResult> GetOrderPaymentDetails(ThirdPartyBillingPaymentSearchParam parm)
         {
 
             return await WrapSingleResult(() => getOrderPaymentDetails(parm));
         }
+
+        [HttpPost]
+        public async Task<IActionResult> GetOrderPaymentDetailsByID(ThirdPartyBillingIdParam parm)
+        {
+            return await WrapSingleResult(() => getOrderPaymentDetailsByID(parm));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetThirdPartyTempKeyForLogin(BillPaymentParamForThirdPartyBilling parm)
+        {
+
+
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            parm.UserId = parm.UserId;
+            parm.TempAuthKey = parm.TempAuthKey;
+
+
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetThirdPartyTempKeyForLogin");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetThirdPartyTempKeyForLogin";
+            thirdPartyApiCallParam.CreatedBy = parm.UserId;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GetBillDetailsByOrderId(BillPaymentParamForThirdPartyBilling parm)
+        {
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderDetailsByOrderId");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetOrderDetailsByOrderId";
+            thirdPartyApiCallParam.CreatedBy = parm.UserId;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateBillBySubscriptionForBranch()
+        {
+            return await WrapSingleResult(() => CreateOrderForIntegration());
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RegisterSellerForIntegration(BranchIdParam branchIdParam)
+        {
+            ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchAndUserDetailsForSellerRegistration(branchIdParam);
+            return await WrapSingleResult(() => registerSellerForIntegration(thirdPartySellerRegistrationParam, branchIdParam.BranchId));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RegisterUserForIntegration(UserIDParam userIDParam)
+        {
+            ThirdPartyUserRegisterParam thirdPartyUserRegisterParam = await _staffB.GetUserDetailsForUserRegistrationForSeller(userIDParam);
+
+            thirdPartyUserRegisterParam.UserType = "staff";
+
+            return await WrapSingleResult(() => registerUserForIntegration(thirdPartyUserRegisterParam, userIDParam.UserID));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveIncomingAppsConnectedData(ConnectedDataParam parm, int BranchId)
+        {
+            SellerAuthParam sellerAuthParam = await _utilitesFunctions.GetSellerAuthDetails(BranchId);
+            parm.SellerUnique = sellerAuthParam.SellerUnique;
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("SaveIncomingAppsConnectedData");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetOrderList";
+            thirdPartyApiCallParam.CreatedBy = Convert.ToInt32(parm.UserID);
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
+
+        }
+
+
+        #region private methods
+
+        private async Task<object> getOrderPaymentReferenceDetails(ThirdPartyBillingPaymentDetailsParam parm)
+        {
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderPaymentReferenceDetails");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetOrderPaymentReferenceDetails";
+            thirdPartyApiCallParam.CreatedBy = parm.UserID;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
+        }
+        private async Task<object> getOrderPaymentList(ThirdPartyBillingPaymentSearchParam parm)
+        {
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderPaymentList");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetOrderPaymentList";
+            thirdPartyApiCallParam.CreatedBy = parm.UserID;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
+        }
         private async Task<object> getOrderPaymentDetails(ThirdPartyBillingPaymentSearchParam parm)
         {
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderPaymentDetails");
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;
@@ -170,7 +278,6 @@ namespace Servicenear.UtilitesApi.Controllers
             return await WrapSingleResult(() => UpdatePaymentStatus(result, parm.PaymentId));
 
         }
-
         private async Task<string> UpdatePaymentStatus(object responseObj, int PaymentId)
 
         {
@@ -212,20 +319,13 @@ namespace Servicenear.UtilitesApi.Controllers
                 return ex.Message;
             }
         }
-
-        [HttpPost]
-        public async Task<IActionResult> GetOrderPaymentDetailsByID(ThirdPartyBillingIdParam parm)
-        {
-            return await WrapSingleResult(() => getOrderPaymentDetailsByID(parm));
-        }
         private async Task<object> getOrderPaymentDetailsByID(ThirdPartyBillingIdParam parm)
         {
 
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderPaymentDetailsByID");
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;
@@ -242,83 +342,6 @@ namespace Servicenear.UtilitesApi.Controllers
             return await WrapSingleResult(() =>
             _utilitesFunctions.ConvertThirdPartyObject(result));
         }
-
-        [HttpPost]
-        public async Task<IActionResult> GetThirdPartyTempKeyForLogin(BillPaymentParamForThirdPartyBilling parm)
-        {
-
-            if (parm.IsForSubscription && parm.IsForSubscription != null)
-            {
-                parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-                parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-                parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-                parm.SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-                parm.TempAuthKey = parm.TempAuthKey;
-
-            }
-            else
-            {
-                SellerAuthParam sellerAuthParam = await _utilitesFunctions.GetSellerAuthDetails(parm.BranchId);
-                parm.SellerName = sellerAuthParam.SellerName;
-                parm.SellerUnique = sellerAuthParam.SellerUnique;
-                parm.SellerContact = sellerAuthParam.SellerContact;
-                parm.SellerSalt = sellerAuthParam.SellerSalt;
-                parm.UserId = parm.UserId;
-                parm.TempAuthKey = parm.TempAuthKey;
-
-            }
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, parm.SellerSalt);
-            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetThirdPartyTempKeyForLogin");
-            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
-            thirdPartyApiCallParam.RequestObject = parm;
-            thirdPartyApiCallParam.ApiUrl = apiUrl;
-            thirdPartyApiCallParam.MethodType = "Post";
-            thirdPartyApiCallParam.requestCallFrom = "GetThirdPartyTempKeyForLogin";
-            thirdPartyApiCallParam.CreatedBy = parm.UserId;
-            thirdPartyApiCallParam.auth = false;
-            thirdPartyApiCallParam.token = "";
-            thirdPartyApiCallParam.extraFormatStart = "";
-            thirdPartyApiCallParam.extraFormatEnd = "";
-            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> GetBillDetailsByOrderId(BillPaymentParamForThirdPartyBilling parm)
-        {
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
-            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetOrderDetailsByOrderId");
-            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
-            thirdPartyApiCallParam.RequestObject = parm;
-            thirdPartyApiCallParam.ApiUrl = apiUrl;
-            thirdPartyApiCallParam.MethodType = "Post";
-            thirdPartyApiCallParam.requestCallFrom = "GetOrderDetailsByOrderId";
-            thirdPartyApiCallParam.CreatedBy = parm.UserId;
-            thirdPartyApiCallParam.auth = false;
-            thirdPartyApiCallParam.token = "";
-            thirdPartyApiCallParam.extraFormatStart = "";
-            thirdPartyApiCallParam.extraFormatEnd = "";
-            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
-            return await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
-        }
-
-
-
-
-
-        [HttpPost]
-
-        public async Task<IActionResult> CreateBillBySubscriptionForBranch()
-        {
-            return await WrapSingleResult(() => CreateOrderForIntegration());
-        }
-
-
         private async Task<string> CreateOrderForIntegration()
         //BranchParamForThirdPartyBilling branchParamForThirdPartyBilling)
         {
@@ -378,11 +401,10 @@ namespace Servicenear.UtilitesApi.Controllers
 
 
                             parm.orderDetails = orderDetails;
-                            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-                            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-                            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-                            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-                            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+                            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+                            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+                            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+                            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
                             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("CreateOrderForIntegration");
                             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
                             thirdPartyApiCallParam.RequestObject = parm;
@@ -422,21 +444,13 @@ namespace Servicenear.UtilitesApi.Controllers
                 return GeneralDTO.FailedMessage;
             }
         }
-
-        [HttpPost]
-        public async Task<IActionResult> RegisterSellerForIntegration(BranchIdParam branchIdParam)
-        {
-            ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchAndUserDetailsForSellerRegistration(branchIdParam);
-            return await WrapSingleResult(() => registerSellerForIntegration(thirdPartySellerRegistrationParam, branchIdParam.BranchId));
-        }
         private async Task<object> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId)
         {
 
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;
@@ -478,26 +492,13 @@ namespace Servicenear.UtilitesApi.Controllers
             }
             return result;
         }
-
-        [HttpPost]
-        public async Task<IActionResult> RegisterUserForIntegration(UserIDParam userIDParam)
-        {
-            ThirdPartyUserRegisterParam thirdPartyUserRegisterParam = await _staffB.GetUserDetailsForUserRegistrationForSeller(userIDParam);
-
-            thirdPartyUserRegisterParam.UserType = "staff";
-
-            return await WrapSingleResult(() => registerUserForIntegration(thirdPartyUserRegisterParam, userIDParam.UserID));
-        }
-
         private async Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int userId)
         {
 
-            parm.SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            parm.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            parm.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, SellerSalt);
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterUserForIntegration");
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;
@@ -525,7 +526,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
             return result;
         }
-
+        #endregion
 
     }
 

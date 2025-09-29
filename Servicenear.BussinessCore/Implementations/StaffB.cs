@@ -220,5 +220,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.GetShopIdForSalesPOS(ShopUnique);
         }
-    }
+
+        public Task<bool> CheckUsernameAndPasswordExist(string userName, string password)
+        {
+            return _staffRepo.CheckUsernameAndPasswordExist(userName, password);
+        }
+}
 }

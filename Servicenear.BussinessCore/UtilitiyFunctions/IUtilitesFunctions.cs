@@ -10,7 +10,7 @@ namespace Servicenear.BussinessCore.UtilitiyFunctions
     {
         #region UtilityMethods
         string GetLongUrl(string otp, string ApplicationUrl);
-        string GenerateAuthParams(string sellerName, string sellerUnique, string sellerContact, string sellerSalt);
+        string GenerateAuthParams(string sellerName, string sellerUnique, string sellerContact, string sellerSalt,bool checkWithContact);
         string GenerateSHA256Hash(string input);
         string CreateRandomPassword(int passwordLength);
         Task<object> CallThirdPartyApis(ThirdPartyApiCallParam thirdPartyApiCallParam);
@@ -18,6 +18,10 @@ namespace Servicenear.BussinessCore.UtilitiyFunctions
         Task<int> GetBranchIdBySellerUnique(string sellerUnique);
         Task<SellerAuthParam> GetSellerAuthDetails(int branchId);
         Task<object> ConvertThirdPartyObject(object responseObj);
+        string GenerateBase64String(string input);
+        string DecodeBase64String(string base64EncodedData);
+        Task<string> getSalesPosIdByUserId(int userId);
+        Task<string> getStaffNameById(int userId);
         //Task<object> CallWhatsAppApi(string baseUrl, int BranchId, string templateFor, dynamic whatsAppApiParams,
         //  int userID, string customerName, string customerContact);
 

@@ -37,10 +37,17 @@ namespace Framework.SharedCore.UtilitiyFunctions
             return LongUrl;
 
         }
-        public string GenerateAuthParams(string sellerName, string sellerUnique, string sellerContact, string sellerSalt)
+        public string GenerateAuthParams(string sellerName, string sellerUnique, string sellerContact, string sellerSalt, bool CheckWithContact)
         {
-
-            string stringForSha = sellerName + "|" + sellerUnique + "|" + sellerContact + "|" + sellerSalt;
+            string stringForSha = "";
+            if (CheckWithContact)
+            {
+                stringForSha = sellerName + "|" + sellerUnique + "|" + sellerContact + "|" + sellerSalt;
+            }
+            else
+            {
+                stringForSha = sellerName + "|" + sellerUnique + "|" + sellerSalt;
+            }
             string generatedSha256 = GenerateSHA256Hash(stringForSha);
 
             return generatedSha256;
@@ -66,7 +73,16 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 return hashStringBuilder.ToString();
             }
         }
-
+        public string GenerateBase64String(string input)
+        {
+            var plainTextBytes = Encoding.UTF8.GetBytes(input);
+            return Convert.ToBase64String(plainTextBytes);
+        }
+        public string DecodeBase64String(string base64EncodedData)
+        {
+            var base64EncodedBytes = Convert.FromBase64String(base64EncodedData);
+            return Encoding.UTF8.GetString(base64EncodedBytes);
+        }
         public string CreateRandomPassword(int passwordLength)
         {
             string allowedChars = "AB0CD1EF2GH3IJ4KL5MN6OP7QR8ST9UVWXYZ";
@@ -93,6 +109,14 @@ namespace Framework.SharedCore.UtilitiyFunctions
         {
             return await _userRepository.GetSellerAuthDetails(branchId);
 
+        }
+        public Task<string> getSalesPosIdByUserId(int userId)
+        {
+            return _userRepository.getSalesPosIdByUserId(userId);
+        }
+        public Task<string> getStaffNameById(int userId)
+        {
+            return _userRepository.getStaffNameById(userId);
         }
         //public async Task<object> CallWhatsAppApi(string baseUrl, int BranchId, string templateFor, dynamic whatsAppApiParams,
         //  int userID, string customerName, string customerContact)

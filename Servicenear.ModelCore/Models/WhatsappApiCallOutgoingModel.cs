@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Servicenear.ModelCore.Models
 {
-    public class WhatsappApiCallOutgoingModel : SellerAuthParam
+    public class WhatsappApiCallOutgoingModel : AppAuthParam
     {
         public string apiKey { get; set; }
         public string apiSecret { get; set; }

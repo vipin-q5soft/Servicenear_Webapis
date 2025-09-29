@@ -59,6 +59,9 @@ namespace Servicenear.ModelCore.Models
         public bool IsTransfered { get; set; }
         public string PaymentStatus { get; set; }
         public string Passcode { get; set; }
+        public string SalesPOSUserID { get; set; }
+        public string SalesPosSummary { get; set; }
+        public string SalesPosOrderId { get; set; }
         // public List<WorkOrderStatusModel> StatusDetails { get; set; }
     }
 }

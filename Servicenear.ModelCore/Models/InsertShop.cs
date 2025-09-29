@@ -14,7 +14,7 @@ namespace Servicenear.ModelCore.Models
         public string Place { get; set; }
         public string BranchCode { get; set; }
         public string SchoolCode { get; set; }
-
+        public string SalesPOSUserID { get; set; }
         public int CreatedBy { get; set; }
         public string SalesPosId { get; set; } = "0"; // Default value for SalesPosId
         public void Validate()

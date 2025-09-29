@@ -80,6 +80,7 @@ namespace Servicenear.BussinessCore.Interfaces
 
         Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm);
         Task<int> GetBranchIdUsingSellerUUID(string UUId);
+        Task<string> UpdateSalesPosOrderId(int WorkOrderId, string SalesPosOrderId);
         #endregion
         #region Usermanagement 
         Task<string> InsertUserWiseJobCost(JobCostParams parms);
@@ -99,6 +100,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<string> UpdateMonthlyUsageForSubscripion(UsageParam usageParm);
         Task<bool> CheckIfBillGeneratedForCurrentMonth(string billForMonth);
         Task<IEnumerable<ServicenearBillModel>> GetBillsByBranchId(int branchId);
+        Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderIDsForBulkUpdate(string fromWorkStatus, int branchId);
         //Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         #endregion region
 

@@ -837,7 +837,7 @@ WHERE        (dbo.StaffMaster.IsActive = 1) ";
             //if (string.IsNullOrEmpty(user.BranchID))
             //    throw new DomainException("Branch is not defined for the user");
 
-            string query = @"SELECT        dbo.ShopMaster.ID, dbo.ShopMaster.ShopName, dbo.BranchMaster.ID AS BranchID, dbo.BranchMaster.BranchName,dbo.BranchMaster.NatureType, dbo.BranchMaster.BranchCode, dbo.BranchMaster.Place, dbo.StaffMaster.Name, 
+            string query = @"SELECT        dbo.ShopMaster.ID, dbo.ShopMaster.SalesPOSUserID, dbo.ShopMaster.ShopName, dbo.BranchMaster.ID AS BranchID, dbo.BranchMaster.BranchName,dbo.BranchMaster.NatureType, dbo.BranchMaster.BranchCode, dbo.BranchMaster.Place, dbo.StaffMaster.Name, 
                          dbo.StaffMaster.Username, dbo.StaffMaster.CreatedBy, dbo.StaffMaster.PhoneNumber
 FROM            dbo.StaffMaster INNER JOIN
                          dbo.BranchMaster ON dbo.StaffMaster.BranchID = dbo.BranchMaster.ID RIGHT OUTER JOIN
@@ -1073,6 +1073,23 @@ WHERE (dbo.StaffMaster.ID =  " + userIDParam.UserID + ")";
                 string Query = @"SELECT ID,BranchName, ContactNo FROM BranchMaster  Where IsShop=0 and PaymentThirdPartyId is null ";
                 var branchUsers = await Connection.QueryAsync<ThirdPartyBillingUserParam>(Query);
                 return branchUsers;
+            }
+        }
+
+        public async Task<bool> CheckUsernameAndPasswordExist(string userName, string password)
+        {
+
+            string query = @"select Count(Id) from StaffMaster where Username='" + userName + "' and IsActive=1";
+
+            if (password != "" && password != null)
+            {
+                query += " and Password='" + password + "'";
+            }
+
+            using (var db = GetConnection())
+            {
+                int result = await db.QueryFirstOrDefaultAsync<int>(query);
+                return result>0 ?true:false;
             }
         }
         #region ServicenearBill

@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Servicenear.BussinessCore.Implementations;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
@@ -52,6 +53,76 @@ namespace Servicenear.UtilitesApi.Controllers
             _whatsAppApiB = whatsAppApiB;
         }
         #region Job Related Methods
+
+
+        [HttpPost]
+        public async Task<ActionResult> UpdateWorkOrderStatusForBulk(string fromWorkStatus, string toWorkStatus, int branchId)
+        {
+            ResponseObj responseobj = new ResponseObj();
+            try
+            {
+
+
+                IEnumerable<WorkOrderEditDTO> workBookingIDParams = await _workOrderB.GetWorkOrderIDsForBulkUpdate(fromWorkStatus, branchId);
+
+                foreach (var item in workBookingIDParams)
+                {
+                    WorkOrderStatusParm workOrderStatusParm = new WorkOrderStatusParm();
+                    workOrderStatusParm.ID = item.ID.ToString();
+                    workOrderStatusParm.CreatedBy = "12";
+                    workOrderStatusParm.WorkStatus = toWorkStatus;
+                    workOrderStatusParm.MinServiceCost = item.MinServiceCost;
+                    workOrderStatusParm.MaxServiceCost = item.MaxServiceCost;
+                    workOrderStatusParm.UpdatedOn = DateTime.Now.ToString();
+                    workOrderStatusParm.BranchID = item.BranchID.ToString();
+                    workOrderStatusParm.ApprovedAmount = item.ApprovedAmount;
+                    workOrderStatusParm.Cost = item.Cost;
+                    workOrderStatusParm.Payment = item.Payment;
+                    workOrderStatusParm.Discount = item.Discount;
+                    workOrderStatusParm.Balance = item.Balance;
+                    workOrderStatusParm.ChangeOnly = "{\"From\":[{\"key\":\"WorkStatus\",\"value\":\"" + item.WorkStatus + "\"},\"UpdatedBy\":\"q5soft\",\"UpdatedUserID\":\"1\",\"UpdatedOn\":\"" + DateTime.Now + "\"}";
+                    workOrderStatusParm.ISSMS = item.ISSMS;
+                    workOrderStatusParm.WorkDescription = "Change As Per Request From Client On " + DateTime.Now.ToString("dd MM yyyy");
+
+                    WorkDetailModelForSMS result = await _workOrderB.UpdateWorkOrderStatusByBranchType(workOrderStatusParm);
+                }
+
+                responseobj.Result = GeneralDTO.SuccessMessage;
+
+
+
+
+                return Ok(responseobj);
+
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+
+        }
 
         [HttpPost]
         public async Task<ActionResult> InsertWorkOrderWithBranchType(WorkOrderParms Parms)
@@ -378,6 +449,9 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
+
+
+
         [HttpPost]
         public async Task<ActionResult> UpdateWorkOrderStatusByBranchType(WorkOrderStatusParm Parms)
         {
@@ -394,6 +468,16 @@ namespace Servicenear.UtilitesApi.Controllers
                 {
                     responseobj.Result = GeneralDTO.SuccessMessage;
 
+                    try
+                    {
+                        Parms.CreatedByName =await _utilitesFunctions.getStaffNameById(Convert.ToInt32(Parms.CreatedBy));
+                        updateWorkOrderDataForPOS(Convert.ToInt32(Parms.BranchID), JsonConvert.SerializeObject(Parms), result.SalesPosOrderId, Convert.ToInt32(Parms.CreatedBy));
+                    }
+                    catch (Exception)
+                    {
+
+
+                    }
 
                     //if (result.ShopName != null)
                     //{
@@ -620,11 +704,11 @@ namespace Servicenear.UtilitesApi.Controllers
             whatsAppApiParm.branch_contact = BranchContact;
             WhatsappApiCallOutgoingModel whatsappApiCallOutgoingModel = new WhatsappApiCallOutgoingModel();
             string baseUrl = configuration.GetSection("AppSettings").GetValue<string>("WhatsappIntegrationApi");
-            string SellerName = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerName");
-            whatsappApiCallOutgoingModel.SellerUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerUnique");
-            whatsappApiCallOutgoingModel.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerContact");
-            string SellerSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("SellerSalt");
-            whatsappApiCallOutgoingModel.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(whatsappApiCallOutgoingModel.SellerName, whatsappApiCallOutgoingModel.SellerUnique, whatsappApiCallOutgoingModel.SellerContact, SellerSalt);
+            whatsappApiCallOutgoingModel.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            whatsappApiCallOutgoingModel.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            //whatsappApiCallOutgoingModel. = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppContact");
+            string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            whatsappApiCallOutgoingModel.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(whatsappApiCallOutgoingModel.AppName, whatsappApiCallOutgoingModel.AppUnique, "", appSalt, false);
 
             whatsappApiCallOutgoingModel.customerName = ContactPerson;
             whatsappApiCallOutgoingModel.customerContact = ContactNo;
@@ -879,19 +963,20 @@ namespace Servicenear.UtilitesApi.Controllers
         private async Task<string> getTempKey(int BranchId, int UserId)
         {
 
-            BillPaymentParamForThirdPartyBilling parm = new BillPaymentParamForThirdPartyBilling();
+            ThirdPartyTempKeyParam parm = new ThirdPartyTempKeyParam();
             parm.UserId = UserId;
             parm.BranchId = BranchId;
             SellerAuthParam sellerAuthParam = await _utilitesFunctions.GetSellerAuthDetails(BranchId);
-            parm.SellerName = sellerAuthParam.SellerName;
             parm.SellerUnique = sellerAuthParam.SellerUnique;
-            parm.SellerContact = sellerAuthParam.SellerContact;
-            parm.SellerSalt = sellerAuthParam.SellerSalt;
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
             parm.UserId = parm.UserId;
             parm.TempAuthKey = parm.TempAuthKey;
 
 
-            parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, parm.SellerSalt);
+            //parm.SellerGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.SellerName, parm.SellerUnique, parm.SellerContact, parm.SellerSalt);
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("GetThirdPartyTempKeyForLogin");
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;
@@ -2794,10 +2879,81 @@ namespace Servicenear.UtilitesApi.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+        [HttpPost]
+
+        public async Task<ActionResult> UpdateSalesPosOrderId(SalesPosOrderUpdateParam parm)
+        {
+
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                var result = await _workOrderB.UpdateSalesPosOrderId(parm.WorkOrderId, parm.SalesPosOrderId);
+                responseobj.ResponseData = result;
+                responseobj.Result = GeneralDTO.SuccessMessage;
+
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
 
         #endregion
 
         #region Methods
+
+        private async void updateWorkOrderDataForPOS(int branchId, string connectedData, string ConnectedId, int createdBy)
+        {
+            SellerAuthParam sellerAuthParam = await _utilitesFunctions.GetSellerAuthDetails(branchId);
+            ConnectedDataParam parm = new ConnectedDataParam();
+            parm.SellerUnique = sellerAuthParam.SellerUnique;
+            parm.ConnectedData = connectedData;
+            parm.ConnectedType = "Order";
+
+            parm.UserID = await _utilitesFunctions.getSalesPosIdByUserId(createdBy);
+            parm.ConnectedId = ConnectedId;
+
+            parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("SaveIncomingAppsConnectedData");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "GetOrderList";
+            thirdPartyApiCallParam.CreatedBy = Convert.ToInt32(parm.UserID);
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+            await WrapSingleResult(() => _utilitesFunctions.ConvertThirdPartyObject(result));
+
+        }
         private async Task<ResponseObj> saveWorkOrderJob(WorkOrderParms Parms, BranchValidationModel branchParam,
              string PassCode, bool DisableSMS)
         {
@@ -2816,8 +2972,12 @@ namespace Servicenear.UtilitesApi.Controllers
             usageParam.SubscriptionName = "Platform Charge";
             await _workOrderB.UpdateUsageForSubscription(usageParam);
 
+
+           
+
             try
             {
+              
                 int contactNoLength = 0;
                 if (Parms.ContactNo != null)
                 {

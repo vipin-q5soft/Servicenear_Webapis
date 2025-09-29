@@ -83,6 +83,7 @@ namespace Servicenear.DataCore.IRepository
         Task<UserWiseVersionModel> GetBranchStatus(int BranchId);
         Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm);
         Task<int> GetBranchIdUsingSellerUUID(string UUId);
+        Task<string> UpdateSalesPosOrderId(int WorkOrderId, string SalesPosOrderId);
         #endregion
 
         #region Usermanagement 
@@ -104,7 +105,7 @@ namespace Servicenear.DataCore.IRepository
         Task<bool> CheckIfBillGeneratedForCurrentMonth(string billForMonth);
         Task<IEnumerable<ServicenearBillModel>> GetBillsByBranchId(int branchId);
 
-
+        Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderIDsForBulkUpdate(string fromWorkStatus, int branchId);
         //Task<IEnumerable<UsageDetailsParmForThirdPartyBilling>> GetUsageDetailsBranchId(int branchId, string subscriptionForMonth);
         #endregion region
 

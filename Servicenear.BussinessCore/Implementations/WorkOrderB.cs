@@ -485,6 +485,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetBranchIdUsingSellerUUID(UUId);
         }
+        public Task<string> UpdateSalesPosOrderId(int WorkOrderId, string SalesPosOrderId)
+        {
+            return _workOrderRepo.UpdateSalesPosOrderId(WorkOrderId, SalesPosOrderId);
+        }
         #endregion
 
         #region Usermanagement
@@ -687,6 +691,10 @@ namespace Servicenear.BussinessCore.Implementations
         public async Task<IEnumerable<ServicenearBillModel>> GetBillsByBranchId(int branchId)
         {
             return await _workOrderRepo.GetBillsByBranchId(branchId);
+        }
+        public async Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderIDsForBulkUpdate(string fromWorkStatus, int branchId)
+        {
+            return await _workOrderRepo.GetWorkOrderIDsForBulkUpdate(fromWorkStatus, branchId);
         }
         #endregion region
 

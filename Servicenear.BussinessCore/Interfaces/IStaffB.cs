@@ -59,5 +59,6 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId);
         Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams);
         Task<string> GetShopIdForSalesPOS(string ShopUnique);
+        Task<bool> CheckUsernameAndPasswordExist(string userName, string password);
     }
 }

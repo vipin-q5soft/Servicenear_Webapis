@@ -342,7 +342,7 @@ namespace Servicenear.DataCore.Repository
                 string query = @"SELECT dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.IsTransfered,dbo.WorkOrderTable.BranchID,(Select Top 1 ISSMS from branchmaster where id=dbo.WorkOrderTable.BranchID) as ISSMS,dbo.WorkOrderTable.AmountOnReopen,dbo.WorkOrderTable.WarrantyData,dbo.WorkOrderTable.DeviceImage, dbo.WorkOrderTable.AdvanceServiceCost,
                          (select top 1 Passcode from LedgerLogin where BillID=dbo.WorkOrderTable.ID) as PassCode,dbo.WorkOrderTable.MinServiceCost, dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost, dbo.WorkOrderTable.PartsCost,
                          dbo.WorkOrderTable.Accessories, dbo.WorkOrderTable.ShopName,(select top 1 ContactNo from branchmaster where id=dbo.WorkOrderTable.BranchID and dbo.WorkOrderTable.BranchID!=dbo.WorkOrderTable.ForCompany) as ShopContact,dbo.WorkOrderTable.ContactPerson, 
-                         dbo.WorkOrderTable.ContactAddress, dbo.WorkOrderTable.IMEI,
+                         dbo.WorkOrderTable.ContactAddress, dbo.WorkOrderTable.IMEI,(select SalesPOSUserID from ShopMaster where id =(select top 1 ShopID from BranchMaster where id=dbo.WorkOrderTable.BranchID)) as SalesPOSUserID,
                          ISNULL(dbo.WorkOrderTable.DeliveredDate,dbo.WorkOrderTable.DeliveryDate) as DeliveryDate, dbo.WorkOrderTable.ContactNo, 
                          dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.Pattern,
                          dbo.WorkOrderTable.EmailID, dbo.WorkOrderTable.ModelName,
@@ -350,7 +350,7 @@ namespace Servicenear.DataCore.Repository
                          dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID,dbo.WorkOrderTable.DeviceType,
                          (SELECT REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTrack.ServiceDescription, 
                          dbo.WorkOrderTrack.CustomerDescription, dbo.WorkOrderTrack.WorkStatus AS TrackStatus,
-                         dbo.WorkOrderTrack.CreatedOn AS TrackDate, dbo.StaffMaster.Name AS Username,dbo.WorkOrderTable.InternalWorkCode
+                         dbo.WorkOrderTrack.CreatedOn AS TrackDate, dbo.StaffMaster.Name AS Username,dbo.WorkOrderTable.InternalWorkCode,dbo.WorkOrderTable.SalesPosOrderId,dbo.WorkOrderTable.SalesPosSummary
                          FROM dbo.StaffMaster RIGHT OUTER JOIN
 
                          dbo.WorkOrderTrack ON dbo.StaffMaster.ID = dbo.WorkOrderTrack.CreatedBy LEFT OUTER JOIN
@@ -1750,6 +1750,21 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
+        public async Task<string> UpdateSalesPosOrderId(int WorkOrderId, string SalesPosOrderId)
+        {
+            string query = @"update WorkOrderTable set SalesPosOrderId='" + SalesPosOrderId + "',UpdatedOn='" + DateTime.Now + "' where WorkOrderTable.Id=" + WorkOrderId + ";";
+
+            using (var db = GetConnection())
+            {
+                int result = await db.ExecuteAsync(query);
+                if (result > 0)
+                    return "Success";
+                else
+                    return "Failed";
+
+            }
+        }
+
         #endregion
         #region Usermanagement
         public async Task<string> InsertUserWiseJobCost(UserJobCostParams parm)
@@ -2009,6 +2024,22 @@ WHERE(dbo.UserJobCost.UserID = @UserID)";
 
         }
 
+        public async Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderIDsForBulkUpdate(string fromWorkStatus, int branchId)
+        {
+
+            string query = @"select * from WorkOrderTable where (BranchID=" + branchId + " OR ForCompany=" + branchId + ") and WorkStatus in('" + fromWorkStatus + "')";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryAsync<WorkOrderEditDTO>(query);
+
+                return result;
+
+
+            }
+
+
+        }
 
         #endregion
 
