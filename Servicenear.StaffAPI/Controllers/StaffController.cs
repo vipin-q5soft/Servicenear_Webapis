@@ -2578,5 +2578,9 @@ namespace Servicenear.StaffAPI.Controllers
             }
         }
         #endregion
+
+        #region Invitation related apis
+
+        #endregion
     }
 }

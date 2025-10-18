@@ -386,6 +386,40 @@ namespace Servicenear.DataCore.Repository
             }
         }
 
+        public async Task<WorkOrderEditDTO> GetWorkOrderWithoutTrackBYID(int workId)
+        {
+
+
+            string query = @"SELECT dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.IsTransfered,dbo.WorkOrderTable.BranchID,(Select Top 1 ISSMS from branchmaster where id=dbo.WorkOrderTable.BranchID) as ISSMS,dbo.WorkOrderTable.AmountOnReopen,dbo.WorkOrderTable.WarrantyData,dbo.WorkOrderTable.DeviceImage, dbo.WorkOrderTable.AdvanceServiceCost,
+                         (select top 1 Passcode from LedgerLogin where BillID=dbo.WorkOrderTable.ID) as PassCode,dbo.WorkOrderTable.MinServiceCost, dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost, dbo.WorkOrderTable.PartsCost,
+                         dbo.WorkOrderTable.Accessories, dbo.WorkOrderTable.ShopName,(select top 1 ContactNo from branchmaster where id=dbo.WorkOrderTable.BranchID and dbo.WorkOrderTable.BranchID!=dbo.WorkOrderTable.ForCompany) as ShopContact,dbo.WorkOrderTable.ContactPerson, 
+                         dbo.WorkOrderTable.ContactAddress, dbo.WorkOrderTable.IMEI,(select SalesPOSUserID from ShopMaster where id =(select top 1 ShopID from BranchMaster where id=dbo.WorkOrderTable.BranchID)) as SalesPOSUserID,
+                         ISNULL(dbo.WorkOrderTable.DeliveredDate,dbo.WorkOrderTable.DeliveryDate) as DeliveryDate, dbo.WorkOrderTable.ContactNo, 
+                         dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.Pattern,
+                         dbo.WorkOrderTable.EmailID, dbo.WorkOrderTable.ModelName,
+                         dbo.WorkOrderTable.CreatedOn,dbo.WorkOrderTable.PartialPayment,dbo.WorkOrderTable.PaymentStatus,
+                         dbo.WorkOrderTable.AssignedUser,dbo.WorkOrderTable.AssignedUserID,dbo.WorkOrderTable.DeviceType,
+                         (SELECT REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription, dbo.WorkOrderTable.WorkStatus, dbo.WorkOrderTrack.ServiceDescription, 
+                         dbo.WorkOrderTrack.CustomerDescription, dbo.WorkOrderTrack.WorkStatus AS TrackStatus,
+                         dbo.WorkOrderTrack.CreatedOn AS TrackDate, dbo.StaffMaster.Name AS Username,dbo.WorkOrderTable.InternalWorkCode,dbo.WorkOrderTable.SalesPosOrderId,dbo.WorkOrderTable.SalesPosSummary
+                         FROM dbo.StaffMaster RIGHT OUTER JOIN
+
+                         dbo.WorkOrderTrack ON dbo.StaffMaster.ID = dbo.WorkOrderTrack.CreatedBy LEFT OUTER JOIN
+                         dbo.WorkOrderTable ON dbo.WorkOrderTrack.WorkID = dbo.WorkOrderTable.ID 
+                         WHERE (dbo.WorkOrderTable.ID = " + workId + ");";
+
+
+
+
+            using (var db = GetConnection())
+            {
+                var result = await db.QueryFirstOrDefaultAsync<WorkOrderEditDTO>(query);
+                return result;
+            }
+
+        }
+
+
         public async Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms)
         {
             parms.FixUp();

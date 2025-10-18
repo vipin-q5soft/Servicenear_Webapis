@@ -20,6 +20,7 @@ namespace Servicenear.DataCore.IRepository
         Task<WorkDetailModelForSMS> UpdateWorkOrderStatusByBranchType(WorkOrderStatusParm workOrderModel);
         Task<BranchCustomerCareForSMS> GetBranchCustomerCare(int branchParam);
         Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderBYID(WorkOrderEditParms parms);
+        Task<WorkOrderEditDTO> GetWorkOrderWithoutTrackBYID(int workId);
         Task<UserWiseVersionModel> GetUserStatus(int UserID);
         Task<string> GetServicePayment(WorkOrderEditParms parms);
         Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms);

@@ -84,7 +84,10 @@ namespace Servicenear.BussinessCore.Implementations
 
             return workOrder.OrderByDescending(e => e.TrackDate);
         }
-
+        public async Task<WorkOrderEditDTO> GetWorkOrderWithoutTrackBYID(int workId)
+        {
+            return await _workOrderRepo.GetWorkOrderWithoutTrackBYID(workId);
+        }
         public Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms)
         {
             return _workOrderRepo.GetWorkOrders(parms);

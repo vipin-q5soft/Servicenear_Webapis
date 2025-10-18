@@ -21,6 +21,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<WorkDetailModelForSMS> UpdateWorkOrderStatusByBranchType(WorkOrderStatusParm workOrderModel);
         Task<BranchCustomerCareForSMS> GetBranchCustomerCare(int branchParam);
         Task<IEnumerable<WorkOrderEditDTO>> GetWorkOrderBYID(WorkOrderEditParms parms);
+        Task<WorkOrderEditDTO> GetWorkOrderWithoutTrackBYID(int workId);
         Task<IEnumerable<WorkOrderModel>> GetWorkOrders(SearchParms parms);
         Task<WorkOrderPaymentWithTotal> GetWorkOrdersWithPayment(SearchParms parms);
         Task<UserWiseVersionModel> GetUserStatus(int UserID);

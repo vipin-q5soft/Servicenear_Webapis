@@ -470,8 +470,13 @@ namespace Servicenear.UtilitesApi.Controllers
 
                     try
                     {
-                        Parms.CreatedByName =await _utilitesFunctions.getStaffNameById(Convert.ToInt32(Parms.CreatedBy));
-                        updateWorkOrderDataForPOS(Convert.ToInt32(Parms.BranchID), JsonConvert.SerializeObject(Parms), result.SalesPosOrderId, Convert.ToInt32(Parms.CreatedBy));
+                        int posOrderId = 0;
+                        int.TryParse(result.SalesPosOrderId, out posOrderId);
+                        if (posOrderId > 0)
+                        {
+                            Parms.CreatedByName = await _utilitesFunctions.getStaffNameById(Convert.ToInt32(Parms.CreatedBy));
+                            updateWorkOrderDataForPOS(Convert.ToInt32(Parms.BranchID), Convert.ToInt32(Parms.ID), result.SalesPosOrderId, Convert.ToInt32(Parms.CreatedBy));
+                        }
                     }
                     catch (Exception)
                     {
@@ -2888,7 +2893,15 @@ namespace Servicenear.UtilitesApi.Controllers
             {
                 ResponseObj responseobj = new ResponseObj();
                 var result = await _workOrderB.UpdateSalesPosOrderId(parm.WorkOrderId, parm.SalesPosOrderId);
-                responseobj.ResponseData = result;
+
+                WorkOrderEditDTO workOrderEditDTO = await _workOrderB.GetWorkOrderWithoutTrackBYID(parm.WorkOrderId);
+                ConnectedDataParam connectedDataParam = new ConnectedDataParam();
+                connectedDataParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+                connectedDataParam.ConnectedData = JsonConvert.SerializeObject(workOrderEditDTO);
+                connectedDataParam.ConnectedType = "Order";
+                connectedDataParam.ConnectedId = parm.SalesPosOrderId;
+
+                responseobj.ResponseData = connectedDataParam;
                 responseobj.Result = GeneralDTO.SuccessMessage;
 
                 return Ok(responseobj);
@@ -2924,12 +2937,13 @@ namespace Servicenear.UtilitesApi.Controllers
 
         #region Methods
 
-        private async void updateWorkOrderDataForPOS(int branchId, string connectedData, string ConnectedId, int createdBy)
+        private async void updateWorkOrderDataForPOS(int branchId, int workId, string ConnectedId, int createdBy)
         {
             SellerAuthParam sellerAuthParam = await _utilitesFunctions.GetSellerAuthDetails(branchId);
             ConnectedDataParam parm = new ConnectedDataParam();
             parm.SellerUnique = sellerAuthParam.SellerUnique;
-            parm.ConnectedData = connectedData;
+            WorkOrderEditDTO workOrderEditDTO = await _workOrderB.GetWorkOrderWithoutTrackBYID(workId);
+            parm.ConnectedData = JsonConvert.SerializeObject(workOrderEditDTO);
             parm.ConnectedType = "Order";
 
             parm.UserID = await _utilitesFunctions.getSalesPosIdByUserId(createdBy);
@@ -2973,11 +2987,11 @@ namespace Servicenear.UtilitesApi.Controllers
             await _workOrderB.UpdateUsageForSubscription(usageParam);
 
 
-           
+
 
             try
             {
-              
+
                 int contactNoLength = 0;
                 if (Parms.ContactNo != null)
                 {
