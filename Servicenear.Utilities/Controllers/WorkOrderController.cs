@@ -15,8 +15,10 @@ using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
+using Servicenear.ModelCore.Models.WhatAppModels;
 using Servicenear.UtilitesApi.App_Start;
 using Servicenear.UtilitesApi.Controllers;
+using Servicenear.UtilitesApi.Utilities;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -42,7 +44,11 @@ namespace Servicenear.UtilitesApi.Controllers
         readonly IWebHostEnvironment env;
         readonly IUtilitesFunctions _utilitesFunctions;
         readonly IWhatsAppApiB _whatsAppApiB;
-        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IUtilitesFunctions utilitesFunctions, IWhatsAppApiB whatsAppApiB) : base(config)
+        readonly WhatsAppThirdPartyService _whatsAppThirdPartyService;
+        public WorkOrderController(IWorkOrderB workOrderB, IMemoryCache memoryCacher,
+         INotificationService smsService, IConfiguration config,
+         IUtilitesFunctions utilitesFunctions, IWhatsAppApiB whatsAppApiB,
+         WhatsAppThirdPartyService whatsAppThirdPartyService) : base(config)
         {
             _workOrderB = workOrderB;
             _smsService = smsService;
@@ -51,6 +57,7 @@ namespace Servicenear.UtilitesApi.Controllers
             //smsRepo = smsrepo;
             this.MemoryCacher = memoryCacher;
             _whatsAppApiB = whatsAppApiB;
+            _whatsAppThirdPartyService = whatsAppThirdPartyService;
         }
         #region Job Related Methods
 
@@ -484,11 +491,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
                     }
 
-                    //if (result.ShopName != null)
-                    //{
-                    //    responseobj.ResponseData = GeneralDTO.SuccessMessage;
-                    //    return Ok(responseobj);
-                    //}
+                    
 
                     try
                     {
@@ -508,11 +511,26 @@ namespace Servicenear.UtilitesApi.Controllers
                                 }
                                 if (branchValidationModel.WhatsAppApiEnabled && contactNoLength == 10)
                                 {
+                                    var valuesDiction = new Dictionary<string, string>();
+                                    valuesDiction.Add("name", result.ContactPerson);
+                                    valuesDiction.Add("workstatus", Parms.WorkStatus);
+                                    valuesDiction.Add("jobnumber", result.JobNo);
+                                    valuesDiction.Add("createddate", result.CreatedOn.ToString("dd-MM-yyyy"));
+                                    valuesDiction.Add("device", result.MobileModel);
+                                    valuesDiction.Add("complaint", result.WorkDescription);
+                                    valuesDiction.Add("servicecentername", branchValidationModel.BranchName);
+                                    valuesDiction.Add("button1", branchValidationModel.ContactNo);
+                                    valuesDiction.Add("button2", branchValidationModel.ContactNo);
+                                    string templateParams = JsonConvert.SerializeObject(valuesDiction);
 
-                                    callWhatsAppThirdPartyApi(result.ContactPerson, result.ContactNo, result.JobNo,
-                                        Parms.WorkStatus, branchValidationModel.Place, result.PassCode,
-                                        branchValidationModel.BranchName, branchValidationModel.ContactNo, Convert.ToInt32(Parms.CreatedBy),
-                                        Convert.ToInt32(Parms.BranchID), "UpdateWorkOrderStatusByBranchType", Parms.WorkStatus.ToLower());
+                                    await _whatsAppThirdPartyService.SendWhatsAppMessageUsingThirdPartyAPI(new WhatApiRequestWithAppAuthParam
+                                    {
+                                        PhoneNumber = result.ContactNo,
+                                        TemplateId = branchValidationModel.WhatAppTemplateSettings.ParseJsonValue("updated"),
+                                        Placeholders = templateParams,
+                                        SellerGuid = branchValidationModel.SalesPOSSettings.GetSellerGuidFromJson(),
+
+                                    });
                                 }
                             }
                             catch (Exception)
@@ -804,32 +822,12 @@ namespace Servicenear.UtilitesApi.Controllers
                 responseobj.ResponseData = GeneralDTO.SuccessMessage;
                 return Ok(responseobj);
             }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
             catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
+
 
         [HttpPost]
 
@@ -3000,18 +2998,34 @@ namespace Servicenear.UtilitesApi.Controllers
                 if (branchParam.WhatsAppApiEnabled && contactNoLength == 10)
                 {
 
-                    callWhatsAppThirdPartyApi(Parms.ContactPerson, Parms.ContactNo, jobNum,
-                        Parms.WorkStatus, branchParam.Place, PassCode, Parms.BranchName, branchParam.ContactNo, Convert.ToInt32(Parms.CreatedBy),
-                        Convert.ToInt32(Parms.BranchID), "saveWorkOrderJob", "created");
+
+                    var valuesDiction = new Dictionary<string, string>();
+                    valuesDiction.Add("name", Parms.ContactPerson);
+                    valuesDiction.Add("workstatus", Parms.WorkStatus);
+                    valuesDiction.Add("jobnumber", jobNum);
+                    valuesDiction.Add("createddate", DateTime.Now.ToString("dd-MM-yyyy"));
+                    valuesDiction.Add("device", Parms.ModelName);
+                    valuesDiction.Add("complaint", Parms.WorkDescription);
+                    valuesDiction.Add("servicecentername", branchParam.BranchName);
+                    valuesDiction.Add("button1", branchParam.ContactNo);
+                    valuesDiction.Add("button2", branchParam.ContactNo);
+                    string templateParams = JsonConvert.SerializeObject(valuesDiction);
+                    // _whatsAppThirdPartyService.SendWhatsAppMessageUsingThirdPartyAPI
+                    await _whatsAppThirdPartyService.SendWhatsAppMessageUsingThirdPartyAPI(new WhatApiRequestWithAppAuthParam
+                    {
+                        PhoneNumber = Parms.ContactNo,
+                        TemplateId = branchParam.WhatAppTemplateSettings.ParseJsonValue("created"),
+                        Placeholders = templateParams,
+                        SellerGuid = branchParam.SalesPOSSettings.GetSellerGuidFromJson(),
+
+                    });
                 }
-
-
-
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-
-
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = jobNumber;
+                return responseobj;
             }
 
             if (Convert.ToBoolean(Parms.ISSMS) && !DisableSMS)
