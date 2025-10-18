@@ -17,5 +17,15 @@ namespace Servicenear.ModelCore.Models
         public string ShopName { get; set; }
         public int JobBranchID { get; set; }
         public string SalesPosOrderId { get; set; }
+
+        /// <summary>
+        /// Work Description for Whatsapp
+        /// </summary>
+        public string WorkDescription { get; set; }
+
+        /// <summary>
+        /// Created On Date for Whatsapp
+        /// </summary>
+        public DateTime CreatedOn { get; set; }
     }
 }

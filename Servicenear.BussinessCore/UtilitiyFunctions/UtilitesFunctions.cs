@@ -4,16 +4,13 @@ using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Dynamic;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 
@@ -205,9 +202,15 @@ namespace Framework.SharedCore.UtilitiyFunctions
             }
             if (thirdPartyApiCallParam.headers != null && thirdPartyApiCallParam.headers.Count > 0)
             {
-                client.DefaultRequestHeaders.Add("apiKey", thirdPartyApiCallParam.headers["apiKey"]);
-                client.DefaultRequestHeaders.Add("apiSecret", thirdPartyApiCallParam.headers["apiSecret"]);
-
+                if (thirdPartyApiCallParam.headers.ContainsKey("apiKey") && thirdPartyApiCallParam.headers.ContainsKey("apiSecret)"))
+                {
+                    client.DefaultRequestHeaders.Add("apiKey", thirdPartyApiCallParam.headers["apiKey"]);
+                    client.DefaultRequestHeaders.Add("apiSecret", thirdPartyApiCallParam.headers["apiSecret"]);
+                }
+                if (thirdPartyApiCallParam.headers.ContainsKey("X-Seller-Uuid")) 
+                {
+                    client.DefaultRequestHeaders.Add("X-Seller-Uuid", thirdPartyApiCallParam.headers["X-Seller-Uuid"]);
+                }
 
             }
 
@@ -228,24 +231,21 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 return res;
             }
 
-            var data = await response.Content.ReadAsStringAsync();
+            var responseString = await response.Content.ReadAsStringAsync();
 
-            await _userRepository.InsertIncomingApiLog(thirdPartyApiCallParam.ApiUrl, requestData, data, "OutGoing", thirdPartyApiCallParam.requestCallFrom);
+            await _userRepository.InsertIncomingApiLog(thirdPartyApiCallParam.ApiUrl, requestData, responseString, "OutGoing", thirdPartyApiCallParam.requestCallFrom);
 
 
 
             if (response.IsSuccessStatusCode)
-            {
-                //res = JsonConvert.DeserializeObject<ResponseObj>(response.Content.ReadAsStringAsync().Result).ResponseData;
-                //if (res == null)
-                //{
+            {        
                 if (response.Content.Headers.ContentType.MediaType == "application/xml")
                 {
                     res = response.ReasonPhrase;
                 }
                 else
                 {
-                    res = JsonConvert.DeserializeObject<object>(response.Content.ReadAsStringAsync().Result);
+                    res = JsonConvert.DeserializeObject<object>(responseString);
                 }
                 //}
             }

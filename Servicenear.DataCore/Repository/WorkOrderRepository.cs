@@ -215,7 +215,7 @@ namespace Servicenear.DataCore.Repository
             param.Add("@BranchID", Params.BranchID, DbType.Int32, ParameterDirection.Input, -1);
             using (var Connection = GetConnection())
             {
-                var result = await Connection.QueryFirstOrDefaultAsync<BranchValidationModel>("GetBranchCredentials", param, null, null, CommandType.StoredProcedure);
+                var result = await Connection.QueryFirstOrDefaultAsync<BranchValidationModel>("GetBranchCredentials_Eldho", param, null, null, CommandType.StoredProcedure);
                 return result;
             }
         }
@@ -271,8 +271,11 @@ namespace Servicenear.DataCore.Repository
                     param.Add("@Discount", workOrderModel.Discount, DbType.Double, ParameterDirection.Input, -1);
                     param.Add("@Balance", workOrderModel.Balance, DbType.Double, ParameterDirection.Input, -1);
                     param.Add("@ChangeOnly", workOrderModel.ChangeOnly, DbType.String, ParameterDirection.Input, -1);
-                    WorkDetailModelForSMS result = Connection.QueryFirstOrDefaultAsync<WorkDetailModelForSMS>("UpdateWorkOrderStatusByBranchType", param, null, null, CommandType.StoredProcedure).Result;
-
+                    WorkDetailModelForSMS result = await Connection.QueryFirstOrDefaultAsync<WorkDetailModelForSMS>("UpdateWorkOrderStatusByBranchType", param, null, null, CommandType.StoredProcedure);
+                    dynamic row = CurrentFieldData;
+                    // var workOrderNumber = row.WorkOrderNumber; // Access property
+                    result.WorkDescription = row.WorkDescription;
+                    result.CreatedOn = row.CreatedOn;
                     return result;
                 }
             }
