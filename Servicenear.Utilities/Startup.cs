@@ -12,6 +12,7 @@ using System.Data.SqlClient;
 using Business.Shared.sms;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Framework.SharedCore.UtilitiyFunctions;
+using Servicenear.UtilitesApi.Utilities;
 
 namespace Servicenear.UtilitesApi
 {
@@ -56,6 +57,7 @@ namespace Servicenear.UtilitesApi
             services.AddScoped<IDeviceLogB, DeviceLogB>();
             services.AddScoped<IUtilitesFunctions, UtilitesFunctions>();
             services.AddScoped<IWhatsAppApiB, WhatsAppApiB>();
+            services.AddScoped<WhatsAppThirdPartyService>();
 
             //services.AddSwaggerGen(c =>
             //{

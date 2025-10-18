@@ -24,5 +24,12 @@ namespace Servicenear.ModelCore.Models
         public int PendingBillCount { get; set; }
         public bool WhatsAppApiEnabled { get; set; }
         public string Place { get; set; }
+
+        /// <summary>
+        /// To get the Seller UUID for third party API integration
+        /// </summary>
+        public string SalesPOSSettings { get; set; }
+
+        public string WhatAppTemplateSettings { get; set; }
     }
 }
