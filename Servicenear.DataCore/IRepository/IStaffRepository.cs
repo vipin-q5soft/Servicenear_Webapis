@@ -22,6 +22,7 @@ namespace Servicenear.DataCore.IRepository
 
         Task<string> DeleteUserByID(StaffDeleteModel StaffMasterModel);
         Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch);
+        Task<IEnumerable<UserIdIntegrationModel>> GetBranchUsersForIntegration(int branchId);
         Task<string> UpdateBranchUserStatus(UserStatusUpdateParams UpdateModel);
         Task<string> UpdateBranchUserPassword(UserPasswordParams UpdateModel);
         Task<string> ChangeUserPasscode(PasscodeParams UpdateModel);
@@ -34,6 +35,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> InsertShopForPOS(InsertShop parm);
         Task<string> InsertVendor(InsertShop parm);
         Task<IEnumerable<InsertShop>> GetAllUserShops(int userId);
+        Task<IEnumerable<InsertShop>> GetAllShopsOfBranch(int branchId);
         Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int BranchID);
         Task<string> NewCompanyRegistration(NewCompanyModel parm);
         Task<string> DeleteShop(BranchIdParam parm);
@@ -51,7 +53,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> DeactivateStaffFaterOTPVerification(string PhoneNumber, string OTP);
         Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration();
         Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration();
-        Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam);
+        Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(int branchId);
         Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam userIDParam);
         Task<bool> CheckUsernameAndPasswordExist(string userName, string password);
         Task<string> InsertIntoServicenearBill(ServicenearBillParam parm);
@@ -60,7 +62,9 @@ namespace Servicenear.DataCore.IRepository
         Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId);
         Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams);
         Task<string> GetShopIdForSalesPOS(string ShopUnique);
-     
+        Task<int> UpdateSalesPOSUserIdForShop(int salesPosId, int shopId);
+
+
 
     }
 }

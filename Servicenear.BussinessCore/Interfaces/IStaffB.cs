@@ -22,6 +22,7 @@ namespace Servicenear.BussinessCore.Interfaces
 
         Task<string> DeleteUserByID(StaffDeleteModel staff);
         Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch);
+        Task<IEnumerable<UserIdIntegrationModel>> GetBranchUsersForIntegration(int branchId);
         Task<string> UpdateBranchUserStatus(UserStatusUpdateParams staff);
         Task<string> UpdateBranchUserPassword(UserPasswordParams staff);
         Task<string> ChangeUserPasscode(PasscodeParams staff);
@@ -51,7 +52,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<int> UpdateThirdPartIdOnBranch(int thirdPartyId, int branchId);
         Task<IEnumerable<ThirdPartyBillingUserParam>> GetBranchUserForPaymentThirdPartyIntegration();
         Task<IEnumerable<BranchIdParam>> GetBranchDetailsForBillGeneration();
-        Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam);
+        Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(int branchId);
         Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam branchIdParam);
         Task<string> InsertIntoServicenearBill(ServicenearBillParam parm);
         Task<string> UpdatePaymentStatusOfBill(int id);
@@ -60,5 +61,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams);
         Task<string> GetShopIdForSalesPOS(string ShopUnique);
         Task<bool> CheckUsernameAndPasswordExist(string userName, string password);
+        Task<int> UpdateSalesPOSUserIdForShop(int salesPosId, int shopId);
+        Task<IEnumerable<InsertShop>> GetAllShopsOfBranch(int branchId);
     }
 }

@@ -852,6 +852,33 @@ WHERE        (dbo.ShopMaster.ParentBranchID = (select top 1 BranchID from StaffM
             }
 
         }
+        public async Task<IEnumerable<InsertShop>> GetAllShopsOfBranch(int branchId)
+        {
+
+            if (branchId < 1)
+                throw new ArgumentNullException(nameof(branchId));
+            //var user = await GetCurrentUser(userId);
+            //if (!user.IsAdmin)
+            //    throw new DomainException("Access Denied");
+
+            //if (string.IsNullOrEmpty(user.BranchID))
+            //    throw new DomainException("Branch is not defined for the user");
+
+            string query = @"SELECT        dbo.ShopMaster.ID, dbo.ShopMaster.SalesPOSUserID, dbo.ShopMaster.ShopName, dbo.BranchMaster.ID AS BranchID, dbo.BranchMaster.BranchName,dbo.BranchMaster.NatureType, dbo.BranchMaster.BranchCode, dbo.BranchMaster.Place, dbo.StaffMaster.Name, 
+                         dbo.StaffMaster.Username, dbo.StaffMaster.CreatedBy, dbo.StaffMaster.PhoneNumber
+            FROM dbo.StaffMaster INNER JOIN dbo.BranchMaster ON dbo.StaffMaster.BranchID = dbo.BranchMaster.ID RIGHT OUTER JOIN
+            dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID
+            WHERE (dbo.ShopMaster.ParentBranchID = " + branchId + ") AND dbo.BranchMaster.IsActive=1 AND dbo.StaffMaster.IsActive=1 " +
+"           AND dbo.BranchMaster.NatureType='Shop'";
+            //(Select ShopID from BranchMaster where Id = @BranchId)
+
+            using (var connection = GetConnection())
+            {
+                var shopinfos = await connection.QueryAsync<InsertShop>(query);
+                return shopinfos;
+            }
+
+        }
 
         public async Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int BranchID)
         {
@@ -898,6 +925,23 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
                     item.Features = JsonSeralization.DeSeralize<Dictionary<UserFunctionality, bool>>(item.PrivilegeJson);
                     item.JobStatusPrivileges = JsonSeralization.DeSeralize<Dictionary<StatusFunctionality, bool>>(item.StatusPrivilegeJson);
                 }
+
+                return branchUsers;
+            }
+        }
+
+        public async Task<IEnumerable<UserIdIntegrationModel>> GetBranchUsersForIntegration(int branchId)
+        {
+
+
+            string Query = @"SELECT dbo.StaffMaster.ID  as UserID,Name as FirstName,PhoneNumber as MobileNo,'staff' as UserType FROM dbo.StaffMaster 
+            WHERE dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branchId;
+            //in((select ID from branchMaster where ShopID=(select ShopID from branchmaster where id=" + branch.BranchID + ")))";
+
+            using (var Connection = GetConnection())
+            {
+                var branchUsers = await Connection.QueryAsync<UserIdIntegrationModel>(Query);
+
 
                 return branchUsers;
             }
@@ -1026,12 +1070,12 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
             }
         }
 
-        public async Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam)
+        public async Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(int branchId)
         {
             string query = @"SELECT dbo.BranchMaster.BranchName AS ShopName, dbo.BranchMaster.ContactNo AS MobileNo, dbo.StaffMaster.ID AS UserId,dbo.StaffMaster.Name AS FirstName
 FROM   dbo.BranchMaster RIGHT OUTER JOIN
            dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID
-WHERE (dbo.StaffMaster.UserType = 11) AND (dbo.BranchMaster.ID = " + branchIdParam.BranchId + ")";
+WHERE (dbo.StaffMaster.UserType = 11) AND (dbo.BranchMaster.ID = " + branchId + ")";
             using (var Connection = GetConnection())
             {
                 return await Connection.QueryFirstOrDefaultAsync<ThirdPartySellerRegistrationParam>(query);
@@ -1089,7 +1133,7 @@ WHERE (dbo.StaffMaster.ID =  " + userIDParam.UserID + ")";
             using (var db = GetConnection())
             {
                 int result = await db.QueryFirstOrDefaultAsync<int>(query);
-                return result>0 ?true:false;
+                return result > 0 ? true : false;
             }
         }
         #region ServicenearBill
@@ -1173,6 +1217,15 @@ WHERE (dbo.StaffMaster.ID =  " + userIDParam.UserID + ")";
 
 
         }
+        public async Task<int> UpdateSalesPOSUserIdForShop(int salesPosId, int shopId)
+        {
+            string query = @"update ShopMaster set SalesPOSUserID=" + salesPosId + " where  id=" + shopId;
+            using (var Connection = GetConnection())
+            {
+                return await Connection.ExecuteAsync(query);
+            }
+        }
+
         #endregion
 
     }

@@ -6,6 +6,7 @@ namespace Servicenear.ModelCore.Models
 {
     public class ThirdPartySellerRegistrationParam : AppAuthParam
     {
+        
         public string FirstName { get; set; }
         public string MobileNo { get; set; }
         public string UserType { get; set; } = "admin";

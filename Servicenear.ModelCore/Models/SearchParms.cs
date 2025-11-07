@@ -28,5 +28,6 @@
         }
         public bool IsShop { get; set; }
         public string UserAvailableStatuses { get; set; }
+        public string StatusListForFilter { get; set; }
     }
 }

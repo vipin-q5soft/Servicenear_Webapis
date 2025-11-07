@@ -44,6 +44,11 @@ namespace Servicenear.BussinessCore.Implementations
             return _staffRepo.GetBranchUsers(branch);
 
         }
+        public Task<IEnumerable<UserIdIntegrationModel>> GetBranchUsersForIntegration(int branchId)
+        {
+            return _staffRepo.GetBranchUsersForIntegration(branchId);
+
+        }
 
         public Task<IEnumerable<string>> InsertStaff(StaffMaster staff)
         {
@@ -133,6 +138,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.GetAllUserShops(userId);
         }
+        public Task<IEnumerable<InsertShop>> GetAllShopsOfBranch(int branchId)
+        {
+            return _staffRepo.GetAllShopsOfBranch(branchId);
+        }
         public Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int userId)
         {
             return _staffRepo.GetAllVendorsForDistribution(userId);
@@ -185,9 +194,9 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.GetBranchDetailsForBillGeneration();
         }
-        public Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(BranchIdParam branchIdParam)
+        public Task<ThirdPartySellerRegistrationParam> GetBranchAndUserDetailsForSellerRegistration(int branchId)
         {
-            return _staffRepo.GetBranchAndUserDetailsForSellerRegistration(branchIdParam);
+            return _staffRepo.GetBranchAndUserDetailsForSellerRegistration(branchId);
         }
         public Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam branchIdParam)
         {
@@ -225,5 +234,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.CheckUsernameAndPasswordExist(userName, password);
         }
-}
+
+        public Task<int> UpdateSalesPOSUserIdForShop(int salesPosId, int shopId)
+        {
+            return _staffRepo.UpdateSalesPOSUserIdForShop(salesPosId, shopId);
+        }
+    }
 }

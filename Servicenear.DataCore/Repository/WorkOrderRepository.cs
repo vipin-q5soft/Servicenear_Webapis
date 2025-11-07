@@ -483,7 +483,11 @@ namespace Servicenear.DataCore.Repository
             //    assignedUser = " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + " or dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + ")";
             //}
             //query += assignedUser;
-            if (parms.StatusType != "All")
+            if (!string.IsNullOrEmpty(parms.StatusListForFilter))
+            {
+                query += " AND  (LOWER(dbo.WorkOrderTable.WorkStatus) in (select tuple from dbo.split_string('" + parms.StatusListForFilter + "',',')))";
+            }
+            else if (parms.StatusType != "All")
             {
                 query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
             }
@@ -710,7 +714,7 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
         {
             parms.FixUp();
             string query = @"SELECT  Count(ID)  FROM  dbo.WorkOrderTable WHERE dbo.WorkOrderTable.IsActive=1 AND 
-             (dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.InternalWorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR" +
+             (dbo.WorkOrderTable.DeviceType like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.AssignedUser like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.Manufacture like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.InternalWorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR" +
              " dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR " +
              "dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
             //if (parms.ShopID > 0)
@@ -726,15 +730,40 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
             {
                 query += " AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
-            if (parms.CreatedUser > 0)
+            if (parms.CombineAssignedUserWithSearch && parms.CreatedUser > 0 && parms.AssignedUser > 0)
             {
-                query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+                query += " AND ((dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + ") OR " +
+                    "  (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " ))";
             }
-            if (parms.AssignedUser > 0)
+            else
             {
-                query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+                if (parms.CreatedUser > 0)
+                {
+                    query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + ")";
+                }
+                if (parms.AssignedUser > 0)
+                {
+                    query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+                }
             }
-            if (parms.StatusType != "All")
+            if (!string.IsNullOrEmpty(parms.UserAvailableStatuses))
+            {
+                query += " AND  (WorkStatus in (select tuple from dbo.split_string('" + parms.UserAvailableStatuses + "',',')))";
+            }
+            //if (parms.CreatedUser > 0)
+            //{
+            //    query += " AND (dbo.WorkOrderTable.CreatedBy = " + parms.CreatedUser + " or dbo.WorkOrderTable.UpdatedBy =" + parms.CreatedUser + ")";
+            //}
+            //if (parms.AssignedUser > 0)
+            //{
+            //    query += " AND (dbo.WorkOrderTable.AssignedUserID = " + parms.AssignedUser + " )";
+            //}
+
+            if (!string.IsNullOrEmpty(parms.StatusListForFilter))
+            {
+                query += " AND  (LOWER(dbo.WorkOrderTable.WorkStatus) in (select tuple from dbo.split_string('" + parms.StatusListForFilter + "',',')))";
+            }
+            else if (parms.StatusType != "All")
             {
                 query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
             }
@@ -744,7 +773,7 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
             }
             if (Convert.ToBoolean(parms.FilterByReminderDate))
             {
-                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.ReminderDate) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.ReminderDate) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).AddDays(1).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
                 if (Convert.ToBoolean(parms.IsSentReminder))
                 {
                     query += " AND dbo.WorkOrderTable.SentReminder=1";

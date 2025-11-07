@@ -169,10 +169,51 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> RegisterSellerForIntegration(BranchIdParam branchIdParam)
+        public async Task<IActionResult> RegisterSellerForIntegration(BranchDataForIntegrationParam branchData)
         {
-            ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchAndUserDetailsForSellerRegistration(branchIdParam);
-            return await WrapSingleResult(() => registerSellerForIntegration(thirdPartySellerRegistrationParam, branchIdParam.BranchId));
+            ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchAndUserDetailsForSellerRegistration(branchData.BranchId);
+            string sellerUUID = "";
+            if (!branchData.SkipSellerRegistration)
+            {
+                string result = await registerSellerForIntegration(thirdPartySellerRegistrationParam, branchData.BranchId);
+
+                if (result != GeneralDTO.FailedMessage)
+                {
+                    sellerUUID = result;
+                }
+            }
+            else
+            {
+                sellerUUID = branchData.SellerUUID;
+            }
+            if (!branchData.SkipUserRegistration)
+            {
+                IEnumerable<UserIdIntegrationModel> userIDParams = await _staffB.GetBranchUsersForIntegration(branchData.BranchId);
+                foreach (var user in userIDParams)
+                {
+                    //ThirdPartyUserRegisterParam thirdPartyUserRegisterParam = await _staffB.GetUserDetailsForUserRegistrationForSeller(user);
+                    ThirdPartyUserRegisterParam thirdPartyUserRegisterParam = new ThirdPartyUserRegisterParam();
+                    thirdPartyUserRegisterParam.SellerUUID = sellerUUID;
+                    thirdPartyUserRegisterParam.UserType = "staff";
+                    thirdPartyUserRegisterParam.FirstName = user.FirstName;
+                    thirdPartyUserRegisterParam.MobileNo = user.MobileNo;
+                    await registerUserForIntegration(thirdPartyUserRegisterParam, user.UserID);
+                }
+            }
+            if (!branchData.SkipShopRegistration)
+            {
+                IEnumerable<InsertShop> shopData = await _staffB.GetAllShopsOfBranch(branchData.BranchId);
+                foreach (InsertShop shop in shopData)
+                {
+                    ThirdPartyUserRegisterParam thirdPartyUserRegisterParam = new ThirdPartyUserRegisterParam();
+                    thirdPartyUserRegisterParam.SellerUUID = sellerUUID;
+                    thirdPartyUserRegisterParam.UserType = "shop";
+                    thirdPartyUserRegisterParam.FirstName = shop.ShopName;
+                    thirdPartyUserRegisterParam.MobileNo = shop.PhoneNumber;
+                    await registerUserForIntegration(thirdPartyUserRegisterParam, shop.ID);
+                }
+            }
+            return WrapSingleResult(() => GeneralDTO.SuccessMessage);
         }
 
         [HttpPost]
@@ -444,7 +485,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 return GeneralDTO.FailedMessage;
             }
         }
-        private async Task<object> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId)
+        private async Task<string> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId)
         {
 
             parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
@@ -487,12 +528,14 @@ namespace Servicenear.UtilitesApi.Controllers
                 int.TryParse(UserId, out parsedUserId);
                 await _staffB.UpdateSalesPOSUserIdForBranch(parsedUserId, parm.UserId);
 
+                return obj["SellerUnique"]?.ToString();
 
 
             }
-            return result;
+            else
+                return GeneralDTO.FailedMessage;
         }
-        private async Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int userId)
+        private async Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int idForUpate)
         {
 
             parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
@@ -522,7 +565,10 @@ namespace Servicenear.UtilitesApi.Controllers
 
                 // Safely convert the Result to an integer
                 int.TryParse(result2, out parsedResult);
-                await _staffB.UpdateSalesPOSUserIdForBranch(parsedResult, userId);
+                if (parm.UserType == "staff")
+                    await _staffB.UpdateSalesPOSUserIdForBranch(parsedResult, idForUpate);
+                if (parm.UserType == "shop")
+                    await _staffB.UpdateSalesPOSUserIdForShop(parsedResult, idForUpate);
             }
             return result;
         }
