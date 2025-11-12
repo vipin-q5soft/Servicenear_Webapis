@@ -393,7 +393,7 @@ namespace Servicenear.DataCore.Repository
         {
 
 
-            string query = @"SELECT dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.IsTransfered,dbo.WorkOrderTable.BranchID,(Select Top 1 ISSMS from branchmaster where id=dbo.WorkOrderTable.BranchID) as ISSMS,dbo.WorkOrderTable.AmountOnReopen,dbo.WorkOrderTable.WarrantyData,dbo.WorkOrderTable.DeviceImage, dbo.WorkOrderTable.AdvanceServiceCost,
+            string query = @"SELECT dbo.WorkOrderTable.Manufacture,dbo.WorkOrderTable.IsTransfered,dbo.WorkOrderTable.BranchID,dbo.WorkOrderTable.CompletedDate,dbo.WorkOrderTable.ForCompany,dbo.WorkOrderTable.DeliveredDate,(Select Top 1 ISSMS from branchmaster where id=dbo.WorkOrderTable.BranchID) as ISSMS,dbo.WorkOrderTable.AmountOnReopen,dbo.WorkOrderTable.WarrantyData,dbo.WorkOrderTable.DeviceImage, dbo.WorkOrderTable.AdvanceServiceCost,
                          (select top 1 Passcode from LedgerLogin where BillID=dbo.WorkOrderTable.ID) as PassCode,dbo.WorkOrderTable.MinServiceCost, dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost, dbo.WorkOrderTable.PartsCost,
                          dbo.WorkOrderTable.Accessories, dbo.WorkOrderTable.ShopName,(select top 1 ContactNo from branchmaster where id=dbo.WorkOrderTable.BranchID and dbo.WorkOrderTable.BranchID!=dbo.WorkOrderTable.ForCompany) as ShopContact,dbo.WorkOrderTable.ContactPerson, 
                          dbo.WorkOrderTable.ContactAddress, dbo.WorkOrderTable.IMEI,(select SalesPOSUserID from ShopMaster where id =(select top 1 ShopID from BranchMaster where id=dbo.WorkOrderTable.BranchID)) as SalesPOSUserID,
@@ -428,7 +428,7 @@ namespace Servicenear.DataCore.Repository
             parms.FixUp();
             // ,dbo.WorkOrderTable.ApprovedAmount,dbo.WorkOrderTable.Cost,dbo.WorkOrderTable.Payment,dbo.WorkOrderTable.Discount,dbo.WorkOrderTable.Balance
             string query = @"SELECT ISNULL(dbo.WorkOrderTable.Manufacture ,'')+ ' ' + ISNULL(dbo.WorkOrderTable.ModelName,'') AS Manufacture, dbo.WorkOrderTable.WorkCode, dbo.WorkOrderTable.ShopName, 
-            dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.ServiceCost,dbo.WorkOrderTable.PartsCost,dbo.WorkOrderTable.EmitionBenchMark,dbo.WorkOrderTable.YearOfManufacture,dbo.WorkOrderTable.ReminderDate,
+            dbo.WorkOrderTable.MaxServiceCost,dbo.WorkOrderTable.CompletedDate,dbo.WorkOrderTable.ForCompany,dbo.WorkOrderTable.DeliveredDate,dbo.WorkOrderTable.SalesPosOrderId,dbo.WorkOrderTable.ServiceCost,dbo.WorkOrderTable.PartsCost,dbo.WorkOrderTable.EmitionBenchMark,dbo.WorkOrderTable.YearOfManufacture,dbo.WorkOrderTable.ReminderDate,
             dbo.WorkOrderTable.DeviceType, dbo.WorkOrderTable.ID, dbo.WorkOrderTable.IMEI, dbo.WorkOrderTable.BranchID, dbo.WorkOrderTable.ModelName,(SELECT REPLACE(REPLACE(REPLACE(dbo.WorkOrderTable.WorkDescription, '""', ''), '[', ''), ']', '') AS Expr1) AS WorkDescription,
             dbo.WorkOrderTable.WorkStatus,dbo.WorkOrderTable.ExtraValues,dbo.WorkOrderTable.CreatedOn, ISNULL(dbo.WorkOrderTable.DeliveredDate,dbo.WorkOrderTable.DeliveryDate) as DeliveryDate,
             ISNULL(dbo.WorkOrderTable.ContactPerson,'') + ' : ' +ISNULL(dbo.WorkOrderTable.ContactNo,'') AS ContactPerson, dbo.WorkOrderTable.StatusColour,dbo.WorkOrderTable.UpdatedOn AS LastChangedDate,
@@ -439,14 +439,27 @@ namespace Servicenear.DataCore.Repository
             " OR dbo.WorkOrderTable.InternalWorkCode like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ModelName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactPerson like '%" + parms.KeyWord + "%' " +
             " OR dbo.WorkOrderTable.ShopName like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.IMEI like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.WorkDescription like '%" + parms.KeyWord + "%' " +
             " OR dbo.WorkOrderTable.WorkStatus like '%" + parms.KeyWord + "%' OR dbo.WorkOrderTable.ContactNo like '%" + parms.KeyWord + "%')";
+
+
+
+
+            if (parms.CustomerType == "shop")
+            {
+                query += " AND dbo.WorkOrderTable.ForCompany!=dbo.WorkOrderTable.BranchID";
+            }
+            else if (parms.CustomerType == "direct")
+            {
+                query += " AND dbo.WorkOrderTable.ForCompany=dbo.WorkOrderTable.BranchID";
+            }
+
             if (parms.ShopID > 0)
             {
                 //query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
-                query += "AND (dbo.WorkOrderTable.BranchID=" + parms.ShopID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+                query += " AND (dbo.WorkOrderTable.BranchID=" + parms.ShopID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
             else
             {
-                query += "AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
+                query += " AND (dbo.WorkOrderTable.BranchID=" + parms.BranchID + " OR dbo.WorkOrderTable.ForCompany=" + parms.BranchID + " OR dbo.WorkOrderTable.TransferBranch=" + parms.BranchID + ")";
             }
             //  string assignedUser = "";
             if (parms.CombineAssignedUserWithSearch && parms.CreatedUser > 0 && parms.AssignedUser > 0)
@@ -487,13 +500,22 @@ namespace Servicenear.DataCore.Repository
             {
                 query += " AND  (LOWER(dbo.WorkOrderTable.WorkStatus) in (select tuple from dbo.split_string('" + parms.StatusListForFilter + "',',')))";
             }
-            else if (parms.StatusType != "All")
+            else if (!string.IsNullOrEmpty(parms.StatusType) && parms.StatusType != "All")
             {
                 query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
             }
             if (Convert.ToBoolean(parms.IsDateChecked))
+
             {
-                query += " AND (CONVERT(DATE, dbo.WorkOrderTable.CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).AddDays(1).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+                string dateFilter = "";
+                if (string.IsNullOrEmpty(parms.DateType))
+
+                {
+                    dateFilter = "CreatedOn";
+                }
+                else
+                    dateFilter = parms.DateType;
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable." + dateFilter + ") between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).AddDays(1).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
             }
             if (Convert.ToBoolean(parms.FilterByReminderDate))
             {
@@ -721,6 +743,15 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
             //{
             //    query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
             //}
+
+            if (parms.CustomerType == "shop")
+            {
+                query += " AND dbo.WorkOrderTable.ForCompany!=dbo.WorkOrderTable.BranchID";
+            }
+            else if (parms.CustomerType == "direct")
+            {
+                query += " AND dbo.WorkOrderTable.ForCompany=dbo.WorkOrderTable.BranchID";
+            }
             if (parms.ShopID > 0)
             {
                 //query += " AND dbo.WorkOrderTable.BranchID = " + parms.ShopID;
@@ -768,8 +799,17 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
                 query += " AND LOWER(dbo.WorkOrderTable.WorkStatus)='" + parms.StatusType.ToLower() + "'";
             }
             if (Convert.ToBoolean(parms.IsDateChecked))
+
             {
-                query += " AND (CONVERT(DATE, CreatedOn) between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
+                string dateFilter = "";
+                if (string.IsNullOrEmpty(parms.DateType))
+
+                {
+                    dateFilter = "CreatedOn";
+                }
+                else
+                    dateFilter = parms.DateType;
+                query += " AND (CONVERT(DATE, dbo.WorkOrderTable." + dateFilter + ") between CONVERT(DATE, '" + Convert.ToDateTime(parms.FromDate).ToString("dd-MMM-yyyy hh:mm:ss") + "') AND CONVERT(DATE, '" + Convert.ToDateTime(parms.ToDate).AddDays(1).ToString("dd-MMM-yyyy hh:mm:ss") + "'))";
             }
             if (Convert.ToBoolean(parms.FilterByReminderDate))
             {
@@ -1830,6 +1870,27 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
 
             }
         }
+
+        public async Task<string> UpdatePaymentStatusByIdForPos(PaymentStatusParam parm)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@WorkOrderId", parm.WorkOrderId, DbType.String, ParameterDirection.Input, -1);
+            param.Add("@PaymentStatus", parm.PaymentStatus, DbType.Int64, ParameterDirection.Input, -1);
+            param.Add("@PartialAmount", parm.PartialAmount, DbType.Int32, ParameterDirection.Input, -1);
+            param.Add("@UpdatedBy", parm.UpdatedBy, DbType.Decimal, ParameterDirection.Input, -1);
+            
+
+
+
+
+            using (var Connection = GetConnection())
+            {
+                var result = await Connection.ExecuteScalarAsync<string>("UpdatePaymentStatusByIdForPos", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+        }
+
+        
 
         #endregion
         #region Usermanagement

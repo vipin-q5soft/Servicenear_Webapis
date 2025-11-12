@@ -44,6 +44,10 @@ namespace Servicenear.ModelCore.Models
         public DateTime ReminderDate { get; set; }
         public float ServiceCost { get; set; }
         public float PartsCost { get; set; }
+        public string SalesPosOrderId { get; set; }
+        public string DeliveredDate { get; set; }
+        public string CompletedDate { get; set; }
+        public int ForCompany {  get; set; }
         public override string ToString()
         {
             return ID + " " + Manufacture + " " + BranchID;

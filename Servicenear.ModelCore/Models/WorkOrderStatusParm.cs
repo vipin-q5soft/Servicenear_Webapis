@@ -34,5 +34,6 @@ namespace Servicenear.ModelCore.Models
         public float Balance { get; set; }
         public string ChangeOnly { get; set; }
         public bool ISSMS { get; set; }
+        
     }
 }

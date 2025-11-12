@@ -492,6 +492,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.UpdateSalesPosOrderId(WorkOrderId, SalesPosOrderId);
         }
+        public Task<string> UpdatePaymentStatusByIdForPos(PaymentStatusParam parm)
+        {
+            return _workOrderRepo.UpdatePaymentStatusByIdForPos(parm);
+        }
         #endregion
 
         #region Usermanagement

@@ -62,6 +62,9 @@ namespace Servicenear.ModelCore.Models
         public string SalesPOSUserID { get; set; }
         public string SalesPosSummary { get; set; }
         public string SalesPosOrderId { get; set; }
+        public string DeliveredDate { get; set; }
+        public string CompletedDate { get; set; }
+        public int ForCompany {  get; set; }
         // public List<WorkOrderStatusModel> StatusDetails { get; set; }
     }
 }
