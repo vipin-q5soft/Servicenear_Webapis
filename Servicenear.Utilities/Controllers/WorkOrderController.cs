@@ -2891,6 +2891,7 @@ namespace Servicenear.UtilitesApi.Controllers
             {
                 ResponseObj responseobj = new ResponseObj();
                 var result = await _workOrderB.UpdateSalesPosOrderId(parm.WorkOrderId, parm.SalesPosOrderId);
+                var paymentStatusUpdateReault = await _workOrderB.UpdatePaymentStatusByIdForPos(parm.WorkOrderId, parm.PaymentStatus, parm.UpdatedBy);
 
                 WorkOrderEditDTO workOrderEditDTO = await _workOrderB.GetWorkOrderWithoutTrackBYID(parm.WorkOrderId);
                 ConnectedDataParam connectedDataParam = new ConnectedDataParam();
@@ -2939,7 +2940,7 @@ namespace Servicenear.UtilitesApi.Controllers
             try
             {
                 ResponseObj responseobj = new ResponseObj();
-                var result = await _workOrderB.UpdatePaymentStatusByIdForPos(parm);
+                var result = await _workOrderB.UpdatePaymentStatusByIdForPos(parm.WorkOrderId, parm.PaymentStatus, parm.UpdatedBy);
 
 
 

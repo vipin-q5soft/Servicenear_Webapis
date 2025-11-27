@@ -239,5 +239,9 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.UpdateSalesPOSUserIdForShop(salesPosId, shopId);
         }
+
+
+
+
     }
 }

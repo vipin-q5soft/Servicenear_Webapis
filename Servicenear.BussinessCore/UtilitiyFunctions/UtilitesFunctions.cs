@@ -1,9 +1,12 @@
-﻿using Newtonsoft.Json;
+﻿using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Dynamic;
 using System.Net;
 using System.Net.Http;
@@ -19,11 +22,13 @@ namespace Framework.SharedCore.UtilitiyFunctions
     public class UtilitesFunctions : IUtilitesFunctions
     {
         readonly IUserRepository _userRepository;
+        readonly IStaffRepository _staffRepository;
 
-        public UtilitesFunctions(IUserRepository userRepository)
+        public UtilitesFunctions(IUserRepository userRepository, IStaffRepository staffRepository)
         {
 
             _userRepository = userRepository;
+            _staffRepository = staffRepository;
         }
         #region UtilityMethods
         public string GetLongUrl(string otp, string ApplicationUrl)
@@ -207,7 +212,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
                     client.DefaultRequestHeaders.Add("apiKey", thirdPartyApiCallParam.headers["apiKey"]);
                     client.DefaultRequestHeaders.Add("apiSecret", thirdPartyApiCallParam.headers["apiSecret"]);
                 }
-                if (thirdPartyApiCallParam.headers.ContainsKey("X-Seller-Uuid")) 
+                if (thirdPartyApiCallParam.headers.ContainsKey("X-Seller-Uuid"))
                 {
                     client.DefaultRequestHeaders.Add("X-Seller-Uuid", thirdPartyApiCallParam.headers["X-Seller-Uuid"]);
                 }
@@ -238,7 +243,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
 
 
             if (response.IsSuccessStatusCode)
-            {        
+            {
                 if (response.Content.Headers.ContentType.MediaType == "application/xml")
                 {
                     res = response.ReasonPhrase;
@@ -303,6 +308,97 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 return ex.Message;
             }
         }
+
+        public  async Task<string> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId, string AppSalt, string apiUrl)
+        {
+
+            //parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            //parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            //string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            //string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "RegisterSellerForIntegration";
+            thirdPartyApiCallParam.CreatedBy = 0;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+
+            object result = await CallThirdPartyApis(thirdPartyApiCallParam);
+            object branchDetails = ConvertThirdPartyObject(result);
+            var branchProfile = branchDetails.GetType().GetProperty("Result");
+            if (branchDetails != null)
+            {
+                // Get the value of the Result property (it should be a string)
+                var result2 = branchProfile.GetValue(branchDetails)?.ToString();
+                // Parse the JSON
+                //  JObject jsonObj = JObject.Parse(result2);
+
+                // Get value by key
+                //string sellerUUID = jsonObj["SellerUUid"]?.ToString();
+
+                //string sellerUUID = result2.GetType().GetProperty("SellerUUid").ToString();
+                // Safely convert the Result to an integer
+                await _staffRepository.UpdateSalesPOSSettingsForBranch(result2, branchId);
+
+                JObject obj = JObject.Parse(result2);
+
+                string UserId = obj["AdminUserId"]?.ToString();
+                int parsedUserId = 0;
+                int.TryParse(UserId, out parsedUserId);
+                await _staffRepository.UpdateSalesPOSUserIdForBranch(parsedUserId, parm.UserId);
+
+                return obj["SellerUnique"]?.ToString();
+
+
+            }
+            else
+                return GeneralDTO.FailedMessage;
+        }
+
+        public async Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int idForUpate, string AppSalt, string apiUrl)
+        {
+
+            //parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            //parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            //string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            parm.AppGeneratedSha = GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+            //string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterUserForIntegration");
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "RegisterUserForIntegration";
+            thirdPartyApiCallParam.CreatedBy = 0;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+
+            object result = await CallThirdPartyApis(thirdPartyApiCallParam);
+            int parsedResult = 0;
+            object userDetails = ConvertThirdPartyObject(result);
+            var UserIdResult = userDetails.GetType().GetProperty("Result");
+            if (UserIdResult != null)
+            {
+                // Get the value of the Result property (it should be a string)
+                string result2 = UserIdResult.GetValue(userDetails)?.ToString();
+
+                // Safely convert the Result to an integer
+                int.TryParse(result2, out parsedResult);
+                if (parm.UserType == "staff")
+                    await _staffRepository.UpdateSalesPOSUserIdForBranch(parsedResult, idForUpate);
+                if (parm.UserType == "shop")
+                    await _staffRepository.UpdateSalesPOSUserIdForShop(parsedResult, idForUpate);
+
+            }
+            return result;
+        }
+
 
         #endregion
 

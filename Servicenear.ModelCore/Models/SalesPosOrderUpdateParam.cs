@@ -8,5 +8,7 @@ namespace Servicenear.ModelCore.Models
     {
         public int WorkOrderId { get; set; }
         public string SalesPosOrderId { get; set; }
+        public string PaymentStatus { get; set; } = "New";
+        public int UpdatedBy { get; set; }
     }
 }

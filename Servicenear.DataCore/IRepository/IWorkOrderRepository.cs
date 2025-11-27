@@ -85,7 +85,7 @@ namespace Servicenear.DataCore.IRepository
         Task<string> InsertOrUpdateServicelistDataFromSalesPOS(ServicelistDataParam parm);
         Task<int> GetBranchIdUsingSellerUUID(string UUId);
         Task<string> UpdateSalesPosOrderId(int WorkOrderId, string SalesPosOrderId);
-        Task<string> UpdatePaymentStatusByIdForPos(PaymentStatusParam parm);
+        Task<string> UpdatePaymentStatusByIdForPos(int workOrderId, string paymentStatus, int updatedBy);
         #endregion
 
         #region Usermanagement 

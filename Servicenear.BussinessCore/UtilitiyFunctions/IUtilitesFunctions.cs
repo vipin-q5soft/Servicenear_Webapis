@@ -24,7 +24,8 @@ namespace Servicenear.BussinessCore.UtilitiyFunctions
         Task<string> getStaffNameById(int userId);
         //Task<object> CallWhatsAppApi(string baseUrl, int BranchId, string templateFor, dynamic whatsAppApiParams,
         //  int userID, string customerName, string customerContact);
-
+        Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int idForUpate, string AppSalt, string apiUrl);
+        Task<string> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId, string AppSalt, string apiUrl);
 
         #endregion
     }
