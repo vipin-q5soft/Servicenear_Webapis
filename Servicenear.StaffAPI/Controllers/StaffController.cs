@@ -1,26 +1,28 @@
 ﻿using Business.Shared.Security;
-using Servicenear.StaffAPI.Controllers;
+using Business.Shared.sms;
 using Framework.Shared;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
-using Servicenear.BussinessCore.Interfaces;
+using Org.BouncyCastle.Utilities.Encoders;
+using Razorpay.Api;
 using Servicenear.BussinessCore.Implementations;
+using Servicenear.BussinessCore.Interfaces;
+using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.ModelCore.Models;
+using Servicenear.StaffAPI.Controllers;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
 using System.ComponentModel.DataAnnotations;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.AspNetCore.Hosting;
-using Business.Shared.sms;
-using Razorpay.Api;
-using Org.BouncyCastle.Utilities.Encoders;
-using Microsoft.IdentityModel.Tokens;
-using Servicenear.BussinessCore.UtilitiyFunctions;
+using System.Configuration;
 using System.Dynamic;
+using System.IO;
+using System.Net;
+using System.Threading.Tasks;
 using static System.Net.WebRequestMethods;
 
 namespace Servicenear.StaffAPI.Controllers
@@ -1220,6 +1222,7 @@ namespace Servicenear.StaffAPI.Controllers
                 ResponseObj responseobj = new ResponseObj();
                 if (result.Equals(GeneralDTO.SuccessMessage, StringComparison.OrdinalIgnoreCase))
                 {
+
                     LoginSearchParams loginParms = new LoginSearchParams();
                     loginParms.Password = parms.Password;
                     loginParms.UserName = parms.Username;
@@ -1230,7 +1233,7 @@ namespace Servicenear.StaffAPI.Controllers
 
                     try
                     {
-                        RegisterUserForIntegration(parms.ShopName, parms.PhoneNumber, Convert.ToInt32(loginStatus.BranchID));
+                        RegisterNewShopForIntegration(parms.ShopName, parms.PhoneNumber, parms.Name, Convert.ToInt32(loginStatus.BranchID));
                     }
                     catch
                     {
@@ -1273,6 +1276,61 @@ namespace Servicenear.StaffAPI.Controllers
         }
 
 
+        private async void RegisterNewShopForIntegration(string shopName, string mobileNo, string firstname, int branchId)
+        {
+            try
+            {
+                ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = new ThirdPartySellerRegistrationParam();
+                thirdPartySellerRegistrationParam.ShopName = shopName;
+                thirdPartySellerRegistrationParam.MobileNo = mobileNo;
+                thirdPartySellerRegistrationParam.FirstName = firstname;
+                thirdPartySellerRegistrationParam.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+                thirdPartySellerRegistrationParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+                string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+                string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
+                await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchId, appSalt, apiUrl);
+                bool UpdateRemoteConfig = configuration.GetSection("AppSettings").GetValue<bool>("UpdateRemoteConfig");
+                if (UpdateRemoteConfig)
+                {
+                    UpdateIdToRemoteConfigForPosActivation(branchId.ToString());
+                }
+
+            }
+            catch (Exception)
+            {
+            }
+        }
+        private async void UpdateIdToRemoteConfigForPosActivation(string BranchId)
+        {
+            try
+            {
+
+                string fileUrl = configuration.GetSection("AppSettings").GetValue<string>("RemoteConfigUrl");
+
+                WebRequest request = HttpWebRequest.Create(fileUrl);
+
+                WebResponse response = request.GetResponse();
+
+                StreamReader reader = new StreamReader(response.GetResponseStream());
+
+                string result = await reader.ReadToEndAsync();
+
+                string filePath = configuration.GetSection("AppSettings").GetValue<string>("RemoteConfigFullPath");
+                string updatedResult = _utilitesFunctions.UpdateKeyInRemoteConfig(result, "tobeonline_users", BranchId);
+                try
+                {
+                    System.IO.File.Delete(filePath);
+                }
+                catch
+                {
+
+                }
+                System.IO.File.WriteAllText(filePath, updatedResult);
+            }
+            catch (Exception)
+            {
+            }
+        }
         #region Company Configuration
         [HttpPost]
 

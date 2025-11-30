@@ -26,6 +26,7 @@ namespace Servicenear.BussinessCore.UtilitiyFunctions
         //  int userID, string customerName, string customerContact);
         Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int idForUpate, string AppSalt, string apiUrl);
         Task<string> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId, string AppSalt, string apiUrl);
+        string UpdateKeyInRemoteConfig(string originalJson, string key, string valueToAdd);
 
         #endregion
     }

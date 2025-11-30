@@ -178,7 +178,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 thirdPartySellerRegistrationParam.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
                 thirdPartySellerRegistrationParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
                 string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
-                string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterUserForIntegration");
+                string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
                 string result = await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchData.BranchId,appSalt,apiUrl);
 
                 if (result != GeneralDTO.FailedMessage)

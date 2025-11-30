@@ -15,7 +15,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-
+using Newtonsoft.Json.Linq;
 
 namespace Framework.SharedCore.UtilitiyFunctions
 {
@@ -309,7 +309,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
             }
         }
 
-        public  async Task<string> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId, string AppSalt, string apiUrl)
+        public async Task<string> registerSellerForIntegration(ThirdPartySellerRegistrationParam parm, int branchId, string AppSalt, string apiUrl)
         {
 
             //parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
@@ -397,6 +397,51 @@ namespace Framework.SharedCore.UtilitiyFunctions
 
             }
             return result;
+        }
+        public string IdentifyArrayType(JArray array)
+        {
+            if (array.Count == 0)
+                return "empty";
+
+            var first = array[0];
+
+            if (first.Type == JTokenType.Integer)
+                return "int";
+
+            if (first.Type == JTokenType.String)
+                return "string";
+
+            return first.Type.ToString();
+        }
+        public string UpdateKeyInRemoteConfig(string originalJson, string key, string valueToAdd)
+        {
+            // Step 1: Parse outer JSON
+            JObject mainObj = JObject.Parse(originalJson);
+
+            // Step 2: Parse inner JSON from ResponseData string
+            //JObject responseObj = JObject.Parse(mainObj["ResponseData"]!.ToString());
+
+            // Step 3: Get the array for the key
+            JArray? arr = mainObj[key] as JArray;
+            string type = IdentifyArrayType(arr);
+            // If key doesn't exist → create array
+            if (arr == null)
+            {
+                arr = new JArray();
+                mainObj[key] = arr;
+            }
+
+            // Step 4: Add only if not already present
+            if (!arr.Contains(valueToAdd))
+            {
+                if (type == "int")
+                    arr.Add(Convert.ToInt64(valueToAdd));
+            }
+
+            // Step 5: Save inner JSON back as string
+            //mainObj["ResponseData"] = mainObj.ToString(Formatting.None);
+
+            return mainObj.ToString(Formatting.None);
         }
 
 
