@@ -343,23 +343,40 @@ namespace Framework.SharedCore.UtilitiyFunctions
 
                 //string sellerUUID = result2.GetType().GetProperty("SellerUUid").ToString();
                 // Safely convert the Result to an integer
-                await _staffRepository.UpdateSalesPOSSettingsForBranch(result2, branchId);
+                if (IsValidJson(result2))
+                {
+                    await _staffRepository.UpdateSalesPOSSettingsForBranch(result2, branchId);
 
-                JObject obj = JObject.Parse(result2);
+                    JObject obj = JObject.Parse(result2);
 
-                string UserId = obj["AdminUserId"]?.ToString();
-                int parsedUserId = 0;
-                int.TryParse(UserId, out parsedUserId);
-                await _staffRepository.UpdateSalesPOSUserIdForBranch(parsedUserId, parm.UserId);
+                    string UserId = obj["AdminUserId"]?.ToString();
+                    int parsedUserId = 0;
+                    int.TryParse(UserId, out parsedUserId);
+                    await _staffRepository.UpdateSalesPOSUserIdForBranch(parsedUserId, parm.UserId);
 
-                return obj["SellerUnique"]?.ToString();
-
+                    return obj["SellerUnique"]?.ToString();
+                }
+                else
+                {
+                    return GeneralDTO.FailedMessage;
+                }
 
             }
             else
                 return GeneralDTO.FailedMessage;
         }
-
+        public static bool IsValidJson(string json)
+        {
+            try
+            {
+                JsonDocument.Parse(json);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
         public async Task<object> registerUserForIntegration(ThirdPartyUserRegisterParam parm, int idForUpate, string AppSalt, string apiUrl)
         {
 

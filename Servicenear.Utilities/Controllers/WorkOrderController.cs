@@ -1410,7 +1410,7 @@ namespace Servicenear.UtilitesApi.Controllers
         {
             try
             {
-                var result = await _workOrderB.GetStatusList(parms);
+                var result = await _workOrderB.GetStatusList(Convert.ToInt32(parms.BranchID),parms.UserType);
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
                 responseobj.ResponseData = result;

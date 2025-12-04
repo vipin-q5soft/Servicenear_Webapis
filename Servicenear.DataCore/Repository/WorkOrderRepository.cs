@@ -1065,16 +1065,16 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
             }
         }
 
-        public async Task<IEnumerable<StatusModel>> GetStatusList(BranchParms parms)
+        public async Task<IEnumerable<StatusModel>> GetStatusList(int branchId, string userType)
         {
             DynamicParameters param = new DynamicParameters();
-            param.Add("@branchID", Convert.ToInt32(parms.BranchID));
+            param.Add("@branchID", Convert.ToInt32(branchId));
 
             string query = @"select ID,Status,CanMove,SortOrder,CustomerShow from WorkStatusData Where BranchID=@branchID and IsActive=1";
 
-            if (parms.UserType != "" && parms.UserType != null)
+            if (userType != "" && userType != null)
             {
-                query += " AND AllowedUserType like '%" + parms.UserType + "%'";
+                query += " AND AllowedUserType like '%" + userType + "%'";
             }
             query += " Order by SortOrder asc";
             using (var db = GetConnection())
@@ -1083,6 +1083,25 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
                 return result;
             }
         }
+
+        public async Task<string> GetStatusListForiNtegration(int branchId)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@branchID", Convert.ToInt32(branchId));
+
+            string query = @"SELECT W1.ID,W1.Status,(SELECT STUFF((SELECT ',' + W2.Status FROM WorkStatusData W2 WHERE ',' + REPLACE(W1.CanMove, ' ', '') + ',' 
+                  LIKE '%,' + CAST(W2.ID AS VARCHAR(10)) + ',%' FOR XML PATH(''), TYPE ).value('.', 'NVARCHAR(MAX)'), 1, 1, '')) AS CanMove,W1.SortOrder,
+                  W1.CustomerShow FROM WorkStatusData W1 WHERE W1.BranchID = @branchID AND W1.IsActive = 1;";
+
+
+            using (var db = GetConnection())
+            {
+                IEnumerable<StatusModel> result = await db.QueryAsync<StatusModel>(query, param);
+                return Newtonsoft.Json.JsonConvert.SerializeObject(result);
+            }
+        }
+
+
         public async Task<IEnumerable<BranchDTO>> GetBranchesUnderCompany(BranchParms parm)
         {
             string query = @"select ID,BranchName,Place from branchmaster where IsActive=1 and ID!=" + parm.BranchID + " and id in(select id from branchmaster where shopID=(select Top 1 shopID from branchmaster where id=" + parm.BranchID + "))";
@@ -1871,14 +1890,14 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
-        public async Task<string> UpdatePaymentStatusByIdForPos(int workOrderId,string paymentStatus,int updatedBy)
+        public async Task<string> UpdatePaymentStatusByIdForPos(int workOrderId, string paymentStatus, int updatedBy)
         {
             DynamicParameters param = new DynamicParameters();
             param.Add("@WorkOrderId", workOrderId, DbType.String, ParameterDirection.Input, -1);
             param.Add("@PaymentStatus", paymentStatus, DbType.String, ParameterDirection.Input, -1);
             //param.Add("@PartialAmount", 0, DbType.Int32, ParameterDirection.Input, -1);
             param.Add("@UpdatedBy", updatedBy, DbType.Decimal, ParameterDirection.Input, -1);
-            
+
 
 
 
@@ -1890,7 +1909,7 @@ WHERE        (dbo.WorkOrderTable.BranchID = @branchID OR dbo.WorkOrderTable.ForC
             }
         }
 
-        
+
 
         #endregion
         #region Usermanagement

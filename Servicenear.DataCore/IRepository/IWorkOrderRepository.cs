@@ -41,7 +41,8 @@ namespace Servicenear.DataCore.IRepository
         Task<IEnumerable<WorkOrderModel>> GetWorkOrdersForSuperAdmin(SearchParms parms);
         Task<int> CheckAPI();
         Task<IEnumerable<ChangesOnlyModel>> GetChangesOfWorkOrder(WorkOrderEditParms workorderModel);
-        Task<IEnumerable<StatusModel>> GetStatusList(BranchParms parms);
+        Task<IEnumerable<StatusModel>> GetStatusList(int branchId,string userType);
+        Task<string> GetStatusListForiNtegration(int branchId);
         Task<IEnumerable<BranchDTO>> GetBranchesUnderCompany(BranchParms parm);
         Task<string> UpdateWorkOrderByBranchType(WorkEditDTO workOrderModel);
         Task<IEnumerable<InsertShop>> GetAllUserShops(int userId);

@@ -35,7 +35,8 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<WorkOrderModelWithTotal> GetWorkOrdersWithTotal(SearchParms parms);
         Task<int> CheckAPI();
         Task<IEnumerable<ChangesOnlyModel>> GetChangesOfWorkOrder(WorkOrderEditParms parm);
-        Task<IEnumerable<StatusModel>> GetStatusList(BranchParms parms);
+        Task<IEnumerable<StatusModel>> GetStatusList(int branchId,string userType);
+        Task<string> GetStatusListForiNtegration(int branchId);
         Task<IEnumerable<BranchDTO>> GetBranchesUnderCompany(BranchParms parm);
         Task<string> UpdateWorkOrderByBranchType(WorkEditDTO workOrderModel);
         Task<IEnumerable<InsertShop>> GetAllShops(int userId);

@@ -222,9 +222,13 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetChangesOfWorkOrder(parm);
         }
-        public Task<IEnumerable<StatusModel>> GetStatusList(BranchParms parms)
+        public Task<IEnumerable<StatusModel>> GetStatusList(int branchId,string userType)
         {
-            return _workOrderRepo.GetStatusList(parms);
+            return _workOrderRepo.GetStatusList(branchId,userType);
+        }
+        public Task<string> GetStatusListForiNtegration(int branchId)
+        {
+            return _workOrderRepo.GetStatusListForiNtegration(branchId);
         }
         public Task<IEnumerable<BranchDTO>> GetBranchesUnderCompany(BranchParms parm)
         {
