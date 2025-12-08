@@ -9,6 +9,7 @@ namespace Servicenear.BussinessCore.Interfaces
 {
     public interface IStaffB
     {
+        Task<BranchIdAndUserIdDataModel> getBranchIdByUserNameAndPassword(string userName, string password);
         Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate);
         Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms, string LastUpdateDate);
         Task<IEnumerable<StaffModel>> GetStaffAsync(SearchParms parms);

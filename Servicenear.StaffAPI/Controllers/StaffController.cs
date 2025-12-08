@@ -4,6 +4,7 @@ using Framework.Shared;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR.Protocol;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -24,6 +25,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -1226,6 +1228,14 @@ namespace Servicenear.StaffAPI.Controllers
                 ResponseObj responseobj = new ResponseObj();
                 if (result.Equals(GeneralDTO.SuccessMessage, StringComparison.OrdinalIgnoreCase))
                 {
+                    try
+                    {
+
+                        string integrationResult = await RegisterNewShopForIntegration(parms.ShopName, parms.PhoneNumber, parms.Name, parms.Username, parms.Password);
+                    }
+                    catch
+                    {
+                    }
 
                     LoginSearchParams loginParms = new LoginSearchParams();
                     loginParms.Password = parms.Password;
@@ -1235,13 +1245,7 @@ namespace Servicenear.StaffAPI.Controllers
                     responseobj.Result = GeneralDTO.SuccessMessage;
                     responseobj.ResponseData = loginStatus;
 
-                    try
-                    {
-                        RegisterNewShopForIntegration(parms.ShopName, parms.PhoneNumber, parms.Name, Convert.ToInt32(loginStatus.BranchID));
-                    }
-                    catch
-                    {
-                    }
+
                 }
                 else
                 {
@@ -1281,12 +1285,12 @@ namespace Servicenear.StaffAPI.Controllers
 
         [HttpGet]
 
-        public async Task<ActionResult> TestIntegration(string ShopName,string PhoneNumber,string Name,int BranchID)
+        public async Task<ActionResult> TestIntegration(string ShopName, string PhoneNumber, string Name, int BranchID, string userName, string password)
         {
             try
             {
 
-                RegisterNewShopForIntegration(ShopName, PhoneNumber, Name, BranchID);
+                RegisterNewShopForIntegration(ShopName, PhoneNumber, Name, userName, password);
                 var response = new ResponseObj();
                 response.Result = GeneralDTO.SuccessMessage;
                 response.ResponseData = GeneralDTO.SuccessMessage;
@@ -1320,37 +1324,41 @@ namespace Servicenear.StaffAPI.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, ex);
             }
         }
-        private async void RegisterNewShopForIntegration(string shopName, string mobileNo, string firstname, int branchId)
+        private async Task<string> RegisterNewShopForIntegration(string shopName, string mobileNo, string firstname, string username, string password)
         {
             try
             {
+                BranchIdAndUserIdDataModel branchIdAndUserId = await _staffBusiness.getBranchIdByUserNameAndPassword(username, password);
                 ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = new ThirdPartySellerRegistrationParam();
                 thirdPartySellerRegistrationParam.ShopName = shopName;
                 thirdPartySellerRegistrationParam.MobileNo = mobileNo;
                 thirdPartySellerRegistrationParam.FirstName = firstname;
                 BranchParams branchParams = new BranchParams();
-                
-                thirdPartySellerRegistrationParam.StatusListJson = await _workB.GetStatusListForiNtegration(branchId);
+
+                thirdPartySellerRegistrationParam.StatusListJson = await _workB.GetStatusListForiNtegration(branchIdAndUserId.BranchId);
                 thirdPartySellerRegistrationParam.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
                 thirdPartySellerRegistrationParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+                thirdPartySellerRegistrationParam.UserId = branchIdAndUserId.UserId;
                 string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
                 string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
-                string result = await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchId, appSalt, apiUrl);
+
+                string result = await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchIdAndUserId.BranchId, appSalt, apiUrl);
                 if (result != GeneralDTO.FailedMessage)
                 {
                     bool UpdateRemoteConfig = configuration.GetSection("AppSettings").GetValue<bool>("UpdateRemoteConfig");
                     if (UpdateRemoteConfig)
                     {
-                        UpdateIdToRemoteConfigForPosActivation(branchId.ToString());
+                        return await UpdateIdToRemoteConfigForPosActivation(branchIdAndUserId.BranchId.ToString());
                     }
                 }
-
+                return GeneralDTO.SuccessMessage;
             }
             catch (Exception)
             {
+                return GeneralDTO.FailedMessage;
             }
         }
-        private async void UpdateIdToRemoteConfigForPosActivation(string BranchId)
+        private async Task<string> UpdateIdToRemoteConfigForPosActivation(string BranchId)
         {
             try
             {
@@ -1376,9 +1384,12 @@ namespace Servicenear.StaffAPI.Controllers
 
                 }
                 System.IO.File.WriteAllText(filePath, updatedResult);
+                return GeneralDTO.SuccessMessage;
+
             }
             catch (Exception)
             {
+                return GeneralDTO.FailedMessage;
             }
         }
         #region Company Configuration
@@ -1495,6 +1506,61 @@ namespace Servicenear.StaffAPI.Controllers
                     }
 
                     responseobj.ResponseData = "OTP Sent";
+                }
+                else
+                {
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                    responseobj.ResponseData = "Already";
+                }
+
+
+
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+        [HttpGet]
+
+        public async Task<ActionResult> UserExistsCheck(string PhoneNumber)
+        {
+            try
+            {
+                if (PhoneNumber == "") return BadRequest();
+                ResponseObj responseobj = new ResponseObj();
+
+                int result = await _staffBusiness.UserExistsCheck(PhoneNumber);
+                if (result <= 0)
+                {
+                   
+                    responseobj.Result = GeneralDTO.SuccessMessage;
+                    
+
+                    responseobj.ResponseData = "No User Exist";
                 }
                 else
                 {
@@ -2695,13 +2761,13 @@ namespace Servicenear.StaffAPI.Controllers
 
         [HttpGet]
 
-        public async Task<ActionResult> SendServicenearWhatsAppMessage(string numbers,string tempalteName,string lang)
+        public async Task<ActionResult> SendServicenearWhatsAppMessage(string numbers, string tempalteName, string lang)
         {
             try
             {
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = await SendWhatsAppMessagesAsync(numbers,tempalteName,lang);
+                responseobj.ResponseData = await SendWhatsAppMessagesAsync(numbers, tempalteName, lang);
                 return Ok(responseobj);
             }
             catch (ValidationException ex)
@@ -2733,7 +2799,7 @@ namespace Servicenear.StaffAPI.Controllers
         }
 
 
-        public static async Task<List<string>> SendWhatsAppMessagesAsync(string numberString,string tempalteName,string language)
+        public static async Task<List<string>> SendWhatsAppMessagesAsync(string numberString, string tempalteName, string language)
         {
             string apiUrl = "https://graph.facebook.com/v20.0/782244834952693/messages";
             string accessToken = "EAAItR0JPz9IBPmr0rSqZCW3hYuPaRzhBZAqLyu5eOrNSOKZCL0GA8fLtNTR3tRDGbv3MYZARZC9WoOZA8tPsxZCCoHYmWPxIxIILhErYnZBNUxnMI8Ak94kfIUvfZAWIvRcdsePrAxqKXdQ5HzLLZCh5ZA0V7lQJL5eRukiYKZBnKKZAEE1xQjWvyZAqpGwsbMTk7GVsXIdAZDZD";
@@ -2753,7 +2819,7 @@ namespace Servicenear.StaffAPI.Controllers
                         template = new
                         {
                             name = tempalteName, // your template name
-                            
+
                             language = new { code = language },
                             components = new[]
                             {
@@ -2769,7 +2835,7 @@ namespace Servicenear.StaffAPI.Controllers
                                     }
                                 }
                             },
-                            
+
                         }
                         }
                     };

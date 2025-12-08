@@ -41,6 +41,7 @@ namespace Servicenear.ModelCore.Models
         public int SalesPOSUserId { get; set; }
         public string FieldsToDisplay { get; set; } = "";
         public string AccessoriesToDisplay { get; set; } = "";
+        public bool IsPosEnabled { get; set; }
     }
 
 

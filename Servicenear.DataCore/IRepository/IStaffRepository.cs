@@ -8,6 +8,7 @@ namespace Servicenear.DataCore.IRepository
 {
     public interface IStaffRepository
     {
+        Task<BranchIdAndUserIdDataModel> getBranchIdByUserNameAndPassword(string userName, string password);
         Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate);
         Task<CurrentUser> LoginProcessWithKey(LoginSearchParams parms, string LastUpdateDate);
         Task<string> GetUserSettingsForLoginAsync(int UserID);

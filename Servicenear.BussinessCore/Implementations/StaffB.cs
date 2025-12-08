@@ -17,6 +17,10 @@ namespace Servicenear.BussinessCore.Implementations
         {
             _staffRepo = staffRepository;
         }
+        public Task<BranchIdAndUserIdDataModel> getBranchIdByUserNameAndPassword(string userName, string password)
+        {
+            return _staffRepo.getBranchIdByUserNameAndPassword(userName, password);
+        }
         public Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)
         {
             return _staffRepo.LoginAsync(parms, LastUpdateDate);

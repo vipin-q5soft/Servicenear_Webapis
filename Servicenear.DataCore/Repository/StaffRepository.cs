@@ -34,13 +34,28 @@ namespace Servicenear.DataCore.Repository
         #endregion
 
 
+        public async Task<BranchIdAndUserIdDataModel> getBranchIdByUserNameAndPassword(string userName, string password)
+        {
+
+            string query = @"SELECT StaffMaster.BranchID,StaffMaster.Id as UserId FROM StaffMaster WHERE StaffMaster.Username='" + userName + "' AND StaffMaster.Password='" + password + "'";
+            using (var Connection = GetConnection())
+            {
+                var branchId = await Connection.QueryFirstOrDefaultAsync<BranchIdAndUserIdDataModel>(query);
+                return branchId;
+            }
+        }
+
         public async Task<CurrentUser> LoginAsync(LoginSearchParams parms, string LastUpdateDate)
         {
             DynamicParameters LoginParms = new DynamicParameters();
             LoginParms.Add("@UserName", parms.UserName, DbType.String, ParameterDirection.Input, -1);
             LoginParms.Add("@Password", parms.Password, DbType.String, ParameterDirection.Input, -1);
-            string query = @"SELECT     dbo.StaffMaster.Name as Username, isnull(dbo.StaffMaster.SalesPOSUserId,0) as SalesPOSUserId,dbo.BranchMaster.WhatsappEnabled,dbo.BranchMaster.CoreUser,dbo.StaffMaster.UserType, dbo.StaffMaster.Password,dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID,(select dbo.BranchMaster.EcomSellerID from dbo.BranchMaster where dbo.BranchMaster.ID=dbo.ShopMaster.ParentBranchID) as ParentEcomSellerID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
-                      dbo.ShopMaster.Address, dbo.ShopMaster.Id AS ShopId,dbo.BranchMaster.EcomSellerID,dbo.BranchMaster.BranchName,dbo.BranchMaster.Place, dbo.StaffMaster.PrivilegeJson AS UserPermissionsJson, dbo.StaffMaster.StatusPrivilegeJson,dbo.BranchMaster.CreatedOn as RegisteredDate,dbo.BranchMaster.BranchType,dbo.BranchMaster.FieldsToDisplay,dbo.BranchMaster.AccessoriesToDisplay
+            string query = @"SELECT     dbo.StaffMaster.Name as Username, isnull(dbo.StaffMaster.SalesPOSUserId,0) as SalesPOSUserId,dbo.BranchMaster.WhatsappEnabled,dbo.BranchMaster.CoreUser,dbo.StaffMaster.UserType, dbo.StaffMaster.Password,
+                       dbo.StaffMaster.IsPin , dbo.StaffMaster.BranchID, dbo.BranchMaster.BranchCode, dbo.StaffMaster.ID AS UserID, dbo.ShopMaster.ShopName,dbo.ShopMaster.ParentBranchID,
+                      (select dbo.BranchMaster.EcomSellerID from dbo.BranchMaster where dbo.BranchMaster.ID=dbo.ShopMaster.ParentBranchID) as ParentEcomSellerID, dbo.StaffMaster.IsAdmin, dbo.StaffMaster.IsShop, dbo.StaffMaster.ConfigurationJson,
+                      dbo.ShopMaster.Address, dbo.ShopMaster.Id AS ShopId,dbo.BranchMaster.EcomSellerID,dbo.BranchMaster.BranchName,dbo.BranchMaster.Place, dbo.StaffMaster.PrivilegeJson AS UserPermissionsJson, dbo.StaffMaster.StatusPrivilegeJson
+                      ,dbo.BranchMaster.CreatedOn as RegisteredDate,dbo.BranchMaster.BranchType,dbo.BranchMaster.FieldsToDisplay,dbo.BranchMaster.AccessoriesToDisplay,
+					  JSON_VALUE(dbo.BranchMaster.SalesPOSSettings, '$.IsPosEnabled') as IsPosEnabled
             FROM         dbo.BranchMaster LEFT OUTER JOIN
                       dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID AND dbo.BranchMaster.ShopID = dbo.ShopMaster.ID RIGHT OUTER JOIN
                       dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID
@@ -93,7 +108,9 @@ namespace Servicenear.DataCore.Repository
                     WhatsappEnabled = loginUser.WhatsappEnabled,
                     SalesPOSUserId = loginUser.SalesPOSUserId,
                     FieldsToDisplay = loginUser.FieldsToDisplay,
-                    AccessoriesToDisplay = loginUser.AccessoriesToDisplay
+                    AccessoriesToDisplay = loginUser.AccessoriesToDisplay,
+                    IsPosEnabled = loginUser.IsPosEnabled
+
 
                 };
                 return currentUser;

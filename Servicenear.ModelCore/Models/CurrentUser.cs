@@ -37,7 +37,7 @@ namespace Servicenear.ModelCore.Models
         public bool WhatsappEnabled { get; set; }
         public int SalesPOSUserId { get; set; }
 
-        public bool IsPOSConnected { get; set; } = false;
+        public bool IsPosEnabled { get; set; } = false;
         public string TempAuthKey { get; set; } = "";
         public string FieldsToDisplay { get; set; }
         public string AccessoriesToDisplay { get; set; }

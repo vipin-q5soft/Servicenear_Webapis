@@ -358,6 +358,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 }
                 else
                 {
+                    await _staffRepository.UpdateSalesPOSSettingsForBranch("{\"SellerName\":\"\",\"SellerUnique\":\"\",\"SellerContact\":\"\",\"SellerSalt\":\"\",\"AdminUserId\":0,\"IsPosEnabled\":false}", branchId);
                     return GeneralDTO.FailedMessage;
                 }
 
