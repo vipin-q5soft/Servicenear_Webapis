@@ -57,7 +57,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam branchIdParam);
         Task<string> InsertIntoServicenearBill(ServicenearBillParam parm);
         Task<string> UpdatePaymentStatusOfBill(int id);
-        Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId);
+        Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId,string whatsappSettings);
         Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId);
         Task<ServicenearPostModel> GetStaffIdAndBranchIdForSalesPOS(ServiceNearIdGetParams serviceNearIdGetParams);
         Task<string> GetShopIdForSalesPOS(string ShopUnique);

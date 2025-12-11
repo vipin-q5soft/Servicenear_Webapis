@@ -1,21 +1,22 @@
 ﻿using Business.Shared.Security;
+using Business.Shared.sms;
 using Framework.Shared;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
+using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
-
+using Servicenear.BussinessCore.Implementations;
+using Servicenear.BussinessCore.Interfaces;
+using Servicenear.ModelCore.Models;
+using Servicenear.ModelCore.Models.WhatAppModels;
+using Servicenear.UtilitesApi.Utilities;
 using System;
 using System.Collections.Generic;
-
-using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
-using Servicenear.BussinessCore.Interfaces;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.AspNetCore.Hosting;
-using Servicenear.ModelCore.Models;
 using System.ComponentModel.DataAnnotations;
-using Servicenear.BussinessCore.Implementations;
-using Business.Shared.sms;
+using System.Threading.Tasks;
 
 namespace Servicenear.UtilitesApi.Controllers
 {
@@ -30,7 +31,8 @@ namespace Servicenear.UtilitesApi.Controllers
         readonly IWebHostEnvironment env;
         readonly IStaffB _staffBusiness;
         readonly IWorkOrderB _workB;
-        public UserController(IPasswordB password, IMemoryCache memoryCacher, IConfiguration config, INotificationService smsService, IStaffB staffBusiness, IWorkOrderB workB) : base(config)
+        readonly WhatsAppThirdPartyService _whatsAppThirdPartyService;
+        public UserController(IPasswordB password, IMemoryCache memoryCacher, IConfiguration config, INotificationService smsService, IStaffB staffBusiness, IWorkOrderB workB, WhatsAppThirdPartyService whatsAppThirdPartyService) : base(config)
         {
             _staffBusiness = staffBusiness;
             _passwordConfig = password;
@@ -38,6 +40,7 @@ namespace Servicenear.UtilitesApi.Controllers
             _smsService = smsService;
             _workB = workB;
             this.MemoryCacher = memoryCacher;
+            _whatsAppThirdPartyService = whatsAppThirdPartyService;
         }
 
 
@@ -159,6 +162,71 @@ namespace Servicenear.UtilitesApi.Controllers
             return await _staffBusiness.SaveGeneratedOTP(parm);
 
         }
+        #endregion
+
+        #region Message to Send Whatsapp Message Fixed
+        /// <summary>
+        /// To sent Common WhatsApp Message for customers
+        /// </summary>
+        /// <param name="numbers">Phone Numbers to sent in Comma Seprated</param>
+        /// <param name="templateId"> Template From Tobe Online</param>
+        /// <returns></returns>
+        [HttpPost]
+
+        public async Task<ActionResult> SendServicenearWhatsAppMessage(WhatsappFixedMessageParam parm)
+        {
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                responseobj.Result = GeneralDTO.SuccessMessage;
+                responseobj.ResponseData = GeneralDTO.SuccessMessage;
+                foreach (var number in parm.Numbers.Split(','))
+                {
+                    string validNumber=_smsService.NormalizeWhatsAppNumber(number);
+                    if (_smsService.IsValidWhatsAppNumber(validNumber))
+                    {
+                        await _whatsAppThirdPartyService.SendWhatsAppMessageUsingThirdPartyAPI(new WhatApiRequestWithAppAuthParam
+                        {
+                            PhoneNumber = validNumber,
+                            TemplateId =parm.TemplateId,
+                            Placeholders = "{\"name\":\"servicenear \"}",
+                            SellerGuid = "34aa0d46-3f80-11f0-b744-42b8ad2dfb03",
+
+                        });
+                    }
+                }
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+
+        }
+
+
+
         #endregion
 
     }

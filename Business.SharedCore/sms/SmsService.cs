@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Business.Shared.sms
@@ -136,5 +137,32 @@ namespace Business.Shared.sms
 
 
         #endregion
+
+       
+        public string NormalizeWhatsAppNumber(string number)
+        {
+            number = number.Trim()
+                           .Replace(" ", "")
+                           .Replace("-", "")
+                           .Replace("(", "")
+                           .Replace(")", "");
+
+            if (!number.StartsWith("+") && number.StartsWith("0"))
+                number = number.Substring(1);
+
+            return number;
+        }
+
+
+        public bool IsValidWhatsAppNumber(string number)
+        {
+            if (string.IsNullOrWhiteSpace(number))
+                return false;
+
+            number = number.Trim();
+
+            return Regex.IsMatch(number, @"^\+?[1-9][0-9]{9,14}$");
+        }
+
     }
 }

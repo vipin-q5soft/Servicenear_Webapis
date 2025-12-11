@@ -345,7 +345,8 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 // Safely convert the Result to an integer
                 if (IsValidJson(result2))
                 {
-                    await _staffRepository.UpdateSalesPOSSettingsForBranch(result2, branchId);
+                    var whatsappSettings= JObject.Parse(result2).SelectToken("WhatsappSettings")?.ToString();
+                    await _staffRepository.UpdateSalesPOSSettingsForBranch(result2, branchId, whatsappSettings);
 
                     JObject obj = JObject.Parse(result2);
 
@@ -358,7 +359,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 }
                 else
                 {
-                    await _staffRepository.UpdateSalesPOSSettingsForBranch("{\"SellerName\":\"\",\"SellerUnique\":\"\",\"SellerContact\":\"\",\"SellerSalt\":\"\",\"AdminUserId\":0,\"IsPosEnabled\":false}", branchId);
+                    await _staffRepository.UpdateSalesPOSSettingsForBranch("{\"SellerName\":\"\",\"SellerUnique\":\"\",\"SellerContact\":\"\",\"SellerSalt\":\"\",\"AdminUserId\":0,\"IsPosEnabled\":false}", branchId,"");
                     return GeneralDTO.FailedMessage;
                 }
 

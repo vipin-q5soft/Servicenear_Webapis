@@ -1187,9 +1187,9 @@ WHERE (dbo.StaffMaster.ID =  " + userIDParam.UserID + ")";
             }
 
         }
-        public async Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId)
+        public async Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId, string whatsappSettings)
         {
-            string query = @"update BranchMaster set SalesPOSSettings='" + salesPosSettings + "',UpdatedOn='" + DateTime.Now.ToString("yyyy-MM-dd") + "' where  id=" + branchId;
+            string query = @"update BranchMaster set SalesPOSSettings='" + salesPosSettings.ToString() + "',WhatAppTemplateSettings='" + whatsappSettings + "',UpdatedOn='" + DateTime.Now.ToString("yyyy-MM-dd") + "' where  id=" + branchId;
             using (var Connection = GetConnection())
             {
                 return await Connection.ExecuteAsync(query);

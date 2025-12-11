@@ -177,6 +177,7 @@ namespace Servicenear.UtilitesApi.Controllers
             {
                 thirdPartySellerRegistrationParam.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
                 thirdPartySellerRegistrationParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+                thirdPartySellerRegistrationParam.StatusListJson = await _workOrderB.GetStatusListForiNtegration(branchData.BranchId);
                 string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
                 string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
                 string result = await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchData.BranchId,appSalt,apiUrl);

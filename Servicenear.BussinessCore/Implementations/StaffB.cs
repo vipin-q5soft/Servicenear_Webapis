@@ -216,9 +216,9 @@ namespace Servicenear.BussinessCore.Implementations
             return _staffRepo.UpdatePaymentStatusOfBill(id);
         }
 
-        public Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId)
+        public Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId,string whatsappSettings)
         {
-            return _staffRepo.UpdateSalesPOSSettingsForBranch(salesPosSettings, branchId);
+            return _staffRepo.UpdateSalesPOSSettingsForBranch(salesPosSettings, branchId,whatsappSettings);
         }
         public Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId)
         {

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.SignalR.Protocol;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Utilities.Encoders;
 using Razorpay.Api;
@@ -15,6 +16,7 @@ using Servicenear.BussinessCore.Implementations;
 using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.ModelCore.Models;
+using Servicenear.ModelCore.Models.WhatAppModels;
 using Servicenear.StaffAPI.Controllers;
 using System;
 using System.Collections.Generic;
@@ -48,6 +50,7 @@ namespace Servicenear.StaffAPI.Controllers
         readonly IPasswordB _passwordConfig;
         readonly IUtilitesFunctions _utilitesFunctions;
         readonly IWhatsAppApiB _whatsAppApiB;
+
         public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, IPasswordB passwordB, IUtilitesFunctions utilitesFunctions, IWhatsAppApiB whatsAppApiB) : base(config)
         {
             _workB = workB;
@@ -2757,100 +2760,6 @@ namespace Servicenear.StaffAPI.Controllers
 
         #endregion
 
-        #region Message to Send Whatsapp Message Fixed
-
-        [HttpGet]
-
-        public async Task<ActionResult> SendServicenearWhatsAppMessage(string numbers, string tempalteName, string lang)
-        {
-            try
-            {
-                ResponseObj responseobj = new ResponseObj();
-                responseobj.Result = GeneralDTO.SuccessMessage;
-                responseobj.ResponseData = await SendWhatsAppMessagesAsync(numbers, tempalteName, lang);
-                return Ok(responseobj);
-            }
-            catch (ValidationException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (DomainException ex)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ex.Message;
-                return Ok(response);
-            }
-            catch (ArgumentException ar)
-            {
-                var response = new ResponseObj();
-                response.Result = GeneralDTO.FailedMessage;
-                response.ResponseData = ar.Message;
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, ex);
-            }
-
-        }
-
-
-        public static async Task<List<string>> SendWhatsAppMessagesAsync(string numberString, string tempalteName, string language)
-        {
-            string apiUrl = "https://graph.facebook.com/v20.0/782244834952693/messages";
-            string accessToken = "EAAItR0JPz9IBPmr0rSqZCW3hYuPaRzhBZAqLyu5eOrNSOKZCL0GA8fLtNTR3tRDGbv3MYZARZC9WoOZA8tPsxZCCoHYmWPxIxIILhErYnZBNUxnMI8Ak94kfIUvfZAWIvRcdsePrAxqKXdQ5HzLLZCh5ZA0V7lQJL5eRukiYKZBnKKZAEE1xQjWvyZAqpGwsbMTk7GVsXIdAZDZD";
-            List<string> results = new List<string>();
-            List<string> numbers = numberString.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(n => n.Trim()).ToList();
-            using (var client = new HttpClient())
-            {
-                client.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
-
-                foreach (var number in numbers)
-                {
-                    var payload = new
-                    {
-                        messaging_product = "whatsapp",
-                        to = number,
-                        type = "template",
-                        template = new
-                        {
-                            name = tempalteName, // your template name
-
-                            language = new { code = language },
-                            components = new[]
-                            {
-                                 new {
-                                type = "header",
-                                parameters = new object[]
-                                {
-                                    new {
-                                        type = "image",
-                                        image = new {
-                                            link = "https://servicenear.in/logos/snlogo.png" // <-- Replace with your image URL
-                                        }
-                                    }
-                                }
-                            },
-
-                        }
-                        }
-                    };
-
-                    var json = JsonConvert.SerializeObject(payload);
-                    var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-                    var response = await client.PostAsync(apiUrl, content);
-                    string result = await response.Content.ReadAsStringAsync();
-                    results.Add(result);
-
-                }
-            }
-            return results;
-        }
-        #endregion
+      
     }
 }

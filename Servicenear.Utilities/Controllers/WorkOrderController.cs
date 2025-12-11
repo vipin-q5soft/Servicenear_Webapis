@@ -519,6 +519,8 @@ namespace Servicenear.UtilitesApi.Controllers
                                     valuesDiction.Add("device", result.MobileModel);
                                     valuesDiction.Add("complaint", result.WorkDescription);
                                     valuesDiction.Add("servicecentername", branchValidationModel.BranchName);
+                                    valuesDiction.Add("servicecentercontact", branchValidationModel.ContactNo);
+                                    valuesDiction.Add("code", result.PassCode);
                                     valuesDiction.Add("button1", branchValidationModel.ContactNo);
                                     valuesDiction.Add("button2", branchValidationModel.ContactNo);
                                     string templateParams = JsonConvert.SerializeObject(valuesDiction);
@@ -3053,6 +3055,8 @@ namespace Servicenear.UtilitesApi.Controllers
                     valuesDiction.Add("device", Parms.ModelName);
                     valuesDiction.Add("complaint", Parms.WorkDescription);
                     valuesDiction.Add("servicecentername", branchParam.BranchName);
+                    valuesDiction.Add("servicecentercontact", branchParam.ContactNo);
+                    valuesDiction.Add("code", PassCode);
                     valuesDiction.Add("button1", branchParam.ContactNo);
                     valuesDiction.Add("button2", branchParam.ContactNo);
                     string templateParams = JsonConvert.SerializeObject(valuesDiction);

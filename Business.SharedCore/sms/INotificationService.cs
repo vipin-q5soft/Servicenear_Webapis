@@ -19,6 +19,8 @@ namespace Business.Shared.sms
         bool NotifySMS(string ContactNo, string Message, string TemplateId, int Type);
         string GenerateANDSendOTP(string PhoneNumber, bool SendSMS, string BranchName, string OTPMessage, string TemplateId);
         int GenerateRandomNo();
+        bool IsValidWhatsAppNumber(string phone);
+        string NormalizeWhatsAppNumber(string number);
         //bool Notify(string message,string XAPIKey);
         //string NotifyCampaign(string XAPIKey);
     }
