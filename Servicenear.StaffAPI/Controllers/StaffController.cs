@@ -18,6 +18,7 @@ using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.ModelCore.Models;
 using Servicenear.ModelCore.Models.WhatAppModels;
 using Servicenear.StaffAPI.Controllers;
+using Servicenear.StaffAPI.Utilities;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -49,9 +50,10 @@ namespace Servicenear.StaffAPI.Controllers
         readonly IWebHostEnvironment env;
         readonly IPasswordB _passwordConfig;
         readonly IUtilitesFunctions _utilitesFunctions;
-        readonly IWhatsAppApiB _whatsAppApiB;
+        readonly WhatsAppThirdPartyService _whatsAppThirdPartyService;
 
-        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, IPasswordB passwordB, IUtilitesFunctions utilitesFunctions, IWhatsAppApiB whatsAppApiB) : base(config)
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, 
+            IPasswordB passwordB, IUtilitesFunctions utilitesFunctions, WhatsAppThirdPartyService whatsAppThirdPartyService) : base(config)
         {
             _workB = workB;
             _staffBusiness = staff;
@@ -60,7 +62,7 @@ namespace Servicenear.StaffAPI.Controllers
             _passwordConfig = passwordB;
             _utilitesFunctions = utilitesFunctions;
             this.MemoryCacher = memoryCacher;
-            _whatsAppApiB = whatsAppApiB;
+            _whatsAppThirdPartyService = whatsAppThirdPartyService;
         }
 
 
@@ -1603,33 +1605,30 @@ namespace Servicenear.StaffAPI.Controllers
         }
 
 
-        private async void callWhatsAppThirdPartyApi(string ContactNo, string otp, string otpFor)
+        private async void callWhatsAppThirdPartyApi(string contactNo, string otp, string otpFor)
         {
+          
+            int contactNoLength = 0;
+            if (contactNo != null)
+            {
+                contactNoLength = contactNo.Length;
+            }
+            if (contactNoLength == 10)
+            {
+                var valuesDiction = new Dictionary<string, string>();
+                valuesDiction.Add("code", otp);
+                valuesDiction.Add("phone", "9633223355");
+                string templateParams = JsonConvert.SerializeObject(valuesDiction);
 
-            dynamic whatsAppApiParm = new ExpandoObject();
-            whatsAppApiParm.otp = otp;
-            string baseUrl = configuration.GetSection("AppSettings").GetValue<string>("WhatsappIntegrationApi");
+                await _whatsAppThirdPartyService.SendWhatsAppMessageUsingThirdPartyAPI(new WhatApiRequestWithAppAuthParam
+                {
+                    PhoneNumber = contactNo,
+                    TemplateId = configuration.GetSection("WhatAppSettings").GetValue<string>("OTPTemplateId"),
+                    Placeholders = templateParams,
+                    SellerGuid = configuration.GetSection("WhatAppSettings").GetValue<string>("UUID"),
 
-            WhatsappApiCallOutgoingModel whatsappApiCallOutgoingModel = new WhatsappApiCallOutgoingModel();
-            whatsappApiCallOutgoingModel.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
-            whatsappApiCallOutgoingModel.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
-            //whatsappApiCallOutgoingModel.SellerContact = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppContact");
-            string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
-            whatsappApiCallOutgoingModel.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(whatsappApiCallOutgoingModel.AppName, whatsappApiCallOutgoingModel.AppUnique,
-                "", appSalt, false);
-
-            whatsappApiCallOutgoingModel.customerName = "";
-            whatsappApiCallOutgoingModel.customerContact = ContactNo;
-            whatsappApiCallOutgoingModel.userID = Convert.ToInt32(0);
-            whatsappApiCallOutgoingModel.templateProvider = "Gallabox";
-            whatsappApiCallOutgoingModel.requestCallFrom = "GenerateOTP" + otpFor;
-
-            whatsappApiCallOutgoingModel.bodyParameterValues = JsonConvert.SerializeObject(whatsAppApiParm);
-            whatsappApiCallOutgoingModel.bodyParameterValuesDynamicObject = whatsAppApiParm;
-
-
-            ThirdPartyApiCallParam thirdPartyApiCallParam = await _whatsAppApiB.CallWhatsAppApiThirdParty(whatsappApiCallOutgoingModel, 1, "otp", baseUrl);
-            object result = await _utilitesFunctions.CallThirdPartyApis(thirdPartyApiCallParam);
+                });
+            }
 
         }
 

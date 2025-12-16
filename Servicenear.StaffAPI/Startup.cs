@@ -1,17 +1,18 @@
-using System.Data;
+using Business.Shared.sms;
+using Framework.SharedCore.UtilitiyFunctions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Servicenear.BussinessCore;
-using Servicenear.BussinessCore.Interfaces;
-using Servicenear.BussinessCore.Implementations;
 using MySqlConnector;
-using System.Data.SqlClient;
-using Business.Shared.sms;
+using Servicenear.BussinessCore;
+using Servicenear.BussinessCore.Implementations;
+using Servicenear.BussinessCore.Interfaces;
 using Servicenear.BussinessCore.UtilitiyFunctions;
-using Framework.SharedCore.UtilitiyFunctions;
+using Servicenear.StaffAPI.Utilities;
+using System.Data;
+using System.Data.SqlClient;
 
 
 namespace Servicenear.StaffAPI
@@ -49,6 +50,7 @@ namespace Servicenear.StaffAPI
             services.AddScoped<INotificationService, SmsService>();
             services.AddScoped<IUtilitesFunctions, UtilitesFunctions>();
             services.AddScoped<IWhatsAppApiB, WhatsAppApiB>();
+            services.AddScoped<WhatsAppThirdPartyService>();
             //services.AddSwaggerGen(c =>
             //{
             //    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Ecommerse", Version = "v1", });
