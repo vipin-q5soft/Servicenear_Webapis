@@ -529,8 +529,16 @@ namespace Servicenear.DataCore.Repository
                     query += " AND dbo.WorkOrderTable.SentReminder=0";
                 }
             }
-            query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
-            query += " OFFSET " + parms.Skip + " ROWS";
+            if (parms.StatusType != "All")
+            {
+
+                query += " ORDER BY dbo.WorkOrderTable.UpdatedOn Desc";
+            }
+            else
+            {
+                query += " ORDER BY dbo.WorkOrderTable.CreatedOn Desc";
+            }
+                query += " OFFSET " + parms.Skip + " ROWS";
             query += " FETCH NEXT " + parms.Take + " ROWS ONLY;";
 
 
@@ -848,6 +856,24 @@ FROM            dbo.WorkOrderTable LEFT OUTER JOIN
             }
         }
 
+        public async Task<string> UpdatePrintSettings(PrintSettingUpdateModel parms)
+        {
+            DynamicParameters param = new DynamicParameters();
+            param.Add("@BranchID", parms.BranchId);
+            string query = @"update BranchMaster set PrintEnabled='"+parms.EnabledPrint+"', PrintSettings=N'" + parms.PrintSettings+"' where id=@BranchID";
+
+            using (var db = GetConnection())
+            {
+                var result = await db.ExecuteAsync(query, param);
+
+
+                return GeneralDTO.SuccessMessage;
+
+            }
+
+
+
+        }
         public async Task<PrintEnabledSettings> GetPrinterSettings(BranchParms parms)
         {
             DynamicParameters param = new DynamicParameters();

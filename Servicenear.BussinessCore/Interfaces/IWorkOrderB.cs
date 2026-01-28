@@ -27,6 +27,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<UserWiseVersionModel> GetUserStatus(int UserID);
         Task<WorkOrderModelWithTotal> GetWorkOrdersForUpdate(CheckDateParam parms);
         Task<PrintEnabledModel> GetPrinterSettings(BranchParms parms);
+        Task<string> UpdatePrintSettings(PrintSettingUpdateModel parms);
         Task<IEnumerable<StatusCountModel>> GetWorkOrderCount(SearchParms parms);
         Task<IEnumerable<StatusCountModel>> GetWorkOrderCountByUser(SearchParms parms);
         Task<IEnumerable<TodayUpdateReurnModel>> GetTodayUpdates(TodayUpdatesParam parms);

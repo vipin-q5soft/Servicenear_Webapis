@@ -952,9 +952,9 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
 
 
             string Query = @"SELECT dbo.StaffMaster.ID  as UserID,Name as FirstName,PhoneNumber as MobileNo,'staff' as UserType FROM dbo.StaffMaster 
-            WHERE dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branchId;
+            WHERE dbo.StaffMaster.IsActive=1 AND  dbo.StaffMaster.UserType!=11  AND dbo.StaffMaster.BranchID =" + branchId;
             //in((select ID from branchMaster where ShopID=(select ShopID from branchmaster where id=" + branch.BranchID + ")))";
-
+            
             using (var Connection = GetConnection())
             {
                 var branchUsers = await Connection.QueryAsync<UserIdIntegrationModel>(Query);
@@ -964,7 +964,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
             }
         }
 
-
+        
 
         //Get All shopmasters
         public async Task<IEnumerable<ShopMaster>> GetShops()

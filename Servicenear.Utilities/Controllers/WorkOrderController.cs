@@ -499,7 +499,7 @@ namespace Servicenear.UtilitesApi.Controllers
                         bParam.BranchID = Parms.BranchID;
                         BranchValidationModel branchValidationModel = await _workOrderB.GetBranchCredentials(bParam);
                         SMSSettingsModel smsSettings = JsonConvert.DeserializeObject<SMSSettingsModel>(branchValidationModel.SMSSettings);
-                        if ((Parms.WorkStatus == "Delivered" && smsSettings.Delivered) || (Parms.WorkStatus == "Completed" && smsSettings.Completed))
+                        if ((Parms.WorkStatus == "Delivered" ) || (Parms.WorkStatus == "Completed" ))
                         {
 
                             try
@@ -1412,7 +1412,7 @@ namespace Servicenear.UtilitesApi.Controllers
         {
             try
             {
-                var result = await _workOrderB.GetStatusList(Convert.ToInt32(parms.BranchID),parms.UserType);
+                var result = await _workOrderB.GetStatusList(Convert.ToInt32(parms.BranchID), parms.UserType);
                 ResponseObj responseobj = new ResponseObj();
                 responseobj.Result = GeneralDTO.SuccessMessage;
                 responseobj.ResponseData = result;
@@ -1697,6 +1697,7 @@ namespace Servicenear.UtilitesApi.Controllers
             }
 
         }
+
         [HttpPost]
         public async Task<ActionResult> GetPrinterSettings(BranchParms parms)
         {
@@ -1704,6 +1705,46 @@ namespace Servicenear.UtilitesApi.Controllers
             {
                 ResponseObj responseobj = new ResponseObj();
                 var result = await _workOrderB.GetPrinterSettings(parms);
+                responseobj.ResponseData = result;
+                responseobj.Result = GeneralDTO.SuccessMessage;
+
+                return Ok(responseobj);
+            }
+            catch (ValidationException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (DomainException ex)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ex.Message;
+                return Ok(response);
+            }
+            catch (ArgumentException ar)
+            {
+                var response = new ResponseObj();
+                response.Result = GeneralDTO.FailedMessage;
+                response.ResponseData = ar.Message;
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex);
+            }
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult> UpdatePrintSettings(PrintSettingUpdateModel parms)
+        {
+            try
+            {
+                ResponseObj responseobj = new ResponseObj();
+                var result = await _workOrderB.UpdatePrintSettings(parms);
                 responseobj.ResponseData = result;
                 responseobj.Result = GeneralDTO.SuccessMessage;
 

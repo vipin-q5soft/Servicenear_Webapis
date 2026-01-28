@@ -31,5 +31,6 @@
         public string StatusListForFilter { get; set; }
         public string CustomerType { get; set; }
         public string DateType { get; set; } = "CreatedOn";
+        public bool SortForStatusOrder { get; set; } = false;
     }
 }

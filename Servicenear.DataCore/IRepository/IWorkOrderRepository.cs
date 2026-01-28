@@ -32,6 +32,7 @@ namespace Servicenear.DataCore.IRepository
         Task<int> GetWorkOrdersTotalCount(CheckDateParam parms);
         Task<bool> GetOfflineStatus(int UserID);
         Task<PrintEnabledSettings> GetPrinterSettings(BranchParms parms);
+        Task<string> UpdatePrintSettings(PrintSettingUpdateModel parms);
         Task<IEnumerable<StatusCountModel>> GetWorkOrderCount(SearchParms parms);
         Task<IEnumerable<StatusCountModel>> GetWorkOrderCountByUser(SearchParms parms);
         Task<IEnumerable<TodayUpdatesModel>> GetTodayUpdates(TodayUpdatesParam parms);

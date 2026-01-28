@@ -10,5 +10,6 @@ namespace Servicenear.ModelCore.Models
     {
         public PrinterSettings PrintSettings { get; set; }
         public bool PrintEnabled { get; set; }
+        public string PrintSettingsJson { get; set; }
     }
 }

@@ -24,6 +24,7 @@ namespace Servicenear.ModelCore.Models
         public bool IsPOSConnected { get; set; } = false;
         public string TempAuthKey { get; set; } = "";
         public int BranchId { get; set; }
+        public bool PrintEnabled { get; set; }
 
     }
 }

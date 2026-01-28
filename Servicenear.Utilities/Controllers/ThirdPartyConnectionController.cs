@@ -11,7 +11,9 @@ using Servicenear.BussinessCore.UtilitiyFunctions;
 using Servicenear.ModelCore.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -173,6 +175,7 @@ namespace Servicenear.UtilitesApi.Controllers
         {
             ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchAndUserDetailsForSellerRegistration(branchData.BranchId);
             string sellerUUID = "";
+            string sellerResult;
             if (!branchData.SkipSellerRegistration)
             {
                 thirdPartySellerRegistrationParam.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
@@ -180,7 +183,7 @@ namespace Servicenear.UtilitesApi.Controllers
                 thirdPartySellerRegistrationParam.StatusListJson = await _workOrderB.GetStatusListForiNtegration(branchData.BranchId);
                 string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
                 string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
-                string result = await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchData.BranchId,appSalt,apiUrl);
+                string result = await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchData.BranchId, appSalt, apiUrl);
 
                 if (result != GeneralDTO.FailedMessage)
                 {
@@ -226,7 +229,50 @@ namespace Servicenear.UtilitesApi.Controllers
                     await _utilitesFunctions.registerUserForIntegration(thirdPartyUserRegisterParam, shop.ID, appSalt, apiUrl);
                 }
             }
+            if (sellerUUID != "")
+            {
+                bool UpdateRemoteConfig = configuration.GetSection("AppSettings").GetValue<bool>("UpdateRemoteConfig");
+                if (UpdateRemoteConfig)
+                {
+                    await UpdateIdToRemoteConfigForPosActivation(branchData.BranchId.ToString());
+                }
+            }
+
             return WrapSingleResult(() => GeneralDTO.SuccessMessage);
+        }
+        private async Task<string> UpdateIdToRemoteConfigForPosActivation(string BranchId)
+        {
+            try
+            {
+
+                string fileUrl = configuration.GetSection("AppSettings").GetValue<string>("RemoteConfigUrl");
+
+                WebRequest request = HttpWebRequest.Create(fileUrl);
+
+                WebResponse response = request.GetResponse();
+
+                StreamReader reader = new StreamReader(response.GetResponseStream());
+
+                string result = await reader.ReadToEndAsync();
+
+                string filePath = configuration.GetSection("AppSettings").GetValue<string>("RemoteConfigFullPath");
+                string updatedResult = _utilitesFunctions.UpdateKeyInRemoteConfig(result, "tobeonline_users", BranchId);
+                try
+                {
+                    System.IO.File.Delete(filePath);
+                }
+                catch
+                {
+
+                }
+                System.IO.File.WriteAllText(filePath, updatedResult);
+                return GeneralDTO.SuccessMessage;
+
+            }
+            catch (Exception)
+            {
+                return GeneralDTO.FailedMessage;
+            }
         }
 
         [HttpPost]
@@ -239,7 +285,7 @@ namespace Servicenear.UtilitesApi.Controllers
             thirdPartyUserRegisterParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
             string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
             string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterUserForIntegration");
-            return await WrapSingleResult(() =>_utilitesFunctions.registerUserForIntegration(thirdPartyUserRegisterParam, userIDParam.UserID, appSalt,apiUrl));
+            return await WrapSingleResult(() => _utilitesFunctions.registerUserForIntegration(thirdPartyUserRegisterParam, userIDParam.UserID, appSalt, apiUrl));
         }
 
         [HttpPost]

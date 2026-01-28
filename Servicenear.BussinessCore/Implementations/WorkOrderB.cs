@@ -138,8 +138,13 @@ namespace Servicenear.BussinessCore.Implementations
             PrintEnabledModel ReturnData = new PrintEnabledModel();
             ReturnData.PrintSettings = printSettings;
             ReturnData.PrintEnabled = PrintersettingsJson.PrintEnabled;
+            ReturnData.PrintSettingsJson = PrintersettingsJson.PrintSettings;
             return ReturnData;
 
+        }
+        public Task<string> UpdatePrintSettings(PrintSettingUpdateModel parms)
+        {
+            return _workOrderRepo.UpdatePrintSettings(parms);
         }
 
         public Task<IEnumerable<StatusCountModel>> GetWorkOrderCount(SearchParms parms)
@@ -222,9 +227,9 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _workOrderRepo.GetChangesOfWorkOrder(parm);
         }
-        public Task<IEnumerable<StatusModel>> GetStatusList(int branchId,string userType)
+        public Task<IEnumerable<StatusModel>> GetStatusList(int branchId, string userType)
         {
-            return _workOrderRepo.GetStatusList(branchId,userType);
+            return _workOrderRepo.GetStatusList(branchId, userType);
         }
         public Task<string> GetStatusListForiNtegration(int branchId)
         {
