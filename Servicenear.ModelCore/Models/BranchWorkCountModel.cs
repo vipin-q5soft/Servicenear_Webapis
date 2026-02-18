@@ -22,5 +22,6 @@ namespace Servicenear.ModelCore.Models
         public string BranchType { get; set; }
         public string BranchContact { get; set; }
         public string BranchAddress { get;set;}
-    }
+        
+}
 }

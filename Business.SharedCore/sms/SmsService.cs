@@ -34,17 +34,24 @@ namespace Business.Shared.sms
 
         public bool SendSms(string actualApiUrl, string mobileNumber)
         {
-            if (string.IsNullOrEmpty(mobileNumber))
-                throw new ArgumentNullException();
-            WebRequest request = WebRequest.Create(actualApiUrl);
-            HttpWebResponse response = (HttpWebResponse)request.GetResponse();
-
-            if (response.StatusCode == HttpStatusCode.OK)
+            try
             {
-                response.Close();
-                return true;
+                if (string.IsNullOrEmpty(mobileNumber))
+                    throw new ArgumentNullException();
+                WebRequest request = WebRequest.Create(actualApiUrl);
+                HttpWebResponse response = (HttpWebResponse)request.GetResponse();
+
+                if (response.StatusCode == HttpStatusCode.OK)
+                {
+                    response.Close();
+                    return true;
+                }
+                return false;
             }
-            return false;
+            catch(Exception ex)
+            {
+                return false;
+            }
 
         }
 

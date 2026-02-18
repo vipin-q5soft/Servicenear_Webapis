@@ -25,6 +25,11 @@ namespace Servicenear.ModelCore.Models
         public string TempAuthKey { get; set; } = "";
         public int BranchId { get; set; }
         public bool PrintEnabled { get; set; }
+        public string SubsriptionSettings { get; set; }
+        public string SalesPOSSettings { get; set; }
+        public string WhatAppTemplateSettings { get; set; }
+
+        public string BranchType { get; set; }
 
     }
 }

@@ -1493,7 +1493,9 @@ namespace Servicenear.StaffAPI.Controllers
                     string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
                     string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
                     responseobj.Result = GeneralDTO.SuccessMessage;
-                    string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, true, "Servicenear", OTPMessage, OTPTemplate);
+                 //   string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, true, "Servicenear", OTPMessage, OTPTemplate);
+                    string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, false, "Servicenear", OTPMessage, OTPTemplate);
+
                     OTPParam otpParam = new OTPParam();
                     otpParam.PhoneNumber = PhoneNumber;
                     otpParam.BranchName = "Servicenear";
@@ -1502,6 +1504,9 @@ namespace Servicenear.StaffAPI.Controllers
                     //SaveOTP(PhoneNumber, OTP);
                     try
                     {
+
+
+
                         callWhatsAppThirdPartyApi(PhoneNumber, OTP, "_registration");
                     }
                     catch (Exception)
