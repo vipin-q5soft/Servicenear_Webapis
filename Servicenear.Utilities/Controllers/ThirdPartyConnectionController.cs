@@ -171,6 +171,31 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> TobeonlineIntegrationForBranch(BranchIdParam branchData)
+        {
+            ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchDataForTobeOnlineIntegration(branchData.BranchId);
+            thirdPartySellerRegistrationParam.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
+            thirdPartySellerRegistrationParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
+            thirdPartySellerRegistrationParam.StatusListJson = await _workOrderB.GetStatusListForiNtegration(branchData.BranchId);
+            thirdPartySellerRegistrationParam.SellerUUID= configuration.GetSection("AppSettings").GetValue<string>("SellerUUID");
+            string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
+            string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("ServicenearSellerMigration");
+            string result = await _utilitesFunctions.TobeonlineIntegrationForBranch(thirdPartySellerRegistrationParam, branchData.BranchId, appSalt, apiUrl);
+            if (result != GeneralDTO.SuccessMessage && result !=GeneralDTO.FailedMessage)
+            {
+                bool UpdateRemoteConfig = configuration.GetSection("AppSettings").GetValue<bool>("UpdateRemoteConfig");
+                if (UpdateRemoteConfig)
+                {
+                    await UpdateIdToRemoteConfigForPosActivation(branchData.BranchId.ToString());
+                }
+            }
+
+            return WrapSingleResult(() => result);
+        }
+
+
+
+        [HttpPost]
         public async Task<IActionResult> RegisterSellerForIntegration(BranchDataForIntegrationParam branchData)
         {
             ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = await _staffB.GetBranchAndUserDetailsForSellerRegistration(branchData.BranchId);
@@ -255,7 +280,7 @@ namespace Servicenear.UtilitesApi.Controllers
 
                 string result = await reader.ReadToEndAsync();
 
-                string filePath = configuration.GetSection("AppSettings").GetValue<string>("RemoteConfigFullPath");
+                string filePath = configuration.GetSection("AppSettings").GetValue<string>("RemoteConfigPath");
                 string updatedResult = _utilitesFunctions.UpdateKeyInRemoteConfig(result, "tobeonline_users", BranchId);
                 try
                 {

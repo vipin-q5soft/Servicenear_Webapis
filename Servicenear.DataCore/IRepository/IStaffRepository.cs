@@ -24,6 +24,8 @@ namespace Servicenear.DataCore.IRepository
         Task<string> DeleteUserByID(StaffDeleteModel StaffMasterModel);
         Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch);
         Task<IEnumerable<UserIdIntegrationModel>> GetBranchUsersForIntegration(int branchId);
+        //Task<IEnumerable<TobeOnlineUserParam>> GetBranchUsersForTobeOnlineIntegration(int branchId);
+        Task<ThirdPartySellerRegistrationParam> GetBranchDataForTobeOnlineIntegration(int branchId);
         Task<string> UpdateBranchUserStatus(UserStatusUpdateParams UpdateModel);
         Task<string> UpdateBranchUserPassword(UserPasswordParams UpdateModel);
         Task<string> ChangeUserPasscode(PasscodeParams UpdateModel);
@@ -65,7 +67,8 @@ namespace Servicenear.DataCore.IRepository
         Task<string> GetShopIdForSalesPOS(string ShopUnique);
         Task<int> UpdateSalesPOSUserIdForShop(int salesPosId, int shopId);
 
-
+        Task<string> UpdateIntegratedBranchUsersSalesPosId(string branchUserList);
+        Task<string> UpdateIntegratedShopMasterSalesPosId(string shopList);
 
     }
 }

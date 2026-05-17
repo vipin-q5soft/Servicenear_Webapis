@@ -33,10 +33,12 @@ namespace Servicenear.ModelCore.Models.WhatAppModels
     public class WhatApiRequestWithAppAuthParam : AppAuthParam
     {
         public string PhoneNumber { get; set; }
+        public string OTP { get; set; }
         public string TemplateId { get; set; }
         public string Placeholders { get; set; }
 
         public string SellerGuid { get; set; }
+        public string ApiUrl { get; set; }
 
     }
 }

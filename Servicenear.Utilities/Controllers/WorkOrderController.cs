@@ -531,7 +531,7 @@ namespace Servicenear.UtilitesApi.Controllers
                                         TemplateId = branchValidationModel.WhatAppTemplateSettings.ParseJsonValue("updated"),
                                         Placeholders = templateParams,
                                         SellerGuid = branchValidationModel.SalesPOSSettings.GetSellerGuidFromJson(),
-
+                                        ApiUrl = configuration.GetSection("WhatAppSettings").GetValue<string>("WhatAppApiUrl")
                                     });
                                 }
                             }
@@ -3108,7 +3108,7 @@ namespace Servicenear.UtilitesApi.Controllers
                         TemplateId = branchParam.WhatAppTemplateSettings.ParseJsonValue("created"),
                         Placeholders = templateParams,
                         SellerGuid = branchParam.SalesPOSSettings.GetSellerGuidFromJson(),
-
+                        ApiUrl = configuration.GetSection("WhatAppSettings").GetValue<string>("WhatAppApiUrl")
                     });
                 }
             }

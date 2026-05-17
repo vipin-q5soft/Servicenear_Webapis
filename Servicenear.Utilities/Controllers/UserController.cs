@@ -44,6 +44,36 @@ namespace Servicenear.UtilitesApi.Controllers
         }
 
 
+        private async void callWhatsAppThirdPartyApi(string contactNo, string otp, string otpFor)
+        {
+
+            int contactNoLength = 0;
+            if (contactNo != null)
+            {
+                contactNoLength = contactNo.Length;
+            }
+            if (contactNoLength == 10)
+            {
+                var valuesDiction = new Dictionary<string, string>();
+                valuesDiction.Add("code", otp);
+                valuesDiction.Add("phone", "9633223355");
+                string templateParams = JsonConvert.SerializeObject(valuesDiction);
+
+                await _whatsAppThirdPartyService.SendWhatsAppMessageUsingThirdPartyAPI(new WhatApiRequestWithAppAuthParam
+                {
+                    PhoneNumber = contactNo,
+                    OTP = otp,
+                    TemplateId = configuration.GetSection("WhatAppSettings").GetValue<string>("OTPTemplateId"),
+                    Placeholders = templateParams,
+                    SellerGuid = configuration.GetSection("WhatAppSettings").GetValue<string>("UUID"),
+                    ApiUrl= configuration.GetSection("WhatAppSettings").GetValue<string>("WhatAppOTPApiUrl")
+                });
+            }
+
+        }
+
+
+
         [HttpGet]
 
         public async Task<ActionResult> GetOtpForResetPassword(string phoneNumber)
@@ -61,22 +91,36 @@ namespace Servicenear.UtilitesApi.Controllers
                     string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
                     string OTPSMS = string.Format(OTPMessage, "Servicenear", otp);
 
-                    if (_smsService.NotifySMS(phoneNumber, OTPSMS, OTPTemplate, 1))
-                    {
-                        try
-                        {
-                            _workB.SaveSMSLog(0, phoneNumber, OTPSMS, true, "", "OTP Message");
-                        }
-                        catch (Exception ex) { }
 
+                    try
+                    {
+                        //_workB.SaveSMSLog(0, phoneNumber, OTPSMS, true, "", "OTP Message");
+                        callWhatsAppThirdPartyApi(phoneNumber, otp, "Forgot Password");
                         response.Result = GeneralDTO.SuccessMessage;
                         response.ResponseData = "OTP SENT";
                     }
-                    else
+                    catch (Exception)
                     {
-                        response.Result = GeneralDTO.FailedMessage;
-                        response.ResponseData = "OTP NOT SENT";
+
+
                     }
+
+                    //if (_smsService.NotifySMS(phoneNumber, OTPSMS, OTPTemplate, 1))
+                    //{
+                    //    try
+                    //    {
+                    //        _workB.SaveSMSLog(0, phoneNumber, OTPSMS, true, "", "OTP Message");
+                    //    }
+                    //    catch (Exception ex) { }
+
+                    //    response.Result = GeneralDTO.SuccessMessage;
+                    //    response.ResponseData = "OTP SENT";
+                    //}
+                    //else
+                    //{
+                    //    response.Result = GeneralDTO.FailedMessage;
+                    //    response.ResponseData = "OTP NOT SENT";
+                    //}
                 }
                 else
                 {
@@ -191,6 +235,7 @@ namespace Servicenear.UtilitesApi.Controllers
                             TemplateId =parm.TemplateId,
                             Placeholders = "{\"name\":\"servicenear \"}",
                             SellerGuid = "34aa0d46-3f80-11f0-b744-42b8ad2dfb03",
+                            ApiUrl = configuration.GetSection("WhatAppSettings").GetValue<string>("WhatAppOTPApiUrl")
 
                         });
                     }

@@ -3,11 +3,13 @@ using Business.Shared.Serialization;
 using Dapper;
 using Ecommerse.ModelCore.Models;
 using Framework.Shared;
+
 using Microsoft.Extensions.Configuration;
 using Servicenear.Data.Infrastructure;
 using Servicenear.DataCore.IRepository;
 using Servicenear.ModelCore.Models;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -897,6 +899,8 @@ WHERE        (dbo.ShopMaster.ParentBranchID = (select top 1 BranchID from StaffM
 
         }
 
+
+
         public async Task<IEnumerable<InsertShop>> GetAllVendorsForDistribution(int BranchID)
         {
 
@@ -954,7 +958,7 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
             string Query = @"SELECT dbo.StaffMaster.ID  as UserID,Name as FirstName,PhoneNumber as MobileNo,'staff' as UserType FROM dbo.StaffMaster 
             WHERE dbo.StaffMaster.IsActive=1 AND  dbo.StaffMaster.UserType!=11  AND dbo.StaffMaster.BranchID =" + branchId;
             //in((select ID from branchMaster where ShopID=(select ShopID from branchmaster where id=" + branch.BranchID + ")))";
-            
+
             using (var Connection = GetConnection())
             {
                 var branchUsers = await Connection.QueryAsync<UserIdIntegrationModel>(Query);
@@ -964,7 +968,33 @@ WHERE    dbo.StaffMaster.IsActive=1 AND dbo.StaffMaster.BranchID =" + branch.Bra
             }
         }
 
-        
+
+        public async Task<ThirdPartySellerRegistrationParam> GetBranchDataForTobeOnlineIntegration(int branchId)
+        {
+
+
+            string query = @"SELECT top 1 dbo.BranchMaster.BranchName AS ShopName,dbo.BranchMaster.Id as ConnectedId, dbo.BranchMaster.ContactNo AS MobileNo, dbo.StaffMaster.ID AS UserId,dbo.StaffMaster.Name AS FirstName 
+            FROM   dbo.BranchMaster RIGHT OUTER JOIN dbo.StaffMaster ON dbo.BranchMaster.ID = dbo.StaffMaster.BranchID WHERE (dbo.StaffMaster.UserType = 11) AND (dbo.BranchMaster.ID = " + branchId + ");" +
+            "SELECT dbo.StaffMaster.ID  as ConnectedId,Username,Name as FirstName,SalesPOSUserId,PhoneNumber as MobileNo,'staff' as UserType FROM dbo.StaffMaster WHERE dbo.StaffMaster.IsActive=1 AND  dbo.StaffMaster.UserType!=11  " +
+            " AND dbo.StaffMaster.BranchID =" + branchId + ";SELECT dbo.ShopMaster.ID as ConnectedId, dbo.ShopMaster.SalesPOSUserID, dbo.ShopMaster.ShopName as FirstName,dbo.StaffMaster.Username," +
+            "dbo.StaffMaster.PhoneNumber as MobileNo FROM dbo.StaffMaster INNER JOIN dbo.BranchMaster ON dbo.StaffMaster.BranchID = dbo.BranchMaster.ID RIGHT OUTER JOIN " +
+            "dbo.ShopMaster ON dbo.BranchMaster.ShopID = dbo.ShopMaster.ID WHERE(dbo.ShopMaster.ParentBranchID = " + branchId + ") AND dbo.BranchMaster.IsActive = 1 " +
+            "AND dbo.StaffMaster.IsActive = 1 AND dbo.BranchMaster.NatureType = 'Shop'";
+            //in((select ID from branchMaster where ShopID=(select ShopID from branchmaster where id=" + branch.BranchID + ")))";
+            ThirdPartySellerRegistrationParam thirdPartySellerRegistrationParam = new ThirdPartySellerRegistrationParam();
+            using (var Connection = GetConnection())
+            {
+                using (var multi = await Connection.QueryMultipleAsync(query))
+                {
+                    thirdPartySellerRegistrationParam = await multi.ReadFirstOrDefaultAsync<ThirdPartySellerRegistrationParam>();
+                    thirdPartySellerRegistrationParam.UserList = await multi.ReadAsync<TobeOnlineUserParam>();
+                    thirdPartySellerRegistrationParam.ShopListForIntegration = await multi.ReadAsync<TobeOnlineUserParam>();
+                }
+            }
+            return thirdPartySellerRegistrationParam;
+        }
+
+
 
         //Get All shopmasters
         public async Task<IEnumerable<ShopMaster>> GetShops()
@@ -1243,6 +1273,33 @@ WHERE (dbo.StaffMaster.ID =  " + userIDParam.UserID + ")";
             }
         }
 
+        public async Task<string> UpdateIntegratedBranchUsersSalesPosId(string shopList)
+        {
+            DynamicParameters param = new DynamicParameters();
+
+            param.Add("@branchUserList", shopList);
+
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("UpdateIntegratedBranchUsersSalesPosId", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
+
+        public async Task<string> UpdateIntegratedShopMasterSalesPosId(string shopList)
+        {
+            DynamicParameters param = new DynamicParameters();
+
+            param.Add("@shopMasterList", shopList);
+
+            using (var Connection = GetConnection())
+            {
+                string result = await Connection.ExecuteScalarAsync<string>("UpdateIntegratedShopMasterSalesPosId", param, null, null, CommandType.StoredProcedure);
+                return result;
+            }
+
+        }
         #endregion
 
     }

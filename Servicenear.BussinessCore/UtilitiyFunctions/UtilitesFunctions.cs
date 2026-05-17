@@ -345,7 +345,7 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 // Safely convert the Result to an integer
                 if (IsValidJson(result2))
                 {
-                    var whatsappSettings= JObject.Parse(result2).SelectToken("WhatsappSettings")?.ToString();
+                    var whatsappSettings = JObject.Parse(result2).SelectToken("WhatsappSettings")?.ToString();
                     await _staffRepository.UpdateSalesPOSSettingsForBranch(result2, branchId, whatsappSettings);
 
                     JObject obj = JObject.Parse(result2);
@@ -359,7 +359,72 @@ namespace Framework.SharedCore.UtilitiyFunctions
                 }
                 else
                 {
-                    await _staffRepository.UpdateSalesPOSSettingsForBranch("{\"SellerName\":\"\",\"SellerUnique\":\"\",\"SellerContact\":\"\",\"SellerSalt\":\"\",\"AdminUserId\":0,\"IsPosEnabled\":false}", branchId,"");
+                    await _staffRepository.UpdateSalesPOSSettingsForBranch("{\"SellerName\":\"\",\"SellerUnique\":\"\",\"SellerContact\":\"\",\"SellerSalt\":\"\",\"AdminUserId\":0,\"IsPosEnabled\":false}", branchId, "");
+                    return GeneralDTO.FailedMessage;
+                }
+
+            }
+            else
+                return GeneralDTO.FailedMessage;
+        }
+
+
+
+        public async Task<string> TobeonlineIntegrationForBranch(ThirdPartySellerRegistrationParam parm, int branchId, string AppSalt, string apiUrl)
+        {
+
+
+            parm.AppGeneratedSha = GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
+
+            ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
+            thirdPartyApiCallParam.RequestObject = parm;
+            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.MethodType = "Post";
+            thirdPartyApiCallParam.requestCallFrom = "RegisterSellerForIntegration";
+            thirdPartyApiCallParam.CreatedBy = 0;
+            thirdPartyApiCallParam.auth = false;
+            thirdPartyApiCallParam.token = "";
+            thirdPartyApiCallParam.extraFormatStart = "";
+            thirdPartyApiCallParam.extraFormatEnd = "";
+
+            object result = await CallThirdPartyApis(thirdPartyApiCallParam);
+            object branchDetails = ConvertThirdPartyObject(result);
+            var branchProfile = branchDetails.GetType().GetProperty("Result");
+            if (branchDetails != null)
+            {
+                // Get the value of the Result property (it should be a string)
+                var result2 = branchProfile.GetValue(branchDetails)?.ToString();
+
+                // Safely convert the Result to an integer
+                if (IsValidJson(result2))
+                {
+
+
+                    var RegisteredSellerData = JObject.Parse(result2).SelectToken("RegisteredSellerData")?.ToString();
+                    var UserList = JObject.Parse(result2).SelectToken("UserList")?.ToString();
+                    var ShopListForIntegration = JObject.Parse(result2).SelectToken("ShopListForIntegration")?.ToString();
+                    var whatsappSettings = JObject.Parse(RegisteredSellerData).SelectToken("WhatsappSettings")?.ToString();
+
+
+                    await _staffRepository.UpdateSalesPOSSettingsForBranch(RegisteredSellerData, branchId, whatsappSettings);
+
+                    JObject obj = JObject.Parse(RegisteredSellerData);
+
+                    string UserId = obj["AdminUserId"]?.ToString();
+                    int parsedUserId = 0;
+                    int.TryParse(UserId, out parsedUserId);
+                    await _staffRepository.UpdateSalesPOSUserIdForBranch(parsedUserId, parm.UserId);
+
+                    await _staffRepository.UpdateIntegratedBranchUsersSalesPosId(UserList.ToString());
+                    await _staffRepository.UpdateIntegratedShopMasterSalesPosId(ShopListForIntegration.ToString());
+
+
+
+                    return result2.ToString();
+                }
+                else
+                {
+                    await _staffRepository.UpdateSalesPOSSettingsForBranch("{\"SellerName\":\"\",\"SellerUnique\":\"\",\"SellerContact\":\"\",\"SellerSalt\":\"\",\"AdminUserId\":0,\"IsPosEnabled\":false}", branchId, "");
                     return GeneralDTO.FailedMessage;
                 }
 

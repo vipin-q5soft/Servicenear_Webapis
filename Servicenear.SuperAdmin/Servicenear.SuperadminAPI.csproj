@@ -50,6 +50,7 @@
     <ProjectReference Include="..\Framework.SharedCore\Framework.SharedCore.csproj" />
     <ProjectReference Include="..\Servicenear.BussinessCore\Servicenear.BussinessCore.csproj" />
     <ProjectReference Include="..\Servicenear.ModelCore\Servicenear.ModelCore.csproj" />
+    <ProjectReference Include="..\Servicenear.Utilities\Servicenear.UtilitesApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>

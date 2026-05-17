@@ -53,7 +53,15 @@ namespace Servicenear.BussinessCore.Implementations
             return _staffRepo.GetBranchUsersForIntegration(branchId);
 
         }
+        //public Task<IEnumerable<TobeOnlineUserParam>> GetBranchUsersForTobeOnlineIntegration(int branchId)
+        //{
+        //    return _staffRepo.GetBranchUsersForTobeOnlineIntegration(branchId);
+        //}
 
+        public Task<ThirdPartySellerRegistrationParam> GetBranchDataForTobeOnlineIntegration(int branchId)
+        {
+            return _staffRepo.GetBranchDataForTobeOnlineIntegration(branchId);
+        }
         public Task<IEnumerable<string>> InsertStaff(StaffMaster staff)
         {
             return _staffRepo.InsertStaff(staff);
@@ -202,6 +210,8 @@ namespace Servicenear.BussinessCore.Implementations
         {
             return _staffRepo.GetBranchAndUserDetailsForSellerRegistration(branchId);
         }
+
+
         public Task<ThirdPartyUserRegisterParam> GetUserDetailsForUserRegistrationForSeller(UserIDParam branchIdParam)
         {
             return _staffRepo.GetUserDetailsForUserRegistrationForSeller(branchIdParam);
@@ -216,9 +226,9 @@ namespace Servicenear.BussinessCore.Implementations
             return _staffRepo.UpdatePaymentStatusOfBill(id);
         }
 
-        public Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId,string whatsappSettings)
+        public Task<int> UpdateSalesPOSSettingsForBranch(string salesPosSettings, int branchId, string whatsappSettings)
         {
-            return _staffRepo.UpdateSalesPOSSettingsForBranch(salesPosSettings, branchId,whatsappSettings);
+            return _staffRepo.UpdateSalesPOSSettingsForBranch(salesPosSettings, branchId, whatsappSettings);
         }
         public Task<int> UpdateSalesPOSUserIdForBranch(int salesPosId, int userId)
         {
@@ -244,8 +254,7 @@ namespace Servicenear.BussinessCore.Implementations
             return _staffRepo.UpdateSalesPOSUserIdForShop(salesPosId, shopId);
         }
 
-
-
+     
 
     }
 }

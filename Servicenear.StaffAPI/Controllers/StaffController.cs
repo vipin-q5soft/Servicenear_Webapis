@@ -52,7 +52,7 @@ namespace Servicenear.StaffAPI.Controllers
         readonly IUtilitesFunctions _utilitesFunctions;
         readonly WhatsAppThirdPartyService _whatsAppThirdPartyService;
 
-        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB, 
+        public StaffController(IStaffB staff, IMemoryCache memoryCacher, INotificationService smsService, IConfiguration config, IWorkOrderB workB,
             IPasswordB passwordB, IUtilitesFunctions utilitesFunctions, WhatsAppThirdPartyService whatsAppThirdPartyService) : base(config)
         {
             _workB = workB;
@@ -1344,11 +1344,14 @@ namespace Servicenear.StaffAPI.Controllers
                 thirdPartySellerRegistrationParam.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
                 thirdPartySellerRegistrationParam.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
                 thirdPartySellerRegistrationParam.UserId = branchIdAndUserId.UserId;
+                thirdPartySellerRegistrationParam.UserList = new List<TobeOnlineUserParam>();
+                thirdPartySellerRegistrationParam.ShopListForIntegration = new List<TobeOnlineUserParam>();
                 string appSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
-                string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
-
-                string result = await _utilitesFunctions.registerSellerForIntegration(thirdPartySellerRegistrationParam, branchIdAndUserId.BranchId, appSalt, apiUrl);
-                if (result != GeneralDTO.FailedMessage)
+                thirdPartySellerRegistrationParam.SellerUUID = configuration.GetSection("AppSettings").GetValue<string>("SellerUUID");
+                //string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("RegisterSellerForIntegration");
+                string apiUrl = configuration.GetSection("BillingSellerDetails").GetValue<string>("ServicenearSellerIntegration");
+                string result = await _utilitesFunctions.TobeonlineIntegrationForBranch(thirdPartySellerRegistrationParam, branchIdAndUserId.BranchId, appSalt, apiUrl);
+                if (result != GeneralDTO.SuccessMessage && result != GeneralDTO.FailedMessage)
                 {
                     bool UpdateRemoteConfig = configuration.GetSection("AppSettings").GetValue<bool>("UpdateRemoteConfig");
                     if (UpdateRemoteConfig)
@@ -1493,7 +1496,7 @@ namespace Servicenear.StaffAPI.Controllers
                     string OTPMessage = configuration.GetSection("AppSettings").GetValue<string>("OTPMessage");
                     string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
                     responseobj.Result = GeneralDTO.SuccessMessage;
-                 //   string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, true, "Servicenear", OTPMessage, OTPTemplate);
+                    //   string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, true, "Servicenear", OTPMessage, OTPTemplate);
                     string OTP = _smsService.GenerateANDSendOTP(PhoneNumber, false, "Servicenear", OTPMessage, OTPTemplate);
 
                     OTPParam otpParam = new OTPParam();
@@ -1566,9 +1569,9 @@ namespace Servicenear.StaffAPI.Controllers
                 int result = await _staffBusiness.UserExistsCheck(PhoneNumber);
                 if (result <= 0)
                 {
-                   
+
                     responseobj.Result = GeneralDTO.SuccessMessage;
-                    
+
 
                     responseobj.ResponseData = "No User Exist";
                 }
@@ -1612,7 +1615,7 @@ namespace Servicenear.StaffAPI.Controllers
 
         private async void callWhatsAppThirdPartyApi(string contactNo, string otp, string otpFor)
         {
-          
+
             int contactNoLength = 0;
             if (contactNo != null)
             {
@@ -1628,6 +1631,7 @@ namespace Servicenear.StaffAPI.Controllers
                 await _whatsAppThirdPartyService.SendWhatsAppMessageUsingThirdPartyAPI(new WhatApiRequestWithAppAuthParam
                 {
                     PhoneNumber = contactNo,
+                    OTP = otp,
                     TemplateId = configuration.GetSection("WhatAppSettings").GetValue<string>("OTPTemplateId"),
                     Placeholders = templateParams,
                     SellerGuid = configuration.GetSection("WhatAppSettings").GetValue<string>("UUID"),
@@ -2013,31 +2017,36 @@ namespace Servicenear.StaffAPI.Controllers
                     string OTPTemplate = configuration.GetSection("AppSettings").GetValue<string>("OTPTemplate");
                     string OTPSMS = string.Format(OTPMessage, otp, "Servicenear");
 
-                    if (_smsService.NotifySMS(phoneNumber, OTPSMS, OTPTemplate, 1))
+                    try
                     {
-                        try
-                        {
-                            _workB.SaveSMSLog(0, phoneNumber, OTPSMS, true, "", "OTP Message");
-                        }
-                        catch (Exception ex) { }
-
+                        //_workB.SaveSMSLog(0, phoneNumber, OTPSMS, true, "", "OTP Message");
+                        callWhatsAppThirdPartyApi(phoneNumber, otp, "Forgot Password");
                         response.Result = GeneralDTO.SuccessMessage;
                         response.ResponseData = "OTP SENT";
-                        try
-                        {
-                            callWhatsAppThirdPartyApi(phoneNumber, otp, "_pickup");
-                        }
-                        catch (Exception)
-                        {
-
-
-                        }
                     }
-                    else
+                    catch (Exception)
                     {
-                        response.Result = GeneralDTO.FailedMessage;
-                        response.ResponseData = "OTP NOT SENT";
+
+
                     }
+
+
+                    //if (_smsService.NotifySMS(phoneNumber, OTPSMS, OTPTemplate, 1))
+                    //{
+                    //    try
+                    //    {
+                            
+                    //    }
+                    //    catch (Exception ex) { }
+
+                      
+                       
+                    //}
+                    //else
+                    //{
+                    //    response.Result = GeneralDTO.FailedMessage;
+                    //    response.ResponseData = "OTP NOT SENT";
+                    //}
                 }
                 else
                 {
@@ -2764,6 +2773,6 @@ namespace Servicenear.StaffAPI.Controllers
 
         #endregion
 
-      
+
     }
 }

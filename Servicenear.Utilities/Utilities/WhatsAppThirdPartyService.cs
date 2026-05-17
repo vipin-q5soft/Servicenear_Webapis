@@ -25,14 +25,15 @@ namespace Servicenear.UtilitesApi.Utilities
 
         public async Task<ResponseObj> SendWhatsAppMessageUsingThirdPartyAPI(WhatApiRequestWithAppAuthParam parm)
         {
-            var apiUrl = configuration.GetSection("WhatAppSettings").GetValue<string>("WhatAppApiUrl");
+//            var apiUrl = configuration.GetSection("WhatAppSettings").GetValue<string>("WhatAppApiUrl");
+
             parm.AppName = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppName");
             parm.AppUnique = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppUnique");
             string AppSalt = configuration.GetSection("BillingSellerDetails").GetValue<string>("PosAppSalt");
             parm.AppGeneratedSha = _utilitesFunctions.GenerateAuthParams(parm.AppName, parm.AppUnique, "", AppSalt, false);
             ThirdPartyApiCallParam thirdPartyApiCallParam = new ThirdPartyApiCallParam();
             thirdPartyApiCallParam.RequestObject = parm;
-            thirdPartyApiCallParam.ApiUrl = apiUrl;
+            thirdPartyApiCallParam.ApiUrl = parm.ApiUrl;
             thirdPartyApiCallParam.MethodType = "Post";
             thirdPartyApiCallParam.CreatedBy = 1;
             thirdPartyApiCallParam.auth = false;

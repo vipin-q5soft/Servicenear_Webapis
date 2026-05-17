@@ -24,6 +24,8 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<string> DeleteUserByID(StaffDeleteModel staff);
         Task<IEnumerable<BranchUserModel>> GetBranchUsers(BranchModel branch);
         Task<IEnumerable<UserIdIntegrationModel>> GetBranchUsersForIntegration(int branchId);
+        //Task<IEnumerable<TobeOnlineUserParam>> GetBranchUsersForTobeOnlineIntegration(int branchId);
+        Task<ThirdPartySellerRegistrationParam> GetBranchDataForTobeOnlineIntegration(int branchId);
         Task<string> UpdateBranchUserStatus(UserStatusUpdateParams staff);
         Task<string> UpdateBranchUserPassword(UserPasswordParams staff);
         Task<string> ChangeUserPasscode(PasscodeParams staff);
@@ -64,5 +66,7 @@ namespace Servicenear.BussinessCore.Interfaces
         Task<bool> CheckUsernameAndPasswordExist(string userName, string password);
         Task<int> UpdateSalesPOSUserIdForShop(int salesPosId, int shopId);
         Task<IEnumerable<InsertShop>> GetAllShopsOfBranch(int branchId);
+
+     
     }
 }
